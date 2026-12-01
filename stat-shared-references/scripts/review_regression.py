@@ -6,7 +6,8 @@ concern raised in the prior review that is not mentioned in the current review.
 The point is to stop a previously-raised, artifact-anchored concern from being
 silently dropped across a revise-and-resubmit or a later polish cycle.
 
-It keys ONLY on canonical IDs (CS#, PW#, TR#, theorem / assumption labels) that
+It keys ONLY on canonical IDs (CS#/CS-#, PW#, TR#, A#, I-#, theorem / assumption
+labels and prose references such as "Theorem 2.1") that
 are owned by project artifacts or the manuscript, never on the review's own
 section numbering — that numbering can be silently renumbered, which is exactly
 the false-security failure this design avoids.
@@ -41,7 +42,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import review_regression_rules as rules  # noqa: E402
 
-SCRIPT_VERSION = "1.0.0"
+SCRIPT_VERSION = "1.1.0"
 
 
 @dataclass
@@ -53,16 +54,24 @@ class Finding:
 
 
 def compute_rules_digest() -> str:
-    p = HERE / "review_regression_rules.py"
-    return hashlib.sha256(p.read_bytes()).hexdigest()[:16] if p.exists() else "unknown"
+    """sha256 over the script body plus the rules file, both CRLF -> LF normalized."""
+    h = hashlib.sha256()
+    for p in (Path(__file__).resolve(), HERE / "review_regression_rules.py"):
+        h.update(p.read_bytes().replace(b"\r\n", b"\n") if p.exists() else b"unknown")
+        h.update(b"\0")
+    return h.hexdigest()[:16]
+
+
+def _read(p: Path) -> str:
+    return p.read_text(encoding="utf-8-sig", errors="replace").replace("\r\n", "\n")
 
 
 def run_check(prior_path: Path, current_path: Path) -> tuple[list[Finding], dict]:
     for p in (prior_path, current_path):
         if not p.exists():
             raise FileNotFoundError(f"File not found: {p}")
-    prior_ids = rules.extract_ids(prior_path.read_text(encoding="utf-8", errors="replace"))
-    current_ids = rules.extract_ids(current_path.read_text(encoding="utf-8", errors="replace"))
+    prior_ids = rules.extract_ids(_read(prior_path))
+    current_ids = rules.extract_ids(_read(current_path))
 
     findings = []
     for cid in sorted(prior_ids - current_ids):
@@ -91,30 +100,34 @@ def run_check(prior_path: Path, current_path: Path) -> tuple[list[Finding], dict
 
 
 def main(argv=None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8")
+        except Exception:  # noqa: BLE001
+            pass
     p = argparse.ArgumentParser(description="Cross-cycle regression check for MOCK_REVIEW.md.")
     p.add_argument("--prior", required=True, help="Path to the prior MOCK_REVIEW (e.g. MOCK_REVIEW.prev.md).")
     p.add_argument("--current", required=True, help="Path to the current MOCK_REVIEW.md.")
     p.add_argument("--json-out", default=None)
-    args = p.parse_args(argv)
+    args = p.parse_args(argv)      # usage errors exit 2 via argparse
 
     try:
         findings, context = run_check(Path(args.prior).resolve(), Path(args.current).resolve())
-    except FileNotFoundError as e:
-        print(f"ERROR: {e}", file=sys.stderr)
+        dropped = [f for f in findings if f.status == "DROPPED"]
+        payload = {
+            "provenance": context,
+            "findings": [asdict(f) for f in findings],
+            "summary": {"DROPPED": len(dropped), "CARRIED": len(findings) - len(dropped)},
+        }
+        out = json.dumps(payload, indent=2, ensure_ascii=False)
+        if args.json_out:
+            Path(args.json_out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.json_out).write_text(out, encoding="utf-8")
+        else:
+            print(out)
+    except Exception as e:  # noqa: BLE001
+        print(f"ERROR: {type(e).__name__}: {e}", file=sys.stderr)
         return 2
-
-    dropped = [f for f in findings if f.status == "DROPPED"]
-    payload = {
-        "provenance": context,
-        "findings": [asdict(f) for f in findings],
-        "summary": {"DROPPED": len(dropped), "CARRIED": len(findings) - len(dropped)},
-    }
-    out = json.dumps(payload, indent=2)
-    if args.json_out:
-        Path(args.json_out).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.json_out).write_text(out, encoding="utf-8")
-    else:
-        print(out)
 
     return 1 if dropped else 0
 
