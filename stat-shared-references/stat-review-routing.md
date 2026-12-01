@@ -40,6 +40,7 @@ stage instead of re-deriving the mapping each round.
 | Repair plan needed for a confirmed gap | proof-repair | — | Generate a literature-backed, ladder-disciplined repair plan |
 | Simulation does not verify the theory | theory-simulation | — | Audit mode: map each theoretical claim to a check |
 | Missing proof for a stated result | proof-writer | — | Write the proof package or a blockage record |
+| Theorem statement or proof hard to read (hypotheses buried, conclusion not displayed, stacked claims, bullet or Step-k proofs, re-derived standard results) | stat-theory-polish | EQUIVALENCE_LEDGER.md | Run the statement and proof passes; escalate any semantic change through the ledger |
 | Notation undefined or inconsistent | stat-polishing | REVISION_PLAN.md | Apply stat-notation-audit.md |
 | Figure or caption problem | stat-polishing | REVISION_PLAN.md | Apply stat-figure-design.md |
 | Structure, exposition, or transitions | stat-polishing | REVISION_PLAN.md | Restructure; add inter-section transitions |

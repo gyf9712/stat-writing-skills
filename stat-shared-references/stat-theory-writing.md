@@ -323,10 +323,18 @@ Put the mathematical conclusion in a display when it is a rate, limiting law,
 probability bound, optimization characterization, or nontrivial inequality.
 Short qualitative consequences may remain inline.
 
-Use one conceptual result per theorem environment. If the result has inseparable
-parts under the same hypotheses (size and power; consistency and asymptotic
-normality), label the parts `(i)`, `(ii)`, ... inside the same theorem and prove
-them by those labels.
+Open the statement with its hypotheses (`Under Assumptions~\ref{...},` or
+`Suppose that ... . Then`). Motivation, setup and definitions go before the
+environment; interpretation goes after it.
+
+Default to one reader-facing claim per numbered main-text result. Shared hypotheses
+or a shared proof do not justify a multipart theorem. Permit `(i)`, `(ii)` only when
+the parts form one logical characterization or case decomposition and separating
+them would make either statement incomplete or misleading. Otherwise keep the
+principal claim and put secondary consequences in an immediate corollary, in prose,
+or in the supplement. Consistency plus asymptotic normality, and size plus power, are
+usually separable, not automatic exceptions. When parts are kept, label them inside
+the theorem and prove them by those labels.
 
 ### Statement layout for at-a-glance reading
 
@@ -467,6 +475,31 @@ marker. Keep prose words out of displays; put explanations in the surrounding
 prose; `\,` for standard thin spacing, `\quad` for short side conditions, `\;`
 sparingly and never as padding.
 
+### Human proof structure
+
+Human-written and AI-written proofs differ in structure, not only in wording
+(arXiv 2611.08412). Human papers cite outside results, build lemmas that several
+results share, and attach side results. AI-written papers re-derive everything inline
+and send intermediate steps straight into the main result. Apply each point below only
+where it fits the proof; none is a quota.
+
+- **Strategy first.** A nontrivial proof opens with its reduction or key idea, usually one
+  sentence. Use a short roadmap paragraph only for a genuinely long multi-stage proof.
+- **Organize by obligation.** Each paragraph or semantic stage closes one thing: an event, a
+  bound, a case. Do not stage a proof merely because it is long.
+- **Lemmas for reusable or substantial steps.** Extract a step that several results use, or
+  that carries its own idea. The main proof then reads as an assembly. Do not turn every
+  proof into a lemma chain.
+- **Cite, do not re-derive.** Invoke a standard result by name with a precise citation whose
+  hypotheses are checked at the use point. A re-derivation that is kept goes to the supplement
+  with credit: "a version of X; we include a proof for completeness".
+- **Separate standard from new.** Say which ingredients are standard and where the new step is,
+  so a reader knows where to slow down.
+- **Close everything explicitly.** Cases, constants, the good event and its probability, and the
+  final sentence returning to the claimed conclusion.
+- **Relocate, never delete.** When a polish shortens a proof, the removed steps move to a lemma,
+  the supplement or a citation; they are never dropped.
+
 ## Remark Patterns
 
 Remarks after theorems serve important functions. Common types:
@@ -563,7 +596,7 @@ $\mathbb{E}[\|\hat{f}_n - f_0\|_2^2] = O(n^{-1})$.
 
 ## Formalizing Statements (the formal-statement-pass mode)
 
-`stat-polishing`'s `--formal-statement-pass` mode rewrites assumptions, definitions, theorem and lemma statements, and displayed conditions into more formal, more conventional, equivalence-preserving forms aligned with the target venue's published register. The governing protocol is `equivalence-ledger-protocol.md` (in the sibling `stat-theory-skills` repo). This section is the statement-pattern reference the mode draws from. **Read the protocol's standing refusal condition first**: never formalize to increase apparent depth; precision over notational sophistication.
+`stat-theory-polish`'s `--formal-statement-pass` mode rewrites assumptions, definitions, theorem and lemma statements, and displayed conditions into more formal, more conventional, equivalence-preserving forms aligned with the target venue's published register. The governing protocol is `equivalence-ledger-protocol.md` (in the sibling `stat-theory-skills` repo). This section is the statement-pattern reference the mode draws from. **Read the protocol's standing refusal condition first**: never formalize to increase apparent depth; precision over notational sophistication.
 
 ### Precision-increasing formalization patterns (apply)
 

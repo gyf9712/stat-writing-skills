@@ -384,6 +384,7 @@ After the pipeline completes, the user can invoke `/stat-polishing` directly on 
 - The introduction still reads as templated. Run `/stat-polishing` on §1 specifically.
 - The application section narrative does not flow. Run `/stat-polishing` on §6.
 - A theorem statement is precise but its surrounding interpretation is bloated. Run `/stat-polishing` on the relevant subsection.
+- Theorem statements bury their hypotheses, or proofs read machine-written (bullet or `Step k` scaffolding, every standard result re-derived inline). Run `/stat-theory-polish` on the theory section and the supplement.
 - Chinese-to-English drafts that need linguistic polishing beyond what the pipeline applies.
 
 ### Phase 6: Final Report

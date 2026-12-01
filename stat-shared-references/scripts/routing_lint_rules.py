@@ -10,7 +10,7 @@ Bump RULES_VERSION when the allowlists change. Keep these lists in sync when a
 skill is added/renamed in either repo or a new project artifact is introduced.
 """
 
-RULES_VERSION = "1.0.0"
+RULES_VERSION = "1.1.0"
 
 # Skills that may appear in the routing table's "owner" column.
 # Writing-repo skills plus the cross-repo theory skills a finding can route to.
@@ -20,6 +20,7 @@ KNOWN_SKILLS = {
     "stat-paper-write",
     "stat-paper-writing",
     "stat-polishing",
+    "stat-theory-polish",
     "stat-mock-review",
     # stat-theory-skills (cross-repo handoff targets)
     "proofcheck",
@@ -39,6 +40,7 @@ KNOWN_ARTIFACTS = {
     "MOCK_REVIEW.md",
     "REVISION_PLAN.md",
     "POLISHING_REVIEW.md",
+    "EQUIVALENCE_LEDGER.md",
 }
 
 # Placeholder allowed in the artifact column.

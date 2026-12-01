@@ -141,7 +141,8 @@ When in doubt, expand on first use and explain the acronym. The cost of expansio
 
 Wired consumers (skills whose SKILL.md points here):
 
-- `stat-polishing`: the final audit pass and the formal-statement pass's cross-reference drift audit
+- `stat-polishing`: the final audit pass
+- `stat-theory-polish`: the formal-statement pass's cross-reference drift audit
 - `stat-paper-write`: the notation-consistency line of Step 8 Final Checks
 
 Also useful — but not currently wired — when listing notation conventions in `PAPER_PLAN.md` (`stat-paper-plan`) and as a minor-concern check in `stat-mock-review` (an undefined symbol in the abstract is a major concern). Wire those only on demonstrated need; do not restate this file's rules elsewhere.
