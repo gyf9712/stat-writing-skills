@@ -108,9 +108,9 @@ Three principles shaped the family.
 
 **Figures and tables have one rule above all: no titles inside the figure.** Information moves to the caption. Legends do not overlap data. Captions are self-contained. `stat-figure-design.md` enforces this.
 
-## External Review via Codex MCP
+## External Review via Codex
 
-Every skill integrates [Codex MCP](https://github.com/openai/codex) for an independent senior-statistician review at `gpt-5.6` with `model_reasoning_effort: xhigh`. Codex catches positioning and claim-strength issues that Claude polishing misses, because it brings a different model family's judgment.
+Every skill integrates [Codex](https://github.com/openai/codex) (via the codex-exec bridge, see Installation) for an independent senior-statistician review at `gpt-5.6-sol` with `model_reasoning_effort: xhigh`. Codex catches positioning and claim-strength issues that Claude polishing misses, because it brings a different model family's judgment.
 
 The default `REVIEW_MODE = both` runs Claude internal review on every round and Codex external review on the final round.
 
@@ -156,11 +156,19 @@ Claude Code will pick up the skills automatically. Invoke them with `/stat-paper
 
 If you also install the sibling [`stat-theory-skills`](https://github.com/gyf9712/stat-theory-skills) family, both repos share a single `stat-shared-references/` directory at `~/.claude/skills/stat-shared-references/`. The `cp -r` above merges this repo's shared references into that directory; `stat-theory-skills`' `install.sh` merges its own on top. Do not keep the two `stat-shared-references/` directories separate — several writing-side references (`citation-purpose-protocol.md`, `cited-results-lock-protocol.md`, `equivalence-ledger-protocol.md`, `literature-cache-protocol.md`) are owned by `stat-theory-skills` and must resolve under the same relative path for both families.
 
-For Codex MCP integration, the Codex MCP server must be configured in Claude Code:
+The skills call Codex through the MCP tools `mcp__codex__codex` / `mcp__codex__codex-reply`.
+codex-cli 0.154 removed `codex mcp-server`, so these tools are now served by the codex-exec
+bridge, which runs each call as `codex exec` and continues threads with `codex exec resume`. The
+bridge ships with `stat-theory-skills` (`stat-shared-references/tools/codex-exec/server.py`, a
+single stdlib file; copy it alone for a writing-only install):
 
 ```bash
-claude mcp add codex -s user -- codex mcp-server
+claude mcp remove codex -s user        # only if an old `codex mcp-server` registration exists
+claude mcp add codex -s user -- python3 ~/.claude/skills/stat-shared-references/tools/codex-exec/server.py
 ```
+
+On Windows, give the full path of a real `python.exe`. Restart Claude Code afterwards. Pin
+`gpt-5.6-sol`: with a ChatGPT-account login, plain `gpt-5.6` fails with `model_not_found`.
 
 ## Roadmap
 
