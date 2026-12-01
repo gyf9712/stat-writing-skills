@@ -431,6 +431,20 @@ For literature search to verify or refute claims, use:
 
 Save `CLAIM_SUPPORT_MAP.md` in the project root and reference its `Claim ID` values when drafting (in comments or notes). Each claim in the drafted prose should be traceable back to a row in the map.
 
+### Step 2.6: Proof architecture gate (theory / methodology papers with proof packages)
+
+Proof packages re-derive known results and inline shared steps, because uncheckable citations are inadmissible. Copied into the paper unchanged, they credit no one and repeat steps. Before drafting the theory section or supplement, the gate below must exit 0. Format and dispositions: `../stat-shared-references/proof-architecture-register.md`.
+
+```
+python ../stat-shared-references/scripts/proof_architecture_check.py \
+  --register PROOF_ARCHITECTURE.md --stage draft --lock papers/<project>/cited_results.lock.md
+```
+
+Draft by the register:
+- `IMPORT`: the citation replaces the local derivation.
+- `REPROVE_ATTRIBUTED`: the proof opens with the credit sentence ("a version of X; we include a proof for completeness").
+- `EXTRACT`: a named lemma, cited by every consumer and never re-proved inline.
+
 ### Step 3: Write Each Section
 
 Process sections in order. For each section:
@@ -808,7 +822,7 @@ After drafting all sections, before cross-review, run the positioning and claim 
    - Remove or soften the prose claim until it matches the available support.
 4. For any qualification recorded in `CLAIM_SUPPORT_MAP.md` (e.g., "weaker on noise, identical on signal strength"), confirm the qualification appears in the prose, not buried in an appendix remark.
 5. Codex MCP can run an independent audit using the prompt template in `../stat-shared-references/stat-positioning-and-claims.md` (the Codex Integration section). For high-stakes submissions, run this independent audit.
-6. **Mechanical verification-floor gate (script).** Run the citation lock gate; it hard-fails any high-stakes row (`load_bearing` / `benchmark_claim` / `comparative`) below `independently_checked`:
+6. **Mechanical verification-floor gate (script).** Run the citation lock gate; it hard-fails any high-stakes row (`load_bearing` / `benchmark_claim` / `comparative`) below `independently_checked`, and any `attribution` row below `source_checked`:
 
    ```
    python ../stat-shared-references/scripts/cache_queue_lint.py \
@@ -1092,7 +1106,8 @@ For the mechanical compile and reference checks below, read `../stat-shared-refe
 - [ ] All `\citet{}` / `\citep{}` have BibTeX entries in both main and supplement
 - [ ] Notation consistent (check math_commands.tex is included in both main and supplement; symbol/acronym audit per `../stat-shared-references/stat-notation-audit.md`)
 - [ ] No TODO/FIXME/VERIFY markers remain
-- [ ] **Citation verification-floor gate passes**: `python ../stat-shared-references/scripts/cache_queue_lint.py --lock papers/<project>/cited_results.lock.md` exits 0 (no high-stakes row below `independently_checked`). For sign-off discipline on final submission, `--require-signed` raises the floor to `human_signed`.
+- [ ] **Citation verification-floor gate passes**: `python ../stat-shared-references/scripts/cache_queue_lint.py --lock papers/<project>/cited_results.lock.md` exits 0 (no high-stakes row below `independently_checked`, no `attribution` row below `source_checked`). For sign-off discipline on final submission, `--require-signed` raises the high-stakes floor to `human_signed` and the `attribution` floor to `independently_checked`.
+- [ ] **Proof architecture gate passes** (papers with proof packages): `proof_architecture_check.py --register PROOF_ARCHITECTURE.md --stage draft --lock ...` exits 0, and the drafted proofs follow each row's disposition (Step 2.6)
 - [ ] Abstract is self-contained
 - [ ] Title is specific and informative
 - [ ] references.bib contains ONLY cited entries

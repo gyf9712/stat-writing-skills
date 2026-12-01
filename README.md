@@ -53,6 +53,12 @@ guard is what keeps a green run from being mistaken for a verified manuscript.
 | `stat_consistency.py` | GRIM / GRIMMER / statcheck-style numeric consistency of reported statistics | 1 on inconsistency |
 | `routing_lint.py` | Every owner skill and artifact named in `stat-review-routing.md` exists (referential integrity only, never routing correctness) | 1 on dangling reference |
 | `review_regression.py` | Canonical concerns (`CS#`/`PW#`/`TR#`/theorem labels) raised in a prior `MOCK_REVIEW.md` are still dispositioned in the current one | 1 on a silently dropped concern |
+| `cache_queue_lint.py` | Citation verification floor in `cited_results.lock.md`: high-stakes rows at `independently_checked`, `attribution` rows (credit for a re-proved result) at `source_checked` (`independently_checked` at sign-off); inbox backlog as WARN | 1 on a below-floor gated row |
+
+Theory papers built from proof packages also pass `proof_architecture_check.py` (from
+`stat-theory-skills`) before drafting (`stat-paper-write` Step 2.6). The check covers
+`PROOF_ARCHITECTURE.md`: every known result is cited or re-proved with credit, and every step
+two or more results use is extracted as a named lemma or kept inline for a stated reason.
 
 Preprint and non-standard-year citations are emitted as advisory `CANDIDATE` findings:
 the script builds the worklist, and `stat-positioning-and-claims.md` owns the actual

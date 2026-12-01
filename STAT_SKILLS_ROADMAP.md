@@ -69,7 +69,7 @@ Applied to `stat-writing-skills` across the four commits:
 Cache protocol files (in sibling `stat-theory-skills/stat-shared-references/`, accessible to stat-writing skills via the shared cache infrastructure):
 
 - `literature-cache-protocol.md` (206-line router with Minimum Load Map for 12 use cases)
-- `citation-purpose-protocol.md` (7 citation purposes; trigger keyword table forcing explicit declaration on extension / improvement / priority / weakening / lineage / technique-borrow / standard-tool / contrast / match keywords; 2D verification gate matrix; 13+10 methodological roles split into historical and relational dimensions)
+- `citation-purpose-protocol.md` (citation purposes; trigger keyword table forcing explicit declaration on extension / improvement / priority / weakening / lineage / technique-borrow / standard-tool / contrast / match keywords; 2D verification gate matrix; 13+10 methodological roles split into historical and relational dimensions)
 - `applicability-axes.md` (8 axes; namespaced families per domain with conservative tightening — `tail_condition` split into `exponential_concentration` vs `moment_bounded` to prevent the `sub_gaussian = polynomial_p_moment` substitution Codex round 3 V9 flagged as too liberal)
 - `cache-verification-states.md` (4 evidence-based verification states; F1/F2/F3 workflows; inbox/queue + `/lit-cache verify` promotion; project-side pin manifest mechanics)
 

@@ -6,7 +6,9 @@ Two jobs, both mechanical:
 
 1. GATE (default): read a project's cited_results.lock.md and hard-fail any
    high-stakes row (purpose in {load_bearing, benchmark_claim, comparative})
-   whose recorded verification level is below the floor. This enforces the
+   whose recorded verification level is below the floor, and any row whose
+   purpose has its own floor (PURPOSE_SPECIFIC_FLOORS: attribution at
+   source_checked, independently_checked under --require-signed). This enforces the
    existing GAP rule of cited-results-lock-protocol.md at the places a paper
    actually passes through (stat-paper-write pre-review and final checklist,
    proofcheck convergence, stat-mock-review submission readiness). Global
@@ -26,7 +28,7 @@ well, and it never performs promotion itself.
 Exit codes
 ----------
     0 : no gate breach (warnings allowed)
-    1 : at least one below-floor high-stakes row in the lock manifest
+    1 : at least one below-floor gated row in the lock manifest
     2 : invocation or runtime error
 
 Usage
@@ -51,7 +53,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import cache_queue_lint_rules as rules  # noqa: E402
 
-SCRIPT_VERSION = "1.0.0"
+SCRIPT_VERSION = "1.1.0"
 
 _ROW_RE = re.compile(r"^\|(.+)\|\s*$")
 _BIBKEY_RE = re.compile(r"paper:([\w.-]+)#")
@@ -97,7 +99,7 @@ def parse_lock_rows(text: str) -> list[dict]:
     return rows
 
 
-def check_lock(lock_path: Path, floor: str) -> list[Finding]:
+def check_lock(lock_path: Path, floor: str, signed: bool = False) -> list[Finding]:
     findings = []
     rows = parse_lock_rows(lock_path.read_text(encoding="utf-8", errors="replace"))
     if not rows:
@@ -107,19 +109,23 @@ def check_lock(lock_path: Path, floor: str) -> list[Finding]:
             f"citations, the lock manifest has not been initialized "
             f"(stat-paper-plan Step 5.7).", {"lock": str(lock_path)}))
         return findings
-    floor_rank = state_rank(floor)
     for r in rows:
-        if r["purpose"] not in rules.HIGH_STAKES_PURPOSES:
+        if r["purpose"] in rules.HIGH_STAKES_PURPOSES:
+            row_floor, fid = floor, "below_floor_high_stakes_row"
+        elif r["purpose"] in rules.PURPOSE_SPECIFIC_FLOORS:
+            row_floor = rules.PURPOSE_SPECIFIC_FLOORS[r["purpose"]][1 if signed else 0]
+            fid = "below_floor_purpose_row"
+        else:
             continue
-        if state_rank(r["level"]) < floor_rank:
+        if state_rank(r["level"]) < state_rank(row_floor):
             findings.append(Finding(
-                "below_floor_high_stakes_row", "FAIL",
+                fid, "FAIL",
                 f"Lock row '{r['site']}' ({r['reference']}) has purpose "
                 f"'{r['purpose']}' at level '{r['level']}', below the required "
-                f"floor '{floor}'. Verify (promote the cache entry), downgrade "
+                f"floor '{row_floor}'. Verify (promote the cache entry), downgrade "
                 f"the claim, or remove the citation site.",
                 {"site": r["site"], "reference": r["reference"],
-                 "purpose": r["purpose"], "level": r["level"], "floor": floor}))
+                 "purpose": r["purpose"], "level": r["level"], "floor": row_floor}))
     return findings
 
 
@@ -184,7 +190,7 @@ def main(argv=None) -> int:
                         "run only the global inbox scan.")
     p.add_argument("--cache-root", default=str(Path.home() / ".claude" / "literature_cache"))
     p.add_argument("--require-signed", action="store_true",
-                   help="Raise the floor for high-stakes rows to human_signed "
+                   help="Sign-off floors: high-stakes rows to human_signed, attribution rows to independently_checked "
                         "(final-submission sign-off).")
     p.add_argument("--list-queue", action="store_true",
                    help="Print the ordered inbox promotion queue and exit 0.")
@@ -201,7 +207,7 @@ def main(argv=None) -> int:
             if not lock_path.exists():
                 print(f"ERROR: lock manifest not found: {lock_path}", file=sys.stderr)
                 return 2
-            lock_findings = check_lock(lock_path, floor)
+            lock_findings = check_lock(lock_path, floor, signed=args.require_signed)
             findings.extend(lock_findings)
             blocking = {m.group(1) for f in lock_findings if f.status == "FAIL"
                         for m in [_BIBKEY_RE.search(f.evidence.get("reference", ""))] if m}

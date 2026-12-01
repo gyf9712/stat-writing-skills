@@ -398,6 +398,7 @@ For application papers (PAPER_TYPE = `application`), use the following section p
 
 ### Supplement
 - **Proof plan**: [which proofs go where]
+  - Proof architecture (papers with proof packages): reconcile `PROOF_ARCHITECTURE.md` against every package (`../stat-shared-references/proof-architecture-register.md`). Resolve each attribution-candidate, mint `SI-` rows for steps two or more results share, and assign Locations. For every `IMPORT` / `REPROVE_ATTRIBUTED` row, add its `cited_results.lock.md` row: purpose `load_bearing` or `attribution`, keyed by the register's Lock site. Then run `python ../stat-shared-references/scripts/proof_architecture_check.py --register PROOF_ARCHITECTURE.md --stage plan`. Its INFO list is the work left before `stat-paper-write` Step 2.6.
   - App A: Proofs of main theorems (Thm 1, 2, ...)
   - App B: Technical lemmas
   - App C: Additional simulations

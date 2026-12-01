@@ -20,7 +20,7 @@ Policy sources (this file encodes existing policy; it introduces none):
 Bump RULES_VERSION on any change.
 """
 
-RULES_VERSION = "1.0.0"
+RULES_VERSION = "1.1.0"
 
 # cache-verification-states.md, ascending trust.
 STATE_ORDER = [
@@ -36,6 +36,14 @@ HIGH_STAKES_PURPOSES = {"load_bearing", "benchmark_claim", "comparative"}
 # Default floor for high-stakes rows. --require-signed raises it to
 # human_signed at wiring points that demand sign-off (final submission).
 DEFAULT_FLOOR = "independently_checked"
+
+# Purpose-specific floors for purposes outside the high-stakes set, keyed by
+# citation semantics (not by how a row originated): purpose -> (drafting floor,
+# floor under --require-signed). attribution credits the owner of a result the
+# paper proves locally (citation-purpose-protocol.md, proof-architecture-register.md):
+# the source must be inspected while drafting, and the claimed relation compared
+# independently at sign-off. Other purposes stay unenforced here (no legacy change).
+PURPOSE_SPECIFIC_FLOORS = {"attribution": ("source_checked", "independently_checked")}
 
 # Global inbox backlog: warning-only, never affects exit code.
 INBOX_WARN_COUNT = 20
