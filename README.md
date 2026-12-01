@@ -110,7 +110,7 @@ Three principles shaped the family.
 
 ## External Review via Codex
 
-Every skill integrates [Codex](https://github.com/openai/codex) (via the codex-exec bridge, see Installation) for an independent senior-statistician review at `gpt-5.6-sol` with `model_reasoning_effort: xhigh`. Codex catches positioning and claim-strength issues that Claude polishing misses, because it brings a different model family's judgment.
+Every skill integrates [Codex](https://github.com/openai/codex) (via the codex-exec bridge, see Installation) for an independent senior-statistician review at `gpt-6.2-sol` with `model_reasoning_effort: xhigh`. Codex catches positioning and claim-strength issues that Claude polishing misses, because it brings a different model family's judgment.
 
 The default `REVIEW_MODE = both` runs Claude internal review on every round and Codex external review on the final round.
 
@@ -167,8 +167,9 @@ claude mcp remove codex -s user        # only if an old `codex mcp-server` regis
 claude mcp add codex -s user -- python3 ~/.claude/skills/stat-shared-references/tools/codex-exec/server.py
 ```
 
-On Windows, give the full path of a real `python.exe`. Restart Claude Code afterwards. Pin
-`gpt-5.6-sol`: with a ChatGPT-account login, plain `gpt-5.6` fails with `model_not_found`.
+On Windows, give the full path of a real `python.exe`. Restart Claude Code afterwards. The
+skills pin `gpt-6.2-sol`, which needs codex-cli 0.172 or later. If the `codex` on your PATH is
+older, add `-e CODEX_BIN=/path/to/newer/codex` to `claude mcp add`.
 
 ## Roadmap
 
