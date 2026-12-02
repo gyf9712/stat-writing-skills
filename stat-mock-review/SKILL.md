@@ -43,7 +43,7 @@ Date: [YYYY-MM-DD]
 
 ## 0. Regression Check (revise-and-resubmit or later cycle only)
 
-Present only when a prior MOCK_REVIEW.md exists. For each canonical concern raised in the prior review (cited by CS#, PW#, TR#, or a theorem / assumption label), state its current disposition in one line: resolved, still-open, or regressed. A prior canonical concern that is silently dropped from this cycle is itself a finding and must be restated or explicitly withdrawn. Omit this section entirely on a first-cycle review.
+Present only when a prior MOCK_REVIEW.md exists. For each canonical concern raised in the prior review (cited by CS#, PW#, TR#, or a theorem / assumption label), state its current disposition in one line: resolved, still-open, or regressed. A concern may be marked resolved only when the disposition names where the fix landed and which class of evidence establishes it: a diff hunk, a location in the compiled PDF, a proofcheck report, a lock manifest row, or a simulation ledger row. A response letter saying the change was made is not evidence; the regression script detects "not mentioned", never "not fixed", so this judgment is the reviewer's and it must be anchored. A prior canonical concern that is silently dropped from this cycle is itself a finding and must be restated or explicitly withdrawn. Omit this section entirely on a first-cycle review.
 
 ## 1. Synopsis
 
@@ -70,6 +70,12 @@ Typical major patterns:
 - Application section that does not demonstrate the method's value over existing practice
 - Positioning that overstates the delta against the closest prior work
 - Notation drift between body and supplement
+
+## 3.5. Concerns Considered and Rejected
+
+Optional, and capped at three. List concerns a referee is likely to raise that are wrong about this manuscript, each with the manuscript location that refutes it and one sentence of why. An AE who discards a reviewer point says so explicitly, precisely so the authors are not sent to fix a non-problem, and the same discipline here has two effects: it gives the weak-but-plausible objection somewhere to go other than being promoted into Section 3, and what it produces is pre-drafted rebuttal ammunition that carries its own canonical ids into `ccf-rebuttal-writer`.
+
+Do not inventory hypothetical objections. A rejected concern with no manuscript location behind it is a straw man, and three is the ceiling, not a target — omit the section entirely when nothing qualifies.
 
 ## 4. Minor Concerns
 
@@ -107,7 +113,9 @@ Before finalizing the rescue plan for a Big Four submission with data, code, or 
 
 ## Workflow
 
-### Step 1: Read the manuscript end-to-end
+### Step 1: Read the manuscript end-to-end, from the compiled PDF
+
+Read the typeset article, not the sources. An AE reads what the submission system delivered, and figure legibility at print size, a table running past the margin, the real page count, the density of displays on the page, and an abstract that overruns are all systematically invisible in `main.tex`. Compile first (`latex_audit.py --compile auto` already does this for its mechanical checks), and open the sources only to locate something the PDF shows. If no trustworthy PDF can be produced, say so in the report header as `source-only review` — a limitation the reader needs, not a detail to omit.
 
 Read the abstract, introduction, methodology, theorems, simulations, application section, and discussion in order. Take notes on three things only:
 
@@ -180,7 +188,7 @@ Conference reviewer simulators output a 1-10 score because conferences aggregate
 ## Output Discipline
 
 - One file: `MOCK_REVIEW.md` in the project root (plus a `MOCK_REVIEW.prev.md` snapshot kept only long enough to run the regression check on a re-run).
-- No companion files; the rescue plan is in Section 7.
+- No companion files; the rescue plan is in Section 7. In particular, no machine-readable sidecar: a `MOCK_REVIEW.json` maintained alongside the prose is a dual-source-of-truth trap, where one gets updated and the other rots. `MOCK_REVIEW.md` is the source of truth, and any structured form a checker needs is generated from it at lint time and thrown away.
 - Concerns that correspond to a row in `CLAIM_SUPPORT_MAP.md` (CS#), `PRIOR_WORK_MATRIX.md` (PW#), or `TECHNICAL_RISK_REGISTER.md` (TR#), or to a theorem / assumption label, cite that canonical ID. This is what lets the regression check track a concern across cycles without depending on review-local numbering.
 - Plain text, no manual bold or italics (the headings carry structure).
 - Captions, theorem statements, and quoted text from the manuscript are reproduced verbatim, not paraphrased.

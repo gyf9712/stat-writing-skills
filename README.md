@@ -51,7 +51,8 @@ guard is what keeps a green run from being mistaken for a verified manuscript.
 | Script | Checks | Exit code |
 |---|---|---|
 | `latex_audit.py` | Template conformance, `\ref`↔`\label`, `\cite`↔`.bib`, image existence, abstract word count, compile-log scan, cross-file reference leaks, duplicate bib keys | 1 on mechanical failure |
-| `stat_consistency.py` | GRIM / GRIMMER / statcheck-style numeric consistency of reported statistics | 1 on inconsistency |
+| `stat_consistency.py` | GRIM / GRIMMER / statcheck-style numeric consistency of reported statistics, plus the model-conditional `mcse_blocks` check for Monte Carlo tables | 1 on inconsistency |
+| `bound_terms_check.py` | Term-level check of a simulated bound (envelope, term reconciliation, per-term level and form, exponents, shares); mechanical half of `theory-simulation` Step 1C′, imports `stat_consistency`; `--selftest` | 1 on failed check |
 | `routing_lint.py` | Every owner skill and artifact named in `stat-review-routing.md` exists (referential integrity only, never routing correctness) | 1 on dangling reference |
 | `review_regression.py` | Canonical concerns (`CS#`/`PW#`/`TR#`/theorem labels) raised in a prior `MOCK_REVIEW.md` are still dispositioned in the current one | 1 on a silently dropped concern |
 | `cache_queue_lint.py` | Citation verification floor in `cited_results.lock.md`: high-stakes rows at `independently_checked`, `attribution` rows (credit for a re-proved result) at `source_checked` (`independently_checked` at sign-off); inbox backlog as WARN | 1 on a below-floor gated row |
