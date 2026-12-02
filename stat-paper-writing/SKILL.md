@@ -30,8 +30,8 @@ The improvement loop uses `/stat-polishing` standards internally to enforce Big 
   - **ML theory conferences**: `COLT`, `ALT`
 - **PAPER_TYPE = `auto`** — `theory`, `methodology`, `application`, or `auto`.
 - **MAX_IMPROVEMENT_ROUNDS = 2** — Number of review→fix→recompile rounds.
-- **CLAUDE_REVIEWER_MODEL = `claude-opus-4-6`** — Claude subagent model for fast internal reviews in each phase.
-- **CODEX_REVIEWER_MODEL = `gpt-6.2-sol`** — External LLM for Codex MCP reviews at `model_reasoning_effort: xhigh`.
+- **CLAUDE_REVIEWER_MODEL = `opus` (alias, always the latest Opus)** — Claude subagent model for fast internal reviews in each phase.
+- **CODEX_REVIEWER_MODEL = `gpt-6.2-sol`** — External LLM for Codex MCP reviews at `model_reasoning_effort: xhigh`. Policy: `../stat-shared-references/stat-codex-dialogue.md` (Reviewer Model Policy).
 - **REVIEW_MODE = `both`** — Options: `claude` (fast), `codex` (deep), `both` (Claude every round, Codex on final round). Default `both`. Passed through to plan/write/polish sub-skills.
 - **AUTO_PROCEED = true** — Auto-continue between phases. Set `false` to pause after each phase.
 - **HUMAN_CHECKPOINT = false** — When `true`, improvement loop pauses after each round's review.

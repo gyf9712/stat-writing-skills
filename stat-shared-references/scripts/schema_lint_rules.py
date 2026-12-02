@@ -43,7 +43,7 @@ protocol, add it here in the SAME commit — that is what makes the next drift
 impossible instead of merely fixed.
 """
 
-RULES_VERSION = "1.0.0"
+RULES_VERSION = "1.1.0"
 
 # Directories (relative to the skills root) scanned for .md files.
 SCAN_DIRS = [
@@ -108,6 +108,19 @@ CANONICAL_SCHEMAS = {
 #
 # pattern is a regex (searched per line); hint tells the fixer what replaced it.
 RETIRED_IDENTIFIERS = [
+    {
+        "id": "claude_reviewer_dated_id",
+        "pattern": r"claude-opus-4-6",
+        "hint": ("Claude subagent reviewer is the alias `opus` (the Agent tool takes aliases; "
+                 "identity is not audit evidence). See stat-codex-dialogue.md, Reviewer Model Policy."),
+    },
+    {
+        "id": "codex_reviewer_unpinned",
+        "pattern": r"account default \(no `?model`? override\)",
+        "hint": ("Codex reviewer is pinned to the proofaudit `review_fixed` model at xhigh; proofaudit "
+                 "rejects reviews recorded under any other model. See stat-codex-dialogue.md, "
+                 "Reviewer Model Policy."),
+    },
     {
         "id": "family_moment_based",
         "pattern": r"tail_condition:moment_based|\bmoment_based\b",

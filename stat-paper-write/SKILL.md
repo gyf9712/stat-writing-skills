@@ -11,8 +11,8 @@ Draft a statistics, applied statistics, or ML theory LaTeX paper based on: **$AR
 
 ## Constants
 
-- **CLAUDE_REVIEWER_MODEL = `claude-opus-4-6`** — Claude model invoked via the Agent tool for internal subagent review.
-- **CODEX_REVIEWER_MODEL = `gpt-6.2-sol`** — External LLM invoked via Codex MCP for senior-statistician external review at `model_reasoning_effort: xhigh`.
+- **CLAUDE_REVIEWER_MODEL = `opus` (alias, always the latest Opus)** — Claude model invoked via the Agent tool for internal subagent review.
+- **CODEX_REVIEWER_MODEL = `gpt-6.2-sol`** — External LLM invoked via Codex MCP for senior-statistician external review at `model_reasoning_effort: xhigh`. Policy: `../stat-shared-references/stat-codex-dialogue.md` (Reviewer Model Policy).
 - **REVIEW_MODE = `both`** — Options: `claude`, `codex`, `both`. Default `both` for journal submissions. Switch to `claude` for quick drafting iteration.
 - **SUPPLEMENT_MODE** — controls how the skill writes supplementary material and how the main paper refers to it.
   - `separate_self_contained`: the main paper and supplement are separate submission artifacts. Do not use cross-file LaTeX references. Cite the supplement textually or bibliographically from the main paper. Make the supplement readable on its own.
@@ -845,7 +845,7 @@ For **theory/methodology papers**, invoke the Agent tool with `subagent_type="ge
 
 ```yaml
 Agent(subagent_type="general-purpose"):
-  model: claude-opus-4-6
+  model: opus
   prompt: |
     Review this [VENUE] statistics paper draft.
     Paper type: [theory/methodology].
@@ -873,7 +873,7 @@ For **application papers**, invoke the Agent tool with `subagent_type="general-p
 
 ```yaml
 Agent(subagent_type="general-purpose"):
-  model: claude-opus-4-6
+  model: opus
   prompt: |
     Review this [VENUE] application paper draft.
     Paper type: application

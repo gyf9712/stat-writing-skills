@@ -10,8 +10,8 @@ allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, Agent, WebSearch, WebFetc
 
 ## Constants
 
-- **CLAUDE_REVIEWER_MODEL = `claude-opus-4-6`** — Internal Claude review (when used as part of a pipeline).
-- **CODEX_REVIEWER_MODEL = `gpt-6.2-sol`** — External LLM via Codex MCP for the senior-statistician second-pass review, at `model_reasoning_effort: xhigh`.
+- **CLAUDE_REVIEWER_MODEL = `opus` (alias, always the latest Opus)** — Internal Claude review (when used as part of a pipeline).
+- **CODEX_REVIEWER_MODEL = `gpt-6.2-sol`** — External LLM via Codex MCP for the senior-statistician second-pass review, at `model_reasoning_effort: xhigh`. Policy: `../stat-shared-references/stat-codex-dialogue.md` (Reviewer Model Policy).
 - **CODEX_PASS = `optional`** — Options: `off` (Claude polishing only), `optional` (offer Codex second-pass and ask user), `mandatory` (always invoke Codex). For high-stakes journal submissions, default is `optional`; for routine polishing, `off` is appropriate.
 
 Use this skill to improve statistics writing at three levels.

@@ -11,8 +11,8 @@ Generate a structured outline for a statistics, applied statistics, or ML theory
 
 ## Constants
 
-- **CLAUDE_REVIEWER_MODEL = `claude-opus-4-6`** — Claude model invoked via the Agent tool as a subagent for fast internal review.
-- **CODEX_REVIEWER_MODEL = `gpt-6.2-sol`** — External LLM invoked via Codex MCP for senior-statistician external review. Uses `model_reasoning_effort: xhigh`.
+- **CLAUDE_REVIEWER_MODEL = `opus` (alias, always the latest Opus)** — Claude model invoked via the Agent tool as a subagent for fast internal review.
+- **CODEX_REVIEWER_MODEL = `gpt-6.2-sol`** — External LLM invoked via Codex MCP for senior-statistician external review. Uses `model_reasoning_effort: xhigh`. Policy: `../stat-shared-references/stat-codex-dialogue.md` (Reviewer Model Policy).
 - **REVIEW_MODE = `both`** — Options: `claude` (internal only, fast), `codex` (external only, deep), `both` (claude first, then codex on final draft). Default `both` for high-stakes submissions; switch to `claude` for quick iteration.
 - **TARGET_VENUE = `AOS`** — Default venue. Supported:
   - **Theory/methodology venues**: `AOS` (Annals of Statistics), `JASA` (JASA Theory & Methods), `JRSSB`, `BIOMETRIKA`, `BERNOULLI`, `EJS`, `STATSINICA`, `MSL`
@@ -568,7 +568,7 @@ For **theory or methodology papers**:
 
 ```
 Agent(subagent_type="general-purpose"):
-  model: claude-opus-4-6
+  model: opus
   prompt: |
     Review this paper outline for a [VENUE] statistics paper.
     Paper type: [theory/methodology]
@@ -592,7 +592,7 @@ For **application papers**:
 
 ```
 Agent(subagent_type="general-purpose"):
-  model: claude-opus-4-6
+  model: opus
   prompt: |
     Review this paper outline for a [VENUE] application paper.
     Paper type: application
