@@ -95,7 +95,7 @@ re-growing, and the method for testing a rewritten one.
   route, write an `EXPECT.md`, run the skill in a **fresh context** three times, check
   mechanically, and pass at ≥ 2 of 3 with no forbidden failure.
 
-Current status against the budgets: `stat-theory-polish` (173), `stat-mock-review` (196) and
+Current status against the budgets: `stat-theory-polish` (173), `stat-mock-review` (204) and
 `stat-paper-writing` (585) are inside; `stat-polishing` (799) sits at the edge; `stat-paper-plan`
 (844) and `stat-paper-write` (1237) are over and are the next compression targets.
 
