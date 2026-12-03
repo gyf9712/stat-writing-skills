@@ -25,7 +25,9 @@ exercise:
 
 from __future__ import annotations
 
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -186,6 +188,110 @@ class ExitCodeTest(unittest.TestCase):
         ]
         code = latex_audit.main(argv)
         self.assertEqual(code, 1)
+
+
+_JASA_PREAMBLE = (
+    "\\documentclass[12pt]{article}\n"
+    "\\usepackage{amsmath}\n"
+    "\\usepackage{natbib}\n"
+    "\\usepackage{setspace}\n"
+    "\\usepackage[margin=1in]{geometry}\n"
+    "\\doublespacing\n"
+    "\\begin{document}\n"
+    "\\begin{abstract}\n" + " ".join(["word"] * 220) + "\n\\end{abstract}\n"
+)
+
+# natbib .bbl label shapes: braced, line-wrapped, nested \natexlab, and no label.
+_THEBIBLIOGRAPHY = r"""
+\begin{thebibliography}{4}
+\bibitem[{Fan and Li(2001)}]{fan2001}
+Fan, J. and Li, R. (2001). Variable selection. \emph{JASA}.
+\bibitem[Bai and
+  Perron(1998)]{bai1998}
+Bai, J. and Perron, P. (1998). Multiple structural changes. \emph{Econometrica}.
+\bibitem[{Smith et~al.(2020{\natexlab{a}})}]{smith2020a}
+Smith, A. et al. (2020a). A paper.
+\bibitem{plainkey}
+Doe, J. (2019). Another paper.
+\end{thebibliography}
+"""
+
+_CITES = r"\citet{fan2001} and \citep[see][]{bai1998, smith2020a}; also \citep{plainkey}." "\n"
+
+
+class ThebibliographyTest(unittest.TestCase):
+    """Keys defined by \\bibitem or a compiled .bbl count as defined (script 1.1.0)."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _write(self, name: str, text: str) -> Path:
+        path = self.dir / name
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def _audit(self, supplement: bool = False, mode: str = "none"):
+        out = self.dir / "audit.json"
+        argv = ["--main", str(self.dir / "main.tex"), "--venue", "jasa",
+                "--compile", "never", "--supplement-mode", mode, "--json-out", str(out)]
+        if supplement:
+            argv += ["--supplement", str(self.dir / "supplement.tex")]
+        code = latex_audit.main(argv)
+        payload = json.loads(out.read_text(encoding="utf-8"))
+        missing = [(f["id"], f["evidence"].get("citation_key")) for f in payload["findings"]
+                   if f["id"].startswith("missing_citation_key")]
+        return code, missing, payload
+
+    def test_find_bibitems_label_shapes(self):
+        keys = [k for k, _ in latex_audit.find_bibitems(_THEBIBLIOGRAPHY)]
+        self.assertEqual(keys, ["fan2001", "bai1998", "smith2020a", "plainkey"])
+
+    def test_all_keys_present_passes(self):
+        self._write("main.tex", _JASA_PREAMBLE + _CITES + _THEBIBLIOGRAPHY + "\\end{document}\n")
+        code, missing, payload = self._audit()
+        self.assertEqual(missing, [])
+        self.assertEqual(code, 0, [f for f in payload["findings"] if f["status"] == "FAIL"])
+
+    def test_missing_key_still_fails(self):
+        self._write("main.tex", _JASA_PREAMBLE + _CITES + r"\citet{absent2019}" + "\n"
+                    + _THEBIBLIOGRAPHY + "\\end{document}\n")
+        code, missing, _ = self._audit()
+        self.assertEqual(missing, [("missing_citation_key", "absent2019")])
+        self.assertEqual(code, 1)
+
+    def test_bbl_next_to_main_counts_when_no_bib(self):
+        self._write("main.tex", _JASA_PREAMBLE + _CITES
+                    + "\\bibliographystyle{plainnat}\n\\bibliography{refs}\n\\end{document}\n")
+        self._write("main.bbl", _THEBIBLIOGRAPHY)
+        code, missing, payload = self._audit()
+        self.assertEqual(missing, [])
+        self.assertEqual(code, 0)
+        self.assertEqual(payload["provenance"]["bbl"], [str(self.dir.resolve() / "main.bbl")])
+
+    def test_stale_bbl_does_not_mask_missing_bib_entry(self):
+        self._write("main.tex", _JASA_PREAMBLE + r"\citet{fan2001}" + "\n"
+                    + "\\bibliography{refs}\n\\end{document}\n")
+        self._write("refs.bib", "@misc{other2000,\n  title = {Other},\n  year = {2000}\n}\n")
+        self._write("main.bbl", _THEBIBLIOGRAPHY)
+        code, missing, _ = self._audit()
+        self.assertEqual(missing, [("missing_citation_key", "fan2001")])
+        self.assertEqual(code, 1)
+
+    def test_self_contained_supplement_needs_own_entries(self):
+        self._write("main.tex", _JASA_PREAMBLE + _CITES + _THEBIBLIOGRAPHY + "\\end{document}\n")
+        self._write("supplement.tex", "\\begin{document}\n\\citet{fan2001}\n\\end{document}\n")
+        _, missing, _ = self._audit(supplement=True, mode="separate-self-contained")
+        self.assertEqual(missing, [("missing_citation_key_supplement", "fan2001")])
+        _, missing, _ = self._audit(supplement=True, mode="linked-appendix")
+        self.assertEqual(missing, [])
+        self._write("supplement.tex", "\\begin{document}\n\\citet{fan2001}\n"
+                    + _THEBIBLIOGRAPHY + "\\end{document}\n")
+        _, missing, _ = self._audit(supplement=True, mode="separate-self-contained")
+        self.assertEqual(missing, [])
 
 
 def _build_parser():

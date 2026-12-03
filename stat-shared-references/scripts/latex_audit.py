@@ -56,7 +56,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import latex_audit_rules as rules  # noqa: E402
 
-SCRIPT_VERSION = "1.0.0"
+SCRIPT_VERSION = "1.1.0"  # 1.1.0: \bibitem and .bbl keys count as defined
 
 
 # ---------------------------------------------------------------------------
@@ -215,6 +215,45 @@ def parse_bib(path: Path) -> dict[str, dict]:
     return entries
 
 
+_BIBITEM_RE = re.compile(r"\\bibitem(?![A-Za-z@])")
+
+
+def find_bibitems(source: str) -> list[tuple[str, int]]:
+    """Return (key, line_number) for each \\bibitem[label]{key} or \\bibitem{key}.
+
+    Covers inline thebibliography blocks and compiled .bbl files. The optional
+    label may nest braces and wrap lines (natbib's
+    \\bibitem[{Fan and Li(2001{\\natexlab{a}})}]{fan2001a}), so it is scanned
+    with a brace counter rather than a regex.
+    """
+    out = []
+    n = len(source)
+    for m in _BIBITEM_RE.finditer(source):
+        i = m.end()
+        while i < n and source[i].isspace():
+            i += 1
+        if i < n and source[i] == "[":
+            depth, i = 0, i + 1
+            while i < n and not (source[i] == "]" and depth == 0):
+                if source[i] == "\\":
+                    i += 2
+                    continue
+                if source[i] == "{":
+                    depth += 1
+                elif source[i] == "}":
+                    depth = max(depth - 1, 0)
+                i += 1
+            i += 1
+            while i < n and source[i].isspace():
+                i += 1
+        if i < n and source[i] == "{":
+            end = source.find("}", i + 1)
+            key = source[i + 1:end].strip() if end != -1 else ""
+            if key:
+                out.append((key, source[: m.start()].count("\n") + 1))
+    return out
+
+
 def find_duplicate_bib_keys(path: Path) -> list[str]:
     """Return bib keys defined more than once (parse_bib collapses them silently)."""
     if not path.exists():
@@ -366,47 +405,57 @@ def check_cite_bib_consistency(
     bib_entries: dict,
     main_path: Path,
     supplement_path: Optional[Path],
+    main_extra_keys: frozenset = frozenset(),
+    supplement_extra_keys: frozenset = frozenset(),
 ) -> list[Finding]:
+    """Cross-check cites against defined keys.
+
+    A key is defined by a .bib entry, or by a \\bibitem / .bbl key passed in
+    `main_extra_keys` (for the main file) or `supplement_extra_keys`.
+    """
     findings = []
     bib_keys = set(bib_entries.keys())
+    main_keys = bib_keys | set(main_extra_keys)
+    supplement_keys = bib_keys | set(supplement_extra_keys)
     used_keys: set[str] = set()
 
     for key, line in find_cites(main_source):
         used_keys.add(key)
-        if key not in bib_keys:
+        if key not in main_keys:
             findings.append(Finding(
                 id="missing_citation_key",
                 kind="mechanical",
                 status="FAIL",
                 severity="HIGH",
-                message=f"\\cite{{{key}}} has no matching .bib entry.",
+                message=f"\\cite{{{key}}} has no matching .bib, \\bibitem or .bbl entry.",
                 evidence={"file": str(main_path), "line": line, "citation_key": key},
-                fix_hint="Add the BibTeX entry or correct the \\cite key.",
+                fix_hint="Add the bibliography entry or correct the \\cite key.",
             ))
 
     if supplement_source and supplement_path is not None:
         for key, line in find_cites(supplement_source):
             used_keys.add(key)
-            if key not in bib_keys:
+            if key not in supplement_keys:
                 findings.append(Finding(
                     id="missing_citation_key_supplement",
                     kind="mechanical",
                     status="FAIL",
                     severity="HIGH",
-                    message=f"Supplement \\cite{{{key}}} has no matching .bib entry.",
+                    message=(f"Supplement \\cite{{{key}}} has no matching .bib, "
+                             f"\\bibitem or .bbl entry."),
                     evidence={"file": str(supplement_path), "line": line, "citation_key": key},
                 ))
 
     # Bib bloat: entries defined but never cited.
-    for key in sorted(bib_keys - used_keys):
+    for key in sorted((main_keys | supplement_keys) - used_keys):
         findings.append(Finding(
             id="unused_bib_entry",
             kind="mechanical",
             status="WARN",
             severity="LOW",
-            message=f"BibTeX entry '{key}' is defined but never cited.",
+            message=f"Bibliography entry '{key}' is defined but never cited.",
             evidence={"citation_key": key},
-            fix_hint="Remove from .bib or add a citation.",
+            fix_hint="Remove the entry or add a citation.",
         ))
 
     return findings
@@ -848,6 +897,23 @@ def discover_bib(main_path: Path, main_source: str) -> Optional[Path]:
     return None
 
 
+def discover_bbl(tex_path: Path) -> Optional[Path]:
+    """Return the compiled .bbl next to a .tex file (main.tex -> main.bbl), if any."""
+    candidate = tex_path.with_suffix(".bbl")
+    return candidate if candidate.exists() else None
+
+
+def defined_bibitem_keys(
+    source: str, tex_path: Optional[Path], use_bbl: bool,
+) -> tuple[set[str], Optional[Path]]:
+    """Keys from inline \\bibitem entries, plus the sibling .bbl when `use_bbl`."""
+    keys = {k for k, _ in find_bibitems(source)}
+    bbl_path = discover_bbl(tex_path) if (use_bbl and tex_path is not None) else None
+    if bbl_path:
+        keys |= {k for k, _ in find_bibitems(read_tex_source(bbl_path))}
+    return keys, bbl_path
+
+
 def run_audit(args: argparse.Namespace) -> tuple[list[Finding], dict]:
     main_path = Path(args.main).resolve()
     if not main_path.exists():
@@ -870,11 +936,22 @@ def run_audit(args: argparse.Namespace) -> tuple[list[Finding], dict]:
         main_source, supplement_source, main_path, supplement_path, args.supplement_mode,
     ))
 
-    # cite / .bib
+    # cite / bibliography. Keys come from the .bib, from inline thebibliography
+    # \bibitem entries, and from the compiled .bbl next to each file when no
+    # .bib is found (a stale .bbl must not mask a key missing from the .bib).
     bib_path = discover_bib(main_path, main_source)
     bib_entries = parse_bib(bib_path) if bib_path else {}
+    main_extra, main_bbl = defined_bibitem_keys(main_source, main_path, not bib_path)
+    supplement_extra, supplement_bbl = set(), None
+    if supplement_source:
+        supplement_extra, supplement_bbl = defined_bibitem_keys(
+            supplement_source, supplement_path, not bib_path)
+        # A self-contained supplement compiles alone, so it needs its own entries.
+        if args.supplement_mode != "separate-self-contained":
+            supplement_extra |= main_extra
     findings.extend(check_cite_bib_consistency(
         main_source, supplement_source, bib_entries, main_path, supplement_path,
+        frozenset(main_extra), frozenset(supplement_extra),
     ))
     if bib_path:
         findings.extend(check_bib_entry_completeness(bib_entries, bib_path))
@@ -905,6 +982,7 @@ def run_audit(args: argparse.Namespace) -> tuple[list[Finding], dict]:
         "main": str(main_path),
         "supplement": str(supplement_path) if supplement_path else None,
         "bib": str(bib_path) if bib_path else None,
+        "bbl": [str(p) for p in (main_bbl, supplement_bbl) if p],
     }
     return findings, context
 
