@@ -1,6 +1,6 @@
 # Style Discipline for Statistics Papers
 
-Use this reference when writing, polishing, or auditing the prose of a statistics manuscript. The goal is prose that resembles the writing of senior statisticians who publish regularly in the Big Four journals (JASA, Annals of Statistics, JRSS-B, Biometrika), not prose that reads as AI-generated.
+Use this reference when writing, polishing, or auditing the prose of a statistics manuscript. The goal is prose that resembles the writing of senior statisticians who publish regularly in the Big Four journals (JASA, Annals of Statistics, JRSS-B, Biometrika), not prose that reads as AI-generated. The measured profile of sixteen recent Big Four papers, the logic of each part, and the standard vocabulary are in `stat-exemplar-calibration.md`.
 
 ## When to Read
 
@@ -16,10 +16,10 @@ Use this reference when writing, polishing, or auditing the prose of a statistic
 Statistics papers in the Big Four use a relatively narrow set of punctuation. Each mark has a clear job.
 
 **Governing principle: non-essential-avoid, prefer natural language.** The em-dash, prose
-colon, prose semicolon, prose parenthesis, rhetorical bold, rhetorical italic, and
-paragraph-level formatting devices (run-in `\paragraph{}` headings, structural
-signposting) are all treated the same way — used only when genuinely necessary, never as
-habitual crutches. The default is plain flowing sentences: if a mark or a formatting
+parenthesis, rhetorical bold, rhetorical italic, and paragraph-level formatting devices
+(run-in `\paragraph{}` headings, structural signposting) are all treated the same way — used
+only when genuinely necessary, never as habitual crutches. Colons and semicolons are allowed
+sparingly, at the rate published papers use them (see their rules below). The default is plain flowing sentences: if a mark or a formatting
 device is doing rhetorical or structural work that ordinary words and sentence boundaries
 could do, remove it and rewrite. The per-mark rules below are instances of this one
 principle. It applies to prose only; it never touches the **non-negotiable technical
@@ -50,15 +50,18 @@ If you have to use an em-dash, limit yourself to one per paper, and never use a 
 
 ### The Colon Rule
 
-**Colons are prohibited in body prose.** Split into two sentences instead. Prose colons are one of the top AI tells and add nothing a period cannot.
+**Colons in body prose are allowed sparingly.** Recent Big Four papers use about 1.3 prose
+colons per 1000 words and rarely more than 2.1 (`exemplar_prose_bands.json`). A colon earns
+its place when the second part specifies or completes the first: the cases or conditions
+that follow, the definition of a term just named, the answer to a question the clause poses.
+It is also standard before a display, a list, or a set of labelled conditions, in figure
+labels such as `Figure 3: ...`, and in ratios, mathematical notation, and code.
 
-Permitted uses are limited to:
-- Before a numbered or bulleted list, as in `the assumptions are: (A1) ..., (A2) ..., (A3) ...`
-- Before a long quotation, rare in statistics
-- After section labels in figure captions, as in `Figure 3: ...`
-- In ratios, times, mathematical notation, and code
-
-Any colon in body prose that does not match one of the four cases above must be split into two sentences.
+Rewrite as two sentences when:
+- The colon stages a reveal, as in `The result is striking: ...`. This is the AI-shaped use.
+- A sentence holds more than one colon, or the part after the colon is itself a long sentence
+  that would stand alone.
+- A period does the same work and the paragraph already has a colon.
 
 Bad:
 ```
@@ -75,20 +78,29 @@ Or:
 Strikingly, the estimator achieves the parametric rate even in the nonparametric setting.
 ```
 
-Acceptable colon uses:
-- Before a numbered or bulleted list
-- Before a long quotation (rare in statistics)
-- After section labels in figure captions: "Figure 3: ..."
-- In ratios, times, and mathematical notation
+Acceptable:
+```
+Two regimes arise: the signal is either above the detection threshold or below it.
+```
 
 ### The Semicolon Rule
 
-**Semicolons are prohibited in body prose.** Split into two sentences instead. Even the traditionally accepted "two closely related independent clauses" case reads as AI-shaped in current statistics prose. A period does the same work without the tell.
+**Semicolons in body prose are allowed sparingly.** Recent Big Four papers use about 1.7 per
+1000 words and rarely more than 4.3 (`exemplar_prose_bands.json`). The accepted use is to
+join two closely related independent clauses, typically a statement and its contrast or its
+consequence. Semicolons also separate citation clusters, as in `(Talagrand, 1996; van
+Handel, 2014)`, list items that contain commas, and code or mathematical notation.
 
-Permitted uses are limited to:
-- Bibliographic citation clusters, as in `(Talagrand, 1996; van Handel, 2014)`
-- Complex lists where the items themselves contain commas
-- Code, mathematical notation, or LaTeX macros
+Rewrite as separate sentences when:
+- A sentence holds two or more semicolons outside a list.
+- The semicolon is followed by a connective that signals a new step (`; moreover,`, `;
+  furthermore,`, `; in addition,`).
+- The second clause introduces a new idea rather than completing the first.
+
+Acceptable:
+```
+The sample mean fails under heavy tails; the median of means does not.
+```
 
 Overused semicolon (rewrite):
 ```
@@ -106,7 +118,9 @@ Use standard double quotation marks for direct quotation. Avoid scare quotes aro
 
 ### Parentheses
 
-**Prose parentheses are prohibited.** Restructure the sentence or cut. A parenthetical is almost always evidence that the surrounding sentence tried to carry two ideas.
+**Prose parentheses are prohibited.** Restructure the sentence or cut. This house rule is
+stricter than published practice, where asides of four or more words occur about once per
+1000 words. A parenthetical is almost always evidence that the surrounding sentence tried to carry two ideas.
 
 Permitted uses are limited to:
 - Citations `(Author, Year)` and citation clusters
@@ -183,7 +197,10 @@ Avoid:
 - "We now turn to ..."
 - "In what follows, ..."
 
-Replace with the content itself. The reader knows they are at the start of a section.
+Replace with the content itself. The reader knows they are at the start of a section. A
+one-clause preview that names the content is acceptable and common in published papers, as in
+`This section shows that the bootstrap is consistent when $p/n \to 0$`. What is avoided is
+the opener that announces without saying anything.
 
 ### Empty Connectives
 
@@ -339,7 +356,10 @@ LLMs often begin every paragraph with a topic sentence that summarizes the parag
 
 ### Length
 
-Statistics papers favor longer paragraphs than ML conference papers. A paragraph of 4 to 8 sentences develops an argument. A one-sentence paragraph almost never belongs in a journal paper.
+In recent Big Four papers the median paragraph has 3 to 4 sentences (per-paper medians mostly 2.5 to 4)
+and the 90th percentile is about 7. Aim for 2 to 5 sentences and rarely exceed 7. A
+one-sentence paragraph is acceptable as the lead-in to a display, a theorem, or an algorithm.
+Elsewhere, a run of one-sentence paragraphs fragments the argument.
 
 Avoid:
 ```
@@ -379,7 +399,7 @@ Not every paragraph needs a topic sentence. Some natural variations:
 Statistics papers use bullet points sparingly. Look at any recent JASA or AoS paper. Bullet points are rare outside contribution lists and assumption lists.
 
 When bullets are appropriate:
-- Listing 3 to 5 numbered contributions in the introduction
+- Listing 2 to 4 parallel contributions in the introduction, though most published papers state them in prose
 - Listing assumptions
 - Listing items in a simulation study setup
 - Listing components of an algorithm
@@ -394,7 +414,7 @@ Prefer prose by default. The natural unit of statistical writing is the paragrap
 
 ### Contribution Lists
 
-When using a contribution list in the introduction:
+Most recent Big Four papers state contributions in prose, with parallel openers such as First and Second; 6 of 16 introductions contain any list. When using a list:
 - Use a numbered list rather than bullets when there is a meaningful order
 - Each contribution should be 1 to 3 lines
 - Be specific and falsifiable
@@ -511,29 +531,30 @@ Senior statisticians' abstracts:
 - Make a specific claim in the first sentence
 - Include one quantitative result
 - Avoid the words "novel," "groundbreaking," "comprehensive"
-- Are short, often 150 to 200 words even when 250 is allowed
+- Are short: recent Big Four abstracts run about 140 to 210 words (median 176), Biometrika about 110 to 140
 - End with the boundary or implication, not a generic platitude
 
 ### Introduction
 
 Senior statisticians' introductions:
 - Cite the problem's origin clearly (a foundational paper from decades ago is fine)
-- Frame the gap as a specific technical question, not as a vague field-wide need
+- Frame the gap as a specific technical question, not as a vague field-wide need. Make it concrete with one named method that fails in one regime
 - State the contribution in plain language before stating it mathematically
 - Avoid the AI introduction pattern of "Recent advances in X have led to Y"
-- Use 2 to 4 contribution bullets, no more
+- State contributions in prose or as 2 to 4 numbered items, each with its condition
 
 ### Method and Theory Sections
 
 - State definitions before they are used, not interleaved with derivations
 - State assumptions before stating theorems that use them
-- After the theorem, write 1 to 2 paragraphs of prose discussing the rate, the constants, and the connection to prior work
+- After each main result, give a short reading (published median three sentences): the plain meaning, the conditions in familiar cases, a comparison with the best known rate or the naive estimator, and a one-clause proof pointer. Do not place two results back to back without it; a pair of closely related results can share one reading
 - Do not bullet-point the implications of a theorem. Develop them in prose
 
 ### Simulation Sections
 
-- Start with the design, not with meta-commentary
-- Report results as observations, then interpret
+- Start with a substantive purpose sentence (the theorem or question the study checks), then the design; no meta-commentary
+- Report results as observations, then interpret: trend, mechanism, link to the theorem
+- Keep performance numbers in tables and figures; the prose quotes few or none
 - Use tables for primary numerical results, figures for patterns and convergence
 - Honest about when the proposed method underperforms
 
@@ -541,7 +562,7 @@ Senior statisticians' introductions:
 
 - Statisticians' discussions are measured. No hype, no future-work platitudes
 - Specific open problems with technical content
-- Honest limitations stated as limitations, not buried in hedges
+- Limitations stated plainly where their cost arises, or as specific open problems, not buried in hedges. None of the sixteen papers in `stat-exemplar-calibration.md` has a standalone limitations section
 - No bullet-pointed implications
 
 ## How to Audit Your Own Prose
@@ -550,9 +571,9 @@ Run this checklist on any section:
 
 - [ ] Read the section aloud. Where do you stumble?
 - [ ] Count em-dashes. Cut all but at most one across the paper.
-- [ ] Count body-prose colons. Zero permitted except before a list, in a figure/table label `Figure 3: ...`, or in math and code. Split every other colon into two sentences.
-- [ ] Count body-prose semicolons. Zero permitted except in bibliographic citation clusters and in commas-within-items lists. Split every other semicolon into two sentences.
-- [ ] Count body-prose parentheticals. Zero permitted except for citations, equation numbers, assumption/step labels, standard acronym first-use, and short mathematical annotations under about six words. Restructure or cut every other parenthetical.
+- [ ] Count body-prose colons. Keep those that introduce a display, list, or specification; split reveal colons and any second colon in a sentence. Aim at or below about 2.1 prose colons per 1000 words.
+- [ ] Count body-prose semicolons. Keep one that joins two closely related clauses; split chains and `; moreover,`-type joins. Aim at or below about 4.3 per 1000 words.
+- [ ] Count body-prose parentheticals. Zero permitted except for citations, equation numbers, formal cross-references, assumption/step labels, acronym first use, units, short technical qualifiers such as `(in probability)`, and short mathematical annotations under about six words (the full list is under Parentheses above). Restructure or cut every other parenthetical.
 - [ ] Count manual `\textbf{...}`, `\emph{...}`, and `\underline{...}` in body prose. Zero permitted except italics on first defined use of a technical term and venue-mandated bold for vectors and matrices. Everything else is cut, including bold on contribution items, "key findings," theorem-claim sentences, and abstract phrases.
 - [ ] Count italic phrases used for emphasis rather than for term definition. Cut every one.
 - [ ] Count "however," "moreover," "furthermore," "additionally." Cut the unnecessary ones.
@@ -562,6 +583,7 @@ Run this checklist on any section:
 - [ ] Look for "delve," "pivotal," "landscape," "underscore," "unveil." Replace or cut.
 - [ ] Look for rule-of-three lists. Are all three items pulling weight?
 - [ ] Look for empty section openings. Replace with content.
+- [ ] Run `python stat-shared-references/scripts/prose_metrics.py --main <paper.tex> --bands stat-shared-references/exemplar_prose_bands.json` and review each CANDIDATE against `stat-exemplar-calibration.md`.
 - [ ] Look for homemade method acronyms. Replace with a descriptive short name.
 - [ ] Look for coined terminology of any kind: invented concept nouns, named "effects", "gaps", "principles", or "phenomena". Replace with the field's standard term or a plain description of the mechanism. De-jargonize; do not use invented vocabulary to make a simple idea look deeper.
 - [ ] Look for in-text `w.r.t.`, `s.t.`, `i.f.f.`. Spell out in body prose.

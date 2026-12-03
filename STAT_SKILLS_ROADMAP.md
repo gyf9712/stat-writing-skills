@@ -168,6 +168,30 @@ The following were updated to reflect this:
 
 The effect: the skills no longer treat Codex as authoritative. They use Codex as a senior dialogue partner whose criticism the author evaluates and decides on, criticism by criticism. Documented disagreements carry forward to the submission and rebuttal stages.
 
+### Calibration against published Big Four papers (2026-12-03)
+
+The prose rules were set from experience and the journal-style check asked the model to recall
+recent papers. Sixteen papers (AoS, JRSS-B, JASA, Biometrika; 2018-2025) were read in full from
+their arXiv sources by four readers, and their main texts were profiled. Sources and notes live
+outside the repository; only numbers, arXiv ids and paraphrased patterns are shipped.
+
+- New `scripts/prose_metrics.py` (stdlib) profiles a manuscript's main text and compares it with
+  `exemplar_prose_bands.json`; habit counts are checked at the upper end only, and `--venue`
+  judges length against that venue's papers. Tests in `tests/test_prose_metrics.py`.
+- New `stat-exemplar-calibration.md`: measured profile, the logic of each part, standard
+  vocabulary with a colloquial-to-standard map, house rules stricter than practice, venue
+  tendencies.
+- Recalibrated rules: colons and semicolons allowed at the published rate (author decision; prose
+  parentheses stay prohibited); paragraphs 2 to 5 sentences (was 4 to 8); content previews such as
+  "This section shows that ..." allowed; contributions in prose or a short numbered list; no
+  standalone limitations section; a short reading after each result.
+- `stat-polishing` Step 2, Step 16, prompt (C) and the key rule use the measured profile instead
+  of recalled papers; `stat-mock-review` and `stat-paper-write` point to it.
+- JASA abstract cap corrected to 200 words (ASA style guide), in `latex_audit_rules.py`, the
+  venue checklist, the writing principles and the drafting and planning templates.
+- Reviewed with Codex until convergence; acceptance test on a toy JASA draft cut CANDIDATEs from
+  13 to 5 (the rest from its toy length).
+
 ## Roadmap for next iteration (priority order)
 
 These are the items Codex identified as important but that are deferred to a future iteration rather than applied immediately.

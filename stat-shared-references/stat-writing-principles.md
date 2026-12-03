@@ -199,7 +199,7 @@ Most statistics reviewers read:
 6. Implication: what this enables or resolves
 
 **Venue-specific length norms** (verify against `stat-venue-checklists.md`):
-- JASA T&M and JASA ACS: **200-250 words**. Longer abstracts (300-400 words) are common in drafts but should be cut before submission. Two cuts that usually work: drop the second motivating paragraph (the introduction carries that material), and merge the result-and-implication sentences.
+- JASA T&M and JASA ACS: **at most 200 words** (ASA style guide). Longer abstracts (300-400 words) are common in drafts but should be cut before submission. Two cuts that usually work: drop the second motivating paragraph (the introduction carries that material), and merge the result-and-implication sentences.
 - AOS, Bernoulli, EJS (IMS): 150-200 words is typical; the IMS template uses a short, dense abstract.
 - AOAS: 150-250 words; the substantive finding must be named.
 - Biometrika: very short, often 100-150 words; the abstract is part of the journal's compressed style.
@@ -239,10 +239,10 @@ Instead, open with the specific problem this paper addresses.
 ### Theory Paper Introduction (2-3 pages)
 
 1. **Problem statement** (1-2 paragraphs): The statistical problem, why it matters, the model or framework
-2. **Prior work and gap** (2-3 paragraphs): What is known, what rates/bounds exist, what remains open
+2. **Prior work and gap** (2-3 paragraphs): What is known, what rates/bounds exist, what remains open. Make the gap concrete with one named method that fails in one regime (an example, a rate, a figure)
 3. **Contribution** (1 paragraph): The main result(s) in plain language, numbered if multiple
 4. **Proof technique overview** (1 paragraph): Key technical insight, novel tools or arguments
-5. **Paper organization** (1 paragraph): Roadmap of remaining sections
+5. **Paper organization** (optional, 1-2 sentences): Roadmap of remaining sections
 
 ### Methodology Paper Introduction (2-3 pages)
 
@@ -250,8 +250,8 @@ Instead, open with the specific problem this paper addresses.
 2. **Existing approaches and limitations** (2-3 paragraphs): What methods exist, why they are insufficient
 3. **Proposed method** (1 paragraph): High-level description of the new approach
 4. **Theoretical and empirical highlights** (1 paragraph): Key properties and strongest results
-5. **Contribution list** (numbered bullets): 2-4 specific, verifiable contributions
-6. **Notation and organization** (1 paragraph): Notation conventions and roadmap
+5. **Contributions** (prose, or 2-4 numbered items when the claims are parallel): specific, verifiable, each with its condition
+6. **Notation and organization** (optional, 1 paragraph): Notation conventions and roadmap; notation may instead be introduced at the point of use
 
 ### Application Paper Introduction (2-3 pages)
 
@@ -261,12 +261,14 @@ Instead, open with the specific problem this paper addresses.
 4. **Limitations of current approaches** (1 paragraph): what is done in the domain today and why it falls short
 5. **Proposed approach** (1 paragraph): the method and what it enables
 6. **Substantive findings preview** (1 paragraph): what the analysis discovered
-7. **Contributions** (numbered): 2-4 contributions spanning method and findings
-8. **Organization** (1 paragraph): section roadmap
+7. **Contributions** (prose, or 2-4 numbered items): contributions spanning method and findings
+8. **Organization** (optional, 1-2 sentences): section roadmap
 
 Application paper introductions differ from theory and methodology introductions in that they **lead with the science and end with the findings**, not with the method.
 
-### Contribution Bullets (Statistics Style)
+### Contribution Statements (Statistics Style)
+
+Most recent Big Four papers state contributions in prose, often with parallel openers such as First and Second; 6 of 16 introductions in `stat-exemplar-calibration.md` contain any list. The specificity below applies to either form.
 
 Good (theory/methodology):
 - We establish the minimax optimal rate of convergence O(n^{-2s/(2s+d)}) for estimating f ∈ F_{s,d} and show that our kernel estimator achieves this rate adaptively.
@@ -506,11 +508,11 @@ Read `stat-application-writing.md` for a detailed guide to writing this section 
 
 ## Discussion Section
 
-Statistics papers typically end with a Discussion (not just Conclusion). This section should cover:
+A Discussion is optional at some venues and short when present (typically 200 to 700 words in recent Big Four papers, see `stat-exemplar-calibration.md`). Choose from:
 
 1. **Summary of contributions**: restate in context, not copy-paste
 2. **Connections to prior work**: how results relate to or improve upon existing theory
-3. **Limitations**: assumptions that may be restrictive, settings not covered
+3. **Limitations** not already stated where they arise, phrased as specific open problems. None of the sixteen papers in `stat-exemplar-calibration.md` has a standalone limitations section
 4. **Open problems**: specific technical questions that remain
 5. **Extensions**: natural generalizations the current framework supports
 
@@ -555,5 +557,5 @@ Prefer:
 | Introduction reads like a textbook chapter | Start from the specific problem, not the field |
 | Related work is a bibliography dump | Organize by approach/assumption, synthesize and position |
 | Notation inconsistent across sections | Define a notation table, use math_commands.tex |
-| Discussion is just a summary | Add limitations, open problems, extensions |
+| Discussion is just a summary | Add one or two specific open problems or extensions |
 | Paper too long for the content | Move secondary results to supplement |

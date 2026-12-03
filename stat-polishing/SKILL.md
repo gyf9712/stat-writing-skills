@@ -30,12 +30,12 @@ The skill is designed for the Big Four and similar statistics venues. It is not 
 - Do not let the polisher draft the paper's core scientific argument from scratch. If the argument is weak or unclear, expose the weakness rather than hiding it under polished language.
 - Punctuation and formatting minimalism (governing principle: non-essential-avoid, prefer natural language). The marks and devices below are used only when genuinely necessary, never as rhetorical or structural crutches; the default is plain flowing sentences. This never touches the non-negotiable technical uses noted per item. Full statement in `../stat-shared-references/stat-style-discipline.md`.
 - Body-prose em-dashes: at most one per paper. Prefer commas, periods, or restructuring.
-- Body-prose colons: prohibited except before a list, in a figure/table label, or in math and code. Split every other colon into two sentences.
-- Body-prose semicolons: prohibited except in bibliographic citation clusters and in commas-within-items lists. Split every other semicolon into two sentences.
+- Body-prose colons: sparingly (published rate about 1.3 per 1000 words, rarely above 2.1). Keep a colon that introduces a display, list, or specification; split reveal colons (`The result is striking: ...`) and any second colon in a sentence.
+- Body-prose semicolons: sparingly (published rate about 1.7 per 1000 words, rarely above 4.3). Keep one that joins two closely related clauses; split chains of semicolons and `; moreover,`-type joins.
 - Body-prose parentheses: prohibited except for citations, equation numbers, formal cross-references (section/appendix/theorem/figure/table/supplement), assumption/step labels, acronym first-use in either order, units and measurement scales, short technical qualifiers (`(in probability)`, `(up to constants)`, `(say, $c=1/2$)`), and short mathematical annotations. Restructure or cut every other parenthetical.
 - Manual bold and italic in body prose: prohibited except italics on the first defined use of a technical term and venue-mandated bold for vectors and matrices. Cut every other case.
 - Paragraph-level formatting: no run-in `\paragraph{}` / `\subparagraph{}` headings as rhetorical labels; they are acceptable as genuine low-level headings, proof-object headers, or semantic stage labels in a long proof, where they must name the object or stage rather than sell the result. Otherwise use a real subsection when a break is warranted, or a natural prose transition. Do not fragment exposition into short one-idea paragraphs as a substitute for connective writing.
-- Reduce paragraph fragmentation. Statistics paragraphs are longer than ML conference paragraphs.
+- Reduce paragraph fragmentation. Published paragraphs run 2 to 5 sentences (median 3 to 4); a one-sentence paragraph is a lead-in to a display or result, not a habit.
 - Reduce bullet point use. Bullets belong in contribution lists, assumption lists, algorithm pseudocode, and simulation-setup item lists. Otherwise use prose.
 - No coined terminology; de-jargonize. Do not invent new terms, names, or nomenclature (concept nouns, named "effects"/"gaps"/"principles"/"phenomena", method acronyms) when the field has a standard term or a plain description would do. Coined vocabulary reads as branding and dressing a simple idea in technical-sounding words to look deeper is overclaiming, not depth. The one exception is naming a genuinely new, recurring object descriptively and defining it at first use; mechanics in `../stat-shared-references/stat-notation-audit.md` (Discipline for New Method Names). Full statement in `../stat-shared-references/stat-style-discipline.md`.
 
@@ -47,6 +47,7 @@ These files are reference support. Open them after the section's rhetorical job 
 |---|---|
 | `../stat-shared-references/stat-positioning-and-claims.md` | **Read first on every polishing pass that touches the abstract, introduction, contribution list, theorem statements, related work, or discussion.** Covers the positioning audit, the technical claim strength audit, the `CLAIM_SUPPORT_MAP.md` artifact, and literature search protocol. This is the primary defense against the two most common Big Four rejection drivers: weak positioning and overclaim. Polishing prose without running this audit produces polished overclaim. |
 | `../stat-shared-references/stat-style-discipline.md` | Sentence-level polishing, AI-template removal, COPSS-style scholar voice, punctuation discipline. Read after the positioning and claim audit. |
+| `../stat-shared-references/stat-exemplar-calibration.md` | Journal-style match: measured profile of 16 recent Big Four papers, logic of each part, standard vocabulary. Pair with `scripts/prose_metrics.py --bands`. |
 | `../stat-shared-references/stat-writing-principles.md` | Paper-level framing, paper type identification, narrative arc, abstract structure |
 | `../stat-shared-references/stat-theory-writing.md` | Rate comparison tables and theorem-adjacent prose; theorem statements, assumption blocks and proofs themselves go to `/stat-theory-polish` |
 | `../stat-shared-references/stat-application-writing.md` | Polishing application papers, especially Data and Background section, EDA, application section |
@@ -129,7 +130,7 @@ Before rewriting, identify the main problems. Prioritize in this order.
 5. Section-level structure problems (Methodology mixed with Theory; Discussion mixed with Results)
 6. Paragraph-level argument problems (one paragraph carrying two ideas)
 7. Sentence-level AI-template patterns
-8. Punctuation and formatting minimalism (em-dashes, colons, semicolons, prose parentheticals, rhetorical bold and italic, run-in `\paragraph{}` headings) — non-essential-avoid, prefer natural language
+8. Punctuation and formatting minimalism (em-dashes, prose parentheticals, rhetorical bold and italic, run-in `\paragraph{}` headings; colons and semicolons only at the published rate) — non-essential-avoid, prefer natural language
 9. Word-level watchwords (delve, pivotal, noteworthy) and coined terminology (invented concept nouns, named effects/gaps/principles, method acronyms — de-jargonize)
 
 The earlier in this list a problem appears, the more important it is to fix first. Polishing sentence punctuation while a theorem is missing an assumption is a misallocation of effort.
@@ -254,12 +255,12 @@ A polished statistics title:
 Read `../stat-shared-references/stat-style-discipline.md` for the full rules. Headline items, in priority order.
 
 1. Em-dashes. At most one per paper. Replace others with commas, periods, or restructured sentences.
-2. Colons. Prohibited in body prose. Permitted only before a list, in a figure/table label, or in math and code. Split every other colon into two sentences.
-3. Semicolons. Prohibited in body prose. Permitted only in bibliographic clusters and commas-within-items lists. Split every other semicolon into two sentences.
-4. Parentheses. Prohibited in body prose. Permitted only for citations, equation numbers, assumption/step labels, standard acronym first-use, and short mathematical annotations. Restructure or cut every other parenthetical.
+2. Colons. Sparingly, at or below the published rate (prose colons about 2.1 per 1000 words at most). Keep colons that introduce a display, list, or specification. Split reveal colons and second colons.
+3. Semicolons. Sparingly, at or below the published rate (about 4.3 per 1000 words at most), to join two closely related clauses. Split chains and `; moreover,`-type joins.
+4. Parentheses. Prohibited in body prose. Permitted only for citations, equation numbers, formal cross-references, assumption/step labels, acronym first use, units, short technical qualifiers such as `(in probability)`, and short mathematical annotations. Restructure or cut every other parenthetical.
 5. Manual bold and italic. Prohibited in body prose. Permitted only for italics on first-defined technical term and venue-mandated bold for vectors and matrices. Cut every other case, including bold on contribution items, "key findings," and theorem claim sentences.
-6. Sentence length. 10 to 30 words. Check any sentence over 20 words for multiple propositions.
-7. Paragraph length. 4 to 8 sentences. One idea per paragraph. Old-info to new-info movement. End on the load-bearing point.
+6. Sentence length. Published median about 20 words, 90th percentile about 35. Check any sentence over 35 words for multiple propositions.
+7. Paragraph length. 2 to 5 sentences, rarely more than 7 (published median 3 to 4). One idea per paragraph. Old-info to new-info movement. End on the load-bearing point.
 8. Bullets. Only in contribution lists, assumption lists, algorithm pseudocode, and simulation setups. Convert other bullets to prose.
 9. Results vs Discussion register. Results sentences report, as in "was estimated", "increased by", "showed". Discussion sentences interpret, as in "suggests that", "is consistent with", "may reflect". Do not let a Results paragraph drift into Discussion syntax unless the transition is intentional.
 
@@ -267,7 +268,7 @@ Read `../stat-shared-references/stat-style-discipline.md` for the full rules. He
 
 Read `../stat-shared-references/stat-style-discipline.md` "AI-Template Patterns to Avoid" + "AI Watchwords (Watchlist, Not Blacklist)" + "Biometrika-Style House Bans" for the full lists. Cut on sight:
 
-- Templated section openings ("In this section, we ...", "Here, we present ...")
+- Templated section openings that announce without content ("In this section, we present ...", "Here, we present ..."); a one-clause preview that names the content is fine
 - Empty connectives ("It is worth noting that", "Importantly,", "Notably,", "Crucially,")
 - AI watchwords (delve / pivotal / underscore / unveil / leveraging / etc.) used as decoration
 - Biometrika-style hard bans ("Note that" at sentence start; "is given by"; homemade method acronyms; in-text `w.r.t.` / `s.t.` / `i.f.f.`)
@@ -393,7 +394,7 @@ If the user asks for an audit without rewriting:
 The order matters. Polishing prose on top of an overclaim makes the overclaim more confidently stated; polishing prose on top of a weak positioning hides the weakness rather than fixing it. The audits come first.
 
 1. **Read the document end-to-end first.** Do not polish sentence-by-sentence on a first pass.
-2. **Identify paper type, venue, and journal voice.** Apply the corresponding standards from `stat-venue-checklists.md`. Then calibrate to the target journal's voice by reading 2 or 3 recent papers from that venue (last 1-2 years, same paper type). Note their paragraph length, sentence rhythm, math display density, theorem density, figure density, citation density, and tone. The polished prose should feel at home alongside those papers. A draft that reads like a Bernoulli theory paper will not pass at JASA ACS, and vice versa.
+2. **Identify paper type, venue, and journal voice.** Apply the corresponding standards from `stat-venue-checklists.md`. Then calibrate to the target journal's measured profile, not to recalled papers: run the Step 16 command on the draft and read `../stat-shared-references/stat-exemplar-calibration.md` for the logic of each part and the venue tendencies. The polished prose should feel at home in that profile. A draft that reads like a Bernoulli theory paper will not pass at JASA ACS, and vice versa.
 3. **Positioning audit.** Read `../stat-shared-references/stat-positioning-and-claims.md`. Extract every positioning claim from the prose, especially the abstract, introduction, contribution list, related work, and discussion. For each claim, verify it against `PRIOR_WORK_MATRIX.md` (if available) and against the literature. Flag OVERCLAIMED, UNVERIFIED, MISSING REFERENCE FRAME claims. Run a literature search for unverified claims using `/semantic-scholar`, `/arxiv`, `/novelty-check`, or `mcp__codex__codex`. Update or build `CLAIM_SUPPORT_MAP.md`.
 4. **Technical claim strength audit.** Same reference. Extract every technical claim (rates, bounds, "weaker assumptions", "first to", "minimax optimal", "efficient", "tight", "robust", "adaptive", computational complexity). Verify each against the theorem statements and the cited prior work. Flag the same statuses. For each OVERCLAIMED claim, draft a specific replacement sentence rather than leaving a TODO.
 5. **Story spine audit.** Write a one-sentence spine for the paper or section in the form: "We study [problem], address the gap that [gap], contribute [contribution], support it with [evidence], under [boundary]." Then audit whether that spine stays visible throughout the manuscript. The goal is not verbal repetition. The goal is stable problem-gap-contribution-evidence-boundary alignment across the paper.
@@ -477,7 +478,7 @@ The order matters. Polishing prose on top of an overclaim makes the overclaim mo
 
     **Not in scope**: this step does not decide novelty, adjudicate whether a comparative claim is true in the literature, verify that an imported theorem justifies a proof step, or repair compile-level citation failures.
 
-16. **Journal-style match check.** Compare the polished prose against the 2-3 recent venue papers identified in Step 2. Does the polished draft match their voice, density, and structural choices? If not, identify the specific deltas (e.g., "this introduction is much longer than typical Biometrika introductions; consider compressing"). For JASA, JRSS-B, AOS, AOAS, this check is usually done by Codex in the optional second-pass; for first-pass polishing, a quick comparison by the polisher is sufficient.
+16. **Journal-style match check.** On a whole manuscript, run `python ~/.claude/skills/stat-shared-references/scripts/prose_metrics.py --main <root .tex> --bands ~/.claude/skills/stat-shared-references/exemplar_prose_bands.json --venue <AoS|JRSS-B|JASA|Biometrika>` before and after the pass. Review each CANDIDATE against `stat-exemplar-calibration.md`: fix it, or keep it when the paper type or venue justifies it (e.g., "this introduction is outside the Biometrika range; compress it"). For a pasted excerpt, whole-paper metrics are unavailable; use the qualitative patterns only. Outside AoS, JRSS-B, JASA and Biometrika, omit `--venue`; the comparison is then pooled over the four journals. Pass the script output and the path of the calibration reference to Codex in prompt (C) of the optional second pass.
 17. **Final venue check.** Read `stat-venue-checklists.md` for the target venue and confirm every venue-specific requirement Step 14 cannot mechanically verify:
     - **Cover letter** is ready (separate file or portal text box per the venue)
     - **AI disclosure** block is present in the manuscript
@@ -580,22 +581,19 @@ mcp__codex__codex:
 
     (C) Journal-style match.
 
-    The author identified [VENUE] as the target. From your knowledge of
-    recent papers published there (last 1-2 years, same paper type),
-    assess whether the polished prose matches the venue's voice and
-    structural conventions:
-    - Paragraph length, sentence rhythm
-    - Math display vs inline density
-    - Theorem density and statement style
-    - Figure density and caption style
-    - Citation density
-    - Use of section headings and subsections
-    - Tone (measured / dense / elegant / data-first)
-
-    For each significant mismatch, name a specific recent paper from
-    the venue that the polished draft should resemble more closely,
-    and identify the specific delta. If you are uncertain about a
-    recent paper, mark your confidence.
+    The target is [VENUE]. Below is the measured profile of the
+    polished draft against 16 recent Big Four papers
+    (prose_metrics.py --bands exemplar_prose_bands.json):
+    [PASTE THE SCRIPT OUTPUT, OR "excerpt only: no metrics"]
+    For each CANDIDATE, say whether the paper type or venue justifies
+    it (a theory paper has more displays; Biometrika is shorter) or
+    whether it should be fixed, and how. Then check the draft against
+    the patterns in [ABSOLUTE PATH TO stat-exemplar-calibration.md]
+    (read it): introduction moves,
+    section openers, commentary after results, numerical-section
+    narration, discussion, and terminology. Name each departure and
+    the pattern it departs from. Do not cite or imitate a specific
+    paper from memory.
 
     (D) Template conformance.
 
@@ -622,11 +620,11 @@ mcp__codex__codex:
 
     Count and quote (with line numbers when available):
     - em-dashes used to connect clauses
-    - body-prose colons outside lists, figure/table labels, math, and code
-    - body-prose semicolons outside bibliographic clusters and commas-within-items lists
-    - body-prose parentheticals outside the citation, equation-number, label, acronym-first-use, and short-math-annotation cases
+    - reveal colons and second colons in a sentence; prose colons (followed by words, not a display or list) above about 2.1 per 1000 words
+    - chained semicolons and `; moreover,`-type joins; semicolons above about 4.3 per 1000 words
+    - body-prose parentheticals outside the whitelist in stat-style-discipline.md (citations, equation numbers, cross-references, labels, acronym first use, units, short technical qualifiers, short math annotations)
     - manual bold or italic outside first-defined technical term and venue-mandated math bold
-    - formulaic openings ("In this section, we ...", "Here, we ...")
+    - formulaic openings that announce without content ("In this section, we present ...", "Here, we ...")
     - empty connectives ("It is worth noting that", "Importantly,",
       "Notably,", "Crucially,", "Interestingly,")
     - watchwords (delve, pivotal, landscape, underscore, noteworthy,
@@ -634,7 +632,7 @@ mcp__codex__codex:
       decoration, comprehensive as decoration)
     - hedge-stacking ("may potentially", "could possibly")
     - rule-of-three tics
-    - one-sentence paragraphs in non-emphatic positions
+    - one-sentence paragraphs that are not lead-ins to a display or result
     - bullets outside contribution lists, assumption lists,
       algorithm pseudocode, simulation setups
     - generic closing platitudes
@@ -787,9 +785,9 @@ Moved to `/stat-theory-polish` (its `references/formal-statement-pass.md`), whic
 - **Literature support for every comparative claim**. Comparative claims ("weaker assumptions than", "first to", "improves the rate from") require verified literature support. If the support is not in `PRIOR_WORK_MATRIX.md` or `CLAIM_SUPPORT_MAP.md`, search for it before polishing.
 - **Template conformance is non-negotiable**. Read `../stat-shared-references/stat-latex-audit.md`. The `\documentclass`, packages, line spacing, margins, font, and `.bst` must match the venue requirement before polishing is declared complete. JASA requires double-spaced manuscript; Biometrika and Biostatistics require alt text under each figure legend; IMS journals use the `imsart` class with the right option.
 - **LaTeX integrity is non-negotiable**. The manuscript must compile cleanly with no undefined references, no undefined citations, no missing image files, and no fatal log warnings. For `SUPPLEMENT_MODE = separate_self_contained`, the supplement and main paper must each compile independently with no cross-file `\ref` or `\cite`.
-- **Journal-style match**. The polished prose should feel at home alongside 2-3 recent papers from the target venue. The polisher (and Codex) calibrate to those papers, not to a generic "statistics paper" voice.
+- **Journal-style match is measured, not recalled**. Run the Step 16 `prose_metrics.py` command before and after the pass, and check the logic and terminology patterns in `../stat-shared-references/stat-exemplar-calibration.md`. A CANDIDATE is a prompt to look, not an error; deviations justified by paper type or venue stay.
 - **Do not invent**. Polishing improves prose, not content. Flag content concerns; do not paper over them.
-- **Punctuation and emphasis discipline is non-negotiable**. Em-dashes cut to at most one. Body-prose colons, semicolons, and parentheticals prohibited except for the whitelisted uses. Manual bold and italic prohibited except for first-defined technical term and venue-required math bold.
+- **Punctuation and emphasis discipline is non-negotiable**. Em-dashes cut to at most one. Body-prose parentheticals prohibited except for the whitelisted uses. Colons and semicolons only sparingly, at or below the published rate. Manual bold and italic prohibited except for first-defined technical term and venue-required math bold.
 - **AI templates and watchwords must be removed**.
 - **COPSS-style voice**: confident, plain, precise, measured.
 - **Main and supplement independence must be preserved**. Flag broken cross-file references as CRITICAL.

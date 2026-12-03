@@ -27,7 +27,7 @@ The architecture also reserves PASS/FAIL only for truly mechanical checks. Heuri
 Mechanical checks the script owns:
 
 - Template conformance for the active venue (`--venue jasa` in v1): documentclass option `12pt`, required packages (`natbib`, `setspace`, `geometry`, `amsmath`), spacing required (`\doublespacing`) and forbidden (`\onehalfspacing`, `\singlespacing`), geometry margin `1in`, citation policy (`\citep` / `\citet`; plain `\cite` flagged).
-- Abstract word count against the venue range (JASA: 100-250).
+- Abstract word count against the venue range (JASA: 100-250 at the time of this rollout; now 150-200, the ASA 200-word cap, see `latex_audit_rules.py`).
 - `\ref{}` resolves to a `\label{}` in the same compilation unit; the script follows `\input{}` and `\include{}` to merge sub-files.
 - Cross-file leaks under `separate-self-contained` mode: supplement-to-main and main-to-supplement.
 - `\cite{}` matches a `.bib` entry; unused entries flagged as `unused_bib_entry` (bib bloat).

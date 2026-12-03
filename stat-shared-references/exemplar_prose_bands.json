@@ -1,0 +1,468 @@
+{
+ "script_version": "1.4.1",
+ "n_papers": 16,
+ "papers": [
+  {
+   "key": "A1-HMRT",
+   "arxiv": "1903.08560",
+   "venue": "AoS",
+   "year": 2022,
+   "type": "theory",
+   "file": "paper.tex"
+  },
+  {
+   "key": "A2-CW",
+   "arxiv": "1906.02903",
+   "venue": "AoS",
+   "year": 2021,
+   "type": "theory",
+   "file": "Transfer-Learning-Main.tex"
+  },
+  {
+   "key": "A3-SP",
+   "arxiv": "1804.07203",
+   "venue": "AoS",
+   "year": 2020,
+   "type": "theory",
+   "file": "arxiv.tex"
+  },
+  {
+   "key": "A4-BCRT",
+   "arxiv": "1905.02928",
+   "venue": "AoS",
+   "year": 2021,
+   "type": "methodology",
+   "file": "jackknife.tex"
+  },
+  {
+   "key": "A5-HRMS",
+   "arxiv": "1810.08240",
+   "venue": "AoS",
+   "year": 2021,
+   "type": "theory",
+   "file": "confidence_sequences.tex"
+  },
+  {
+   "key": "B1-LC",
+   "arxiv": "2006.06138",
+   "venue": "JRSS-B",
+   "year": 2021,
+   "type": "methodology",
+   "file": "conformal_causal_arxiv_final.tex"
+  },
+  {
+   "key": "B2-RMBP",
+   "arxiv": "1801.06229",
+   "venue": "JRSS-B",
+   "year": 2021,
+   "type": "methodology",
+   "file": "main.tex"
+  },
+  {
+   "key": "B3-CLR",
+   "arxiv": "2103.09763",
+   "venue": "JRSS-B",
+   "year": 2023,
+   "type": "methodology",
+   "file": "main.tex"
+  },
+  {
+   "key": "J1-CFQY",
+   "arxiv": "2406.00700",
+   "venue": "JASA T&M",
+   "year": 2025,
+   "type": "methodology",
+   "file": "Unblinded.tex"
+  },
+  {
+   "key": "J2-BHT",
+   "arxiv": "2104.00673",
+   "venue": "JASA T&M",
+   "year": 2024,
+   "type": "methodology",
+   "file": "main.tex"
+  },
+  {
+   "key": "J3-CF",
+   "arxiv": "2001.01890",
+   "venue": "JASA T&M",
+   "year": 2023,
+   "type": "methodology",
+   "file": "0-main.tex"
+  },
+  {
+   "key": "J4-BFR",
+   "arxiv": "1811.04170",
+   "venue": "JASA T&M",
+   "year": 2021,
+   "type": "methodology",
+   "file": "synth_main_text.tex"
+  },
+  {
+   "key": "J5-SWLZYS",
+   "arxiv": "2002.01711",
+   "venue": "JASA ACS",
+   "year": 2023,
+   "type": "application",
+   "file": "causalRL2.tex"
+  },
+  {
+   "key": "M1-ZB",
+   "arxiv": "1902.00772",
+   "venue": "Biometrika",
+   "year": 2022,
+   "type": "methodology",
+   "file": "arxiv.tex"
+  },
+  {
+   "key": "M2-CNS",
+   "arxiv": "2105.15197",
+   "venue": "Biometrika",
+   "year": 2023,
+   "type": "theory",
+   "file": "main.tex"
+  },
+  {
+   "key": "M3-MGT",
+   "arxiv": "1609.08816",
+   "venue": "Biometrika",
+   "year": 2018,
+   "type": "methodology",
+   "file": "prxycnfd.tex"
+  }
+ ],
+ "metrics": {
+  "abstract_words": {
+   "p10": 138.0,
+   "median": 176.0,
+   "p90": 213.0,
+   "n": 16
+  },
+  "intro_words": {
+   "p10": 614.0,
+   "median": 1515.5,
+   "p90": 2340.0,
+   "n": 16
+  },
+  "intro_paragraphs": {
+   "p10": 7.5,
+   "median": 14.0,
+   "p90": 35.5,
+   "n": 16
+  },
+  "main_prose_words": {
+   "p10": 3456.0,
+   "median": 6979.0,
+   "p90": 9160.5,
+   "n": 16
+  },
+  "sections": {
+   "p10": 5.0,
+   "median": 6.5,
+   "p90": 8.0,
+   "n": 16
+  },
+  "para_sentences_median": {
+   "p10": 2.5,
+   "median": 3.5,
+   "p90": 4.0,
+   "n": 16
+  },
+  "para_sentences_p90": {
+   "p10": 5.0,
+   "median": 7.0,
+   "p90": 8.8,
+   "n": 16
+  },
+  "para_words_median": {
+   "p10": 52.0,
+   "median": 76.0,
+   "p90": 88.0,
+   "n": 16
+  },
+  "sent_words_median": {
+   "p10": 16.0,
+   "median": 19.0,
+   "p90": 21.0,
+   "n": 16
+  },
+  "sent_words_p90": {
+   "p10": 29.3,
+   "median": 34.0,
+   "p90": 39.5,
+   "n": 16
+  },
+  "sent_over_35_share": {
+   "p10": 0.04,
+   "median": 0.08,
+   "p90": 0.15,
+   "n": 16
+  },
+  "main_results": {
+   "p10": 2.5,
+   "median": 6.0,
+   "p90": 11.0,
+   "n": 16
+  },
+  "commentary_sentences_median": {
+   "p10": 1.25,
+   "median": 3.0,
+   "p90": 4.0,
+   "n": 16
+  },
+  "displays_per_1000": {
+   "p10": 3.97,
+   "median": 5.71,
+   "p90": 7.11,
+   "n": 16
+  },
+  "we_per_1000": {
+   "p10": 15.66,
+   "median": 21.54,
+   "p90": 26.45,
+   "n": 16
+  },
+  "hedges_per_1000": {
+   "p10": 1.32,
+   "median": 2.9,
+   "p90": 4.68,
+   "n": 16
+  },
+  "hype_per_1000": {
+   "p10": 0.14,
+   "median": 0.43,
+   "p90": 1.12,
+   "n": 16
+  },
+  "intensifiers_per_1000": {
+   "p10": 0.15,
+   "median": 0.46,
+   "p90": 1.46,
+   "n": 16
+  },
+  "in_this_section_openers": {
+   "p10": 0.0,
+   "median": 2.0,
+   "p90": 5.0,
+   "n": 16
+  },
+  "emdash_per_1000": {
+   "p10": 0.0,
+   "median": 0.0,
+   "p90": 1.57,
+   "n": 16
+  },
+  "semicolons_per_1000": {
+   "p10": 0.28,
+   "median": 1.75,
+   "p90": 4.31,
+   "n": 16
+  },
+  "filler_per_1000": {
+   "p10": 0.0,
+   "median": 0.16,
+   "p90": 0.43,
+   "n": 16
+  },
+  "note_that_per_1000": {
+   "p10": 0.11,
+   "median": 0.74,
+   "p90": 1.11,
+   "n": 16
+  },
+  "prose_colons_per_1000": {
+   "p10": 0.43,
+   "median": 1.25,
+   "p90": 2.13,
+   "n": 16
+  },
+  "paren_asides_per_1000": {
+   "p10": 0.0,
+   "median": 1.04,
+   "p90": 4.04,
+   "n": 16
+  },
+  "para_one_sentence_share": {
+   "p10": 0.04,
+   "median": 0.1,
+   "p90": 0.3,
+   "n": 16
+  },
+  "colons_per_1000": {
+   "p10": 1.47,
+   "median": 2.91,
+   "p90": 4.17,
+   "n": 16
+  },
+  "parens_per_1000": {
+   "p10": 4.0,
+   "median": 7.05,
+   "p90": 13.9,
+   "n": 16
+  },
+  "emphasis_per_1000": {
+   "p10": 0.23,
+   "median": 1.85,
+   "p90": 3.38,
+   "n": 16
+  },
+  "footnotes": {
+   "p10": 0.0,
+   "median": 1.0,
+   "p90": 6.5,
+   "n": 16
+  },
+  "lists": {
+   "p10": 0.0,
+   "median": 2.5,
+   "p90": 5.5,
+   "n": 16
+  },
+  "connective_starts_per_100_sentences": {
+   "p10": 6.04,
+   "median": 8.82,
+   "p90": 13.65,
+   "n": 16
+  },
+  "caption_words_median": {
+   "p10": 4.2,
+   "median": 27.0,
+   "p90": 68.2,
+   "n": 15
+  },
+  "intro_has_list": {
+   "share_true": 0.375,
+   "n": 16
+  }
+ },
+ "by_venue": {
+  "AoS": {
+   "abstract_words": {
+    "min": 148,
+    "max": 289,
+    "n": 5
+   },
+   "intro_words": {
+    "min": 1179,
+    "max": 4022,
+    "n": 5
+   },
+   "main_prose_words": {
+    "min": 6216,
+    "max": 9434,
+    "n": 5
+   },
+   "sections": {
+    "min": 6,
+    "max": 8,
+    "n": 5
+   },
+   "main_results": {
+    "min": 6,
+    "max": 16,
+    "n": 5
+   },
+   "para_sentences_median": {
+    "min": 2.0,
+    "max": 4.0,
+    "n": 5
+   }
+  },
+  "Biometrika": {
+   "abstract_words": {
+    "min": 109,
+    "max": 139,
+    "n": 3
+   },
+   "intro_words": {
+    "min": 372,
+    "max": 656,
+    "n": 3
+   },
+   "main_prose_words": {
+    "min": 2237,
+    "max": 4467,
+    "n": 3
+   },
+   "sections": {
+    "min": 5,
+    "max": 5,
+    "n": 3
+   },
+   "main_results": {
+    "min": 2,
+    "max": 7,
+    "n": 3
+   },
+   "para_sentences_median": {
+    "min": 3.0,
+    "max": 5.0,
+    "n": 3
+   }
+  },
+  "JASA": {
+   "abstract_words": {
+    "min": 177,
+    "max": 222,
+    "n": 5
+   },
+   "intro_words": {
+    "min": 1153,
+    "max": 1966,
+    "n": 5
+   },
+   "main_prose_words": {
+    "min": 6798,
+    "max": 8329,
+    "n": 5
+   },
+   "sections": {
+    "min": 6,
+    "max": 8,
+    "n": 5
+   },
+   "main_results": {
+    "min": 2,
+    "max": 8,
+    "n": 5
+   },
+   "para_sentences_median": {
+    "min": 2.0,
+    "max": 4.0,
+    "n": 5
+   }
+  },
+  "JRSS-B": {
+   "abstract_words": {
+    "min": 162,
+    "max": 204,
+    "n": 3
+   },
+   "intro_words": {
+    "min": 1025,
+    "max": 2567,
+    "n": 3
+   },
+   "main_prose_words": {
+    "min": 6765,
+    "max": 11215,
+    "n": 3
+   },
+   "sections": {
+    "min": 5,
+    "max": 7,
+    "n": 3
+   },
+   "main_results": {
+    "min": 3,
+    "max": 6,
+    "n": 3
+   },
+   "para_sentences_median": {
+    "min": 4.0,
+    "max": 4.0,
+    "n": 3
+   }
+  }
+ }
+}

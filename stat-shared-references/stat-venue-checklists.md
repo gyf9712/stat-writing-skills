@@ -106,9 +106,9 @@ JASA submission preamble:
 
 ### Abstract length
 
-- **JASA abstracts are short: aim for 200 to 250 words.** This is consistent with the abstract length observed in recent published JASA T&M and ACS papers. Longer abstracts (300 to 400 words) are common in drafts but should be cut before submission.
+- **JASA abstracts: at most 200 words.** The ASA style guide, which covers JASA, sets a 200-word limit and edits longer abstracts down (`Last checked` 2026-12-03). Recent JASA papers run about 175 to 220 words in their arXiv versions. Longer abstracts (300 to 400 words) are common in drafts but should be cut before submission.
 - An abstract that runs to 350 to 400 words usually has two fixes: cut the second motivating paragraph (the introduction will carry that material), and merge the result-and-implication sentences.
-- `[VERIFY AT SUBMISSION]` whether the live IFA page imposes a specific cap or only a soft target.
+- `[VERIFY AT SUBMISSION]` the Taylor & Francis instructions page for JASA, which could not be reached on 2026-12-03; the 200-word cap is from the ASA style guide.
 
 ### Citation style
 

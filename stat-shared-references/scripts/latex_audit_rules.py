@@ -159,7 +159,9 @@ VENUE_PROFILES = {
             "natbib_required": True,
             "forbid_plain_cite": True,
         },
-        "abstract_words": {"min": 200, "max": 250},
+        # ASA style guide (covers JASA and JCGS; checked 2026-12-03): "a limit of 200 words".
+        # The minimum is a soft floor; recent JASA abstracts run about 175-220 words.
+        "abstract_words": {"min": 150, "max": 200},
         "bibliographystyle_pattern": None,  # JASA-bundled .bst varies; treat as informational only
     },
 }

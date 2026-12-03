@@ -45,7 +45,8 @@ Read these shared references when they improve writing quality:
 
 - **Read `../stat-shared-references/stat-positioning-and-claims.md` before drafting the abstract, introduction, contribution list, theorem statements, related work, or discussion.** This is the primary defense against the two most common Big Four rejection drivers: weak positioning and overclaim. The reference describes the positioning audit, the technical claim strength audit, and the `CLAIM_SUPPORT_MAP.md` artifact.
 - Read `../stat-shared-references/stat-writing-principles.md` before drafting the Abstract, Introduction, or when prose needs statistics-specific voice.
-- **Read `../stat-shared-references/stat-style-discipline.md` during every drafting and clarity pass.** This is the primary defense against AI-shaped prose. It covers hard punctuation rules (no em-dash, no body-prose colons or semicolons or parentheticals outside a small whitelist), the same hard emphasis rules (no manual bold or italic outside first-defined technical term and venue-required math bold), AI-template patterns to remove, paragraph and bullet discipline, and COPSS-style scholar writing patterns.
+- Read `../stat-shared-references/stat-exemplar-calibration.md` before drafting the introduction, the reading after each result, the simulation and data sections, and the discussion. It records how sixteen recent Big Four papers structure each part.
+- **Read `../stat-shared-references/stat-style-discipline.md` during every drafting and clarity pass.** This is the primary defense against AI-shaped prose. It covers the punctuation rules (at most one em-dash per paper, colons and semicolons only at the published rate, no prose parentheticals outside a small whitelist), the same hard emphasis rules (no manual bold or italic outside first-defined technical term and venue-required math bold), AI-template patterns to remove, paragraph and bullet discipline, and COPSS-style scholar writing patterns.
 - **Read `../stat-shared-references/stat-figure-design.md` before generating or polishing any figure.** It covers the no-title rule, caption discipline, legend placement, sizing, and overlap prevention.
 - Read `../stat-shared-references/stat-venue-checklists.md` during setup and final checks.
 - Read `../stat-shared-references/stat-theory-writing.md` when writing assumptions, theorems, proofs, or rate comparison tables (especially for theory and methodology papers). It is the one style standard for theory, shared with `/stat-theory-polish`.
@@ -106,7 +107,7 @@ JASA submission preamble:
 
 **Length**: 35 double-spaced pages for the main manuscript (roughly 26-27 lines per page) as the operative working limit. Move proofs, technical lemmas, extended simulations, and overflow tables and figures to the supplement. Verify the counting boundary on the live Instructions for Authors page before submission.
 
-**Abstract**: **JASA abstracts target 200-250 words**. Long drafts of 300-400 words should be cut to this range before submission. Drop the second motivating paragraph (the introduction carries that material), and merge result-and-implication sentences.
+**Abstract**: **JASA abstracts are capped at 200 words** (ASA style guide). Long drafts of 300-400 words should be cut to this range before submission. Drop the second motivating paragraph (the introduction carries that material), and merge result-and-implication sentences.
 
 Reproducibility (JASA, both tracks):
 
@@ -456,7 +457,7 @@ Process sections in order. For each section:
 - Use the 5-6 sentence pattern from stat-writing-principles.md
 - State the problem, gap, main result (with rate if applicable), approach, verification, implication
 - Include one concrete quantitative result or rate
-- 150-250 words, self-contained
+- Within the target venue's cap (JASA at most 200 words; see `stat-venue-checklists.md`), self-contained
 - No citations, no undefined notation
 - No `\begin{abstract}` wrapper — that goes in main.tex
 
@@ -465,8 +466,8 @@ Process sections in order. For each section:
 - **Prior work and gap** (2-3 paragraphs): what is known, existing rates/methods, what remains open
 - **Contribution** (1 paragraph): main result(s) in plain language
 - **Proof technique overview** (1 paragraph): key insight
-- **Contribution bullets**: 2-4 specific, verifiable claims
-- **Paper organization** (1 paragraph): roadmap
+- **Contributions**: in prose, or 2-4 numbered items when parallel; each claim with its condition
+- **Paper organization** (optional, 1-2 sentences): roadmap
 - Target: 2-3 pages
 - Citations should be thorough — stat reviewers check related work carefully
 
@@ -539,7 +540,7 @@ Oracle    & $3.89$ (0.27) & $1.05$ (0.07) & $0.41$ (0.03) & $0.08$ (0.01) \\
 **§7 Discussion:**
 - Contribution summary (rephrased, not copied)
 - Connections to prior work: how results improve or extend existing theory
-- Limitations: which assumptions are restrictive, what settings are not covered
+- Limitations not already stated where they arise, as specific open problems (no separate limitations section)
 - Open problems: specific technical questions (e.g., "whether the log factor can be removed")
 - Extensions: natural generalizations the framework supports
 - Target: 1-2 pages
@@ -566,7 +567,7 @@ For application papers (PAPER_TYPE = `application`), follow these guidelines. **
 - Sentence 4: the application finding (most important — name it)
 - Sentence 5: validation strategy and outcome
 - Sentence 6: implication for the domain
-- 200-280 words
+- Within the target venue's cap (JASA ACS at most 200 words; AOAS 150-250)
 - An application abstract that does not state what was discovered has failed.
 
 **§1 Introduction (application paper):**
@@ -755,13 +756,13 @@ After drafting all sections, run two passes: first content/structure, then style
 
 Punctuation and emphasis discipline:
 - Count em-dashes. Cut to at most one per paper. Replace others with commas, periods, or restructured sentences. Em-dashes are the single strongest AI tell in academic prose.
-- Count body-prose colons. Prohibited except before a list, in a figure/table label, or in math and code. Split every other colon into two sentences.
-- Count body-prose semicolons. Prohibited except in bibliographic clusters and in commas-within-items lists. Split every other semicolon into two sentences.
-- Count body-prose parentheticals. Prohibited except for citations, equation numbers, assumption/step labels, standard acronym first-use, and short mathematical annotations. Restructure or cut every other parenthetical.
+- Count body-prose colons. Sparingly (published rate about 1.3 per 1000 words, rarely above 2.1). Keep a colon that introduces a display, list, or specification; split reveal colons (`The result is striking: ...`) and any second colon in a sentence.
+- Count body-prose semicolons. Sparingly (published rate about 1.7 per 1000 words, rarely above 4.3). Keep one that joins two closely related clauses; split chains of semicolons and `; moreover,`-type joins.
+- Count body-prose parentheticals. Prohibited except for citations, equation numbers, formal cross-references, assumption/step labels, acronym first use, units, short technical qualifiers such as `(in probability)`, and short mathematical annotations. Restructure or cut every other parenthetical.
 - Count manual bold and italic in body prose. Prohibited except italics on first-defined technical term and venue-mandated bold for vectors and matrices. Cut every other case, including bold on contribution items, "key findings," and theorem claim sentences.
 
 AI-template removal:
-- Remove formulaic section openings: "In this section, we ...", "Here, we ...", "We now turn to ..."
+- Remove formulaic section openings that announce without content: "In this section, we present ...", "Here, we ...", "We now turn to ...". A one-clause preview that names the content is fine.
 - Remove empty connectives: "It is worth noting that", "Importantly,", "Notably,", "Crucially,", "Interestingly,", "Significantly,"
 - Remove AI watchwords: "delve", "pivotal", "landscape", "tapestry", "underscore", "elucidate", "noteworthy", "intriguingly", "leveraging", "comprehensive" (when nothing is comprehensive), "novel" (when novelty is not established), "robust" (when robustness is not tested)
 - Remove padding: "perform an analysis of" → "analyze", "make use of" → "use", "in order to" → "to", "due to the fact that" → "because"
@@ -769,7 +770,7 @@ AI-template removal:
 - Remove generic conclusions: "opens exciting new avenues", "wide-ranging implications"
 
 Paragraph and bullet discipline:
-- Statistics papers favor paragraphs of 4-8 sentences. One-sentence paragraphs almost never belong.
+- Paragraphs of 2-5 sentences, rarely more than 7 (published median 3 to 4). A one-sentence paragraph is a lead-in to a display or result, not a habit.
 - Bullets only in: contribution lists in §1, assumption lists, algorithm pseudocode, simulation-setup item lists. Convert other bullets to prose.
 - Vary paragraph openings; not every paragraph needs a topic sentence
 - Cut the rule-of-three tic ("X, Y, and Z" used reflexively); use pairs or single items when warranted
@@ -956,18 +957,18 @@ mcp__codex__codex:
 
         Specifically check for AI tells:
         - em-dashes used to connect clauses
-        - body-prose colons outside lists, figure/table labels, math, and code
-        - body-prose semicolons outside bibliographic clusters and commas-within-items lists
-        - body-prose parentheticals outside citations, equation numbers, labels, acronym first-use, and short math annotations
+        - reveal colons, second colons in a sentence, or prose colons (followed by words, not a display or list) above about 2.1 per 1000 words
+        - chained semicolons, `; moreover,`-type joins, or semicolons above about 4.3 per 1000 words
+        - body-prose parentheticals outside the whitelist in stat-style-discipline.md (citations, equation numbers, cross-references, labels, acronym first use, units, short technical qualifiers, short math annotations)
         - manual bold or italic outside first-defined technical term and venue-required math bold
-        - formulaic openings ("In this section, we ...")
+        - formulaic openings that announce without content ("In this section, we present ...")
         - empty connectives ("It is worth noting that", "Importantly,",
           "Notably,", "Crucially,")
         - watchwords (delve, pivotal, landscape, underscore,
           noteworthy, leveraging, comprehensive, novel as decoration)
         - hedge-stacking (may potentially, could possibly)
         - rule-of-three tic
-        - one-sentence paragraphs
+        - one-sentence paragraphs that are not lead-ins to a display or result
         - excessive bullets outside contribution lists, assumption
           lists, algorithms, simulation setups
         - generic closing phrases ("opens exciting new avenues")
@@ -1128,16 +1129,15 @@ For the mechanical compile and reference checks below, read `../stat-shared-refe
 **Style discipline checks (read `../stat-shared-references/stat-style-discipline.md`):**
 
 - [ ] Em-dashes cut to at most one per paper
-- [ ] Body-prose colons: zero outside lists, figure/table labels, and math or code
-- [ ] Body-prose semicolons: zero outside bibliographic clusters and commas-within-items lists
-- [ ] Body-prose parentheticals: zero outside citations, equation numbers, labels, acronym first-use, and short math annotations
+- [ ] Body-prose colons and semicolons at or below the published rate (`prose_metrics.py --bands`); no reveal colons, no chained semicolons
+- [ ] Body-prose parentheticals: zero outside the whitelist in stat-style-discipline.md (citations, equation numbers, cross-references, labels, acronym first use, units, short technical qualifiers, short math annotations)
 - [ ] Manual bold and italic in body prose: zero outside first-defined technical term and venue-required math bold
-- [ ] No formulaic section openings ("In this section, we ...")
+- [ ] No section openings that announce without content ("In this section, we present ...")
 - [ ] No empty connectives ("It is worth noting that", "Importantly,", "Notably,")
 - [ ] No AI watchwords (delve, pivotal, landscape, underscore, noteworthy, comprehensive, leveraging)
 - [ ] No hedge-stacking (may potentially, could possibly)
 - [ ] No generic conclusions ("opens exciting new avenues")
-- [ ] One-sentence paragraphs eliminated
+- [ ] No one-sentence paragraphs except lead-ins to a display or result
 - [ ] Bullets only in contribution lists, assumption lists, algorithms, simulation setups
 - [ ] Connectives ("however", "moreover", "furthermore") not stacked
 
@@ -1207,7 +1207,7 @@ For the mechanical compile and reference checks below, read `../stat-shared-refe
 - **Backup before overwrite**. Never destroy existing work.
 - **Main and supplement are independent documents**. No cross-references between them; use textual references ("Section S.2 of the Supplement"). Each file compiles standalone. Restate theorems in the supplement.
 - **Positioning and claim audit is non-negotiable**. Before drafting front matter, build `CLAIM_SUPPORT_MAP.md`. After drafting, audit it. No positioning or technical claim ships without backing in `PRIOR_WORK_MATRIX.md`, `TECHNICAL_RISK_REGISTER.md`, and verified literature support. Read `../stat-shared-references/stat-positioning-and-claims.md`.
-- **Style discipline is non-negotiable**. Read `../stat-shared-references/stat-style-discipline.md` and apply during the clarity pass. Em-dashes cut to at most one. Body-prose colons, semicolons, and parentheticals prohibited except for the whitelisted uses. Manual bold and italic prohibited except for first-defined technical term and venue-required math bold. AI templates, watchwords, and excessive bullets must all be removed.
+- **Style discipline is non-negotiable**. Read `../stat-shared-references/stat-style-discipline.md` and apply during the clarity pass. Em-dashes cut to at most one. Body-prose parentheticals prohibited except for the whitelisted uses; colons and semicolons only at the published rate. Manual bold and italic prohibited except for first-defined technical term and venue-required math bold. AI templates, watchwords, and excessive bullets must all be removed.
 - **Figure discipline is non-negotiable**. Read `../stat-shared-references/stat-figure-design.md`. No titles in figures; legends do not overlap data; captions are self-contained.
 
 ### Theory/methodology paper rules

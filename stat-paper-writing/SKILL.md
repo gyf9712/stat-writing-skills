@@ -365,10 +365,10 @@ For application papers (additionally or instead):
 
 The reviewer prompt should explicitly invoke `/stat-polishing` standards. The polishing checks the reviewer applies in each round include:
 
-- Punctuation and emphasis discipline (em-dashes cut to at most one; body-prose colons, semicolons, and parentheticals prohibited except for the whitelisted uses; manual bold and italic prohibited except for first-defined technical term and venue-required math bold)
+- Punctuation and emphasis discipline (em-dashes cut to at most one; body-prose parentheticals prohibited except for the whitelisted uses; colons and semicolons only at the published rate; manual bold and italic prohibited except for first-defined technical term and venue-required math bold)
 - AI-template removal (no formulaic openings, no empty connectives, no watchwords, no hedge-stacking, no generic conclusions)
 - COPSS-style scholar voice (confidence without hype, plain verbs, connective restraint, mathematical precision over praise)
-- Paragraph and bullet discipline (4-8 sentence paragraphs, bullets only where appropriate)
+- Paragraph and bullet discipline (2-5 sentence paragraphs, rarely more than 7; bullets only where appropriate)
 - Figure design rules (no titles, self-contained captions, no legend overlap)
 - Main-supplement separation (no broken cross-references, supplement is self-contained)
 

@@ -11,7 +11,7 @@ exercise:
 - JASA \onehalfspacing forbidden
 - JASA \doublespacing missing
 - JASA geometry margin missing
-- Abstract over 250 words
+- Abstract over 200 words
 - Undefined \ref
 - Missing citation key
 - Unused bib entry
@@ -198,7 +198,7 @@ _JASA_PREAMBLE = (
     "\\usepackage[margin=1in]{geometry}\n"
     "\\doublespacing\n"
     "\\begin{document}\n"
-    "\\begin{abstract}\n" + " ".join(["word"] * 220) + "\n\\end{abstract}\n"
+    "\\begin{abstract}\n" + " ".join(["word"] * 180) + "\n\\end{abstract}\n"
 )
 
 # natbib .bbl label shapes: braced, line-wrapped, nested \natexlab, and no label.
@@ -245,6 +245,22 @@ class _TempPaperTest(unittest.TestCase):
         missing = [(f["id"], f["evidence"].get("citation_key")) for f in payload["findings"]
                    if f["id"].startswith("missing_citation_key")]
         return code, missing, payload
+
+
+class JasaAbstractCapTest(_TempPaperTest):
+    """ASA style guide: a limit of 200 words; 200 passes, 201 fails."""
+
+    def _abstract_ids(self, n_words: int) -> list:
+        pre = _JASA_PREAMBLE.replace(" ".join(["word"] * 180), " ".join(["word"] * n_words))
+        self._write("main.tex", pre + "\\end{document}\n")
+        _, _, payload = self._audit()
+        return [f["id"] for f in payload["findings"] if f["id"].startswith("abstract")]
+
+    def test_200_words_passes(self):
+        self.assertNotIn("abstract_too_long", self._abstract_ids(200))
+
+    def test_201_words_fails(self):
+        self.assertIn("abstract_too_long", self._abstract_ids(201))
 
 
 class ThebibliographyTest(_TempPaperTest):

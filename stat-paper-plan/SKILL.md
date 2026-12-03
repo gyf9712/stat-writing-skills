@@ -244,7 +244,7 @@ For each section, specify:
 - **Approach**: [proof technique or method, in one sentence]
 - **Verification**: [simulation or data confirmation]
 - **Implication**: [what this enables]
-- **Estimated length**: 150-250 words
+- **Estimated length**: within the target venue's cap (JASA at most 200 words; Biometrika about 110-140; see `stat-venue-checklists.md`)
 - **Self-contained check**: understandable without the paper?
 
 ### §1 Introduction
@@ -252,9 +252,9 @@ For each section, specify:
 - **Prior work and gap**: [what is known, what rates exist, what's open]
 - **Contribution**: [main result(s) in plain language]
 - **Proof technique overview**: [key insight, novel tools]
-- **Contribution bullets**: [2-4 specific, verifiable claims]
+- **Contributions**: [prose, or 2-4 numbered items; specific, verifiable, each with its condition]
 - **Results preview**: [strongest result surfaced early]
-- **Paper organization**: [roadmap of remaining sections]
+- **Paper organization**: [optional; roadmap of remaining sections]
 - **Key citations**: [5-10 papers to position against]
 - **Estimated length**: 2-3 pages
 
@@ -322,7 +322,7 @@ For application papers (PAPER_TYPE = `application`), use the following section p
 - **Application finding**: [the most important discovery — name it]
 - **Validation**: [how the finding was checked]
 - **Implication**: [what this means for the domain]
-- **Estimated length**: 200-280 words
+- **Estimated length**: within the target venue's cap (JASA ACS at most 200 words; AOAS 150-250)
 
 ### §1 Introduction (application paper)
 - **Scientific question and stakes**: [first paragraph hook]
@@ -331,7 +331,7 @@ For application papers (PAPER_TYPE = `application`), use the following section p
 - **Limitations of current approaches**: [what the domain does today, why it falls short]
 - **Proposed approach**: [high-level method description]
 - **Substantive findings preview**: [what the analysis discovered — crucial]
-- **Contribution bullets**: [2-4 spanning methodology and findings]
+- **Contributions**: [prose, or 2-4 numbered items, spanning methodology and findings]
 - **Organization**: [section roadmap]
 - **Estimated length**: 2-3 pages
 

@@ -127,7 +127,7 @@ Do not edit, do not annotate, do not check citations on this pass. The job is to
 
 ### Step 2: Identify the target venue and recent comparable papers
 
-Read `../stat-shared-references/stat-venue-checklists.md` for the target venue. Identify one to three recent papers from the venue (last 1-2 years, same paper type) and skim their abstracts and introductions. The mock review compares this manuscript with those papers, not with a generic Big Four standard.
+Read `../stat-shared-references/stat-venue-checklists.md` for the target venue. Identify one to three recent papers from the venue (last 1-2 years, same paper type) and skim their abstracts and introductions. The mock review compares this manuscript with those papers, not with a generic Big Four standard. For length and prose profile, run `../stat-shared-references/scripts/prose_metrics.py --bands` with `--venue` (omit it outside AoS, JRSS-B, JASA and Biometrika for the pooled comparison) instead of estimating from memory.
 
 ### Step 3: Run the positioning and claim audit
 
