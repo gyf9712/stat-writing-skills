@@ -373,6 +373,28 @@ class BibliographyFilesTest(_TempPaperTest):
         self.assertEqual(code, 0)  # WARN, never a FAIL
 
 
+class NatbibCiteFamilyTest(_TempPaperTest):
+    """Every natbib command that takes keys is a citation (script 1.3.0)."""
+
+    def test_find_cites_natbib_forms(self):
+        src = (r"\cite{k1} \citet*{k2} \citep[e.g.][p.~3]{k3, k4} \citealt{k5} "
+               r"\citealp[see][]{k6} \citeauthor{k7} \citefullauthor{k8} \citeyear{k9} "
+               r"\citeyearpar{k10} \citenum{k11} \citetalias{k12} \citepalias{k13} "
+               r"\Citet{k14} \Citep{k15} \Citealt{k16} \Citealp{k17} \Citeauthor*{k18} "
+               r"\citetext{not a key} \nocite{k19} \citep [x]{k20}")
+        keys = [k for k, _ in latex_audit.find_cites(src)]
+        self.assertEqual(keys, [f"k{i}" for i in range(1, 19)] + ["k20"])
+
+    def test_citealp_key_checked_and_citeauthor_counts_as_use(self):
+        self._write("main.tex", _JASA_PREAMBLE + r"\citealp{ghost} \citeauthor{inB}"
+                    + "\n\\bibliography{a}\n\\end{document}\n")
+        self._write("a.bib", _bib("inB"))
+        code, missing, payload = self._audit()
+        self.assertEqual(missing, [("missing_citation_key", "ghost")])
+        self.assertEqual(code, 1)
+        self.assertEqual(_ids(payload, "unused_bib_entry"), [])
+
+
 def _build_parser():
     """Mirror the argparse setup in latex_audit.main so tests can call run_audit directly."""
     import argparse

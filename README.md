@@ -50,7 +50,7 @@ guard is what keeps a green run from being mistaken for a verified manuscript.
 
 | Script | Checks | Exit code |
 |---|---|---|
-| `latex_audit.py` | Template conformance, `\ref`↔`\label`, `\cite`/`\nocite`↔every `\bibliography{}` `.bib` / `thebibliography` `\bibitem` / compiled `.bbl` (v1.2.0), image existence, abstract word count, compile-log scan, cross-file reference leaks, duplicate bib keys | 1 on mechanical failure |
+| `latex_audit.py` | Template conformance, `\ref`↔`\label`, natbib `\cite` family and `\nocite`↔every `\bibliography{}` `.bib` / `thebibliography` `\bibitem` / compiled `.bbl` (v1.3.0), image existence, abstract word count, compile-log scan, cross-file reference leaks, duplicate bib keys | 1 on mechanical failure |
 | `stat_consistency.py` | GRIM / GRIMMER / statcheck-style numeric consistency of reported statistics, plus the model-conditional `mcse_blocks` check for Monte Carlo tables | 1 on inconsistency |
 | `bound_terms_check.py` | Term-level check of a simulated bound (envelope, term reconciliation, per-term level and form, exponents, shares); mechanical half of `theory-simulation` Step 1C′, imports `stat_consistency`; `--selftest` | 1 on failed check |
 | `routing_lint.py` | Every owner skill and artifact named in `stat-review-routing.md` exists (referential integrity only, never routing correctness) | 1 on dangling reference |

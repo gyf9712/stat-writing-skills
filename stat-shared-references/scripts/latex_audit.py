@@ -56,7 +56,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import latex_audit_rules as rules  # noqa: E402
 
-SCRIPT_VERSION = "1.2.0"  # 1.1.0: \bibitem / .bbl keys; 1.2.0: every \bibliography file, \nocite
+# 1.1.0: \bibitem / .bbl keys; 1.2.0: every \bibliography file, \nocite;
+# 1.3.0: the full natbib \cite family (\citealp, \citeauthor, \Citet, ...)
+SCRIPT_VERSION = "1.3.0"
 
 
 # ---------------------------------------------------------------------------
@@ -142,13 +144,25 @@ def find_refs(source: str) -> list[tuple[str, int]]:
     return out
 
 
+# The natbib commands that take citation keys: \cite, \citet, \citep, \citealt,
+# \citealp, \citeauthor, \citefullauthor, \citeyear, \citeyearpar, \citenum,
+# \citetalias, \citepalias, and the capitalized \Citet, \Citep, \Citealt,
+# \Citealp, \Citeauthor; each with an optional * and up to two [..] arguments.
+# \citetext takes free text, not keys, and does not match.
+_CITE_RE = re.compile(
+    r"\\(?:cite(?:t|p|alt|alp|author|fullauthor|year|yearpar|num|talias|palias)?"
+    r"|Cite(?:t|p|alt|alp|author))"
+    r"\*?\s*(?:\[[^\]]*\]\s*)*\{([^}]+)\}"
+)
+
+
 def find_cites(source: str) -> list[tuple[str, int]]:
-    """Return list of (citation_key, line_number) from \\cite{}, \\citep{}, \\citet{}.
+    """Return list of (citation_key, line_number) from the natbib \\cite family.
 
     Handles comma-separated keys: \\cite{a, b, c} → three entries.
     """
     out = []
-    for m in re.finditer(r"\\cite[tp]?\*?(?:\[[^\]]*\])*\{([^}]+)\}", source):
+    for m in _CITE_RE.finditer(source):
         line = source[: m.start()].count("\n") + 1
         for raw_key in m.group(1).split(","):
             key = raw_key.strip()
