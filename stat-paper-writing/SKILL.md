@@ -186,7 +186,7 @@ Invoke `/stat-paper-write` to generate section-by-section LaTeX:
 - Write each section with statistics-appropriate style and structure
 - Set up venue-specific template (IMS, JASA, Biometrika, COLT, etc.)
 - Write assumption blocks with labels and discussion
-- Write theorem environments with proof sketches
+- Write theorem environments with pointers to the proofs (a sketch only for a new idea)
 - Insert rate comparison table
 - Write simulation studies with proper DGP specification
 - Write supplement with full proofs
@@ -202,7 +202,8 @@ Invoke `/stat-paper-write` to generate section-by-section LaTeX:
 LaTeX writing complete:
 - Main body sections: [N] written
 - Supplement sections: [N] written
-- Theorems: [N] stated + [N] proof sketches in main body
+- Theorems: [N] stated, proofs pointed to; [N] sketches (new ideas only)
+- Theory draft check: theory_polish_check.py exit [0/1]
 - Assumptions: [N] labeled (A1)-(AN)
 - Rate comparison table: YES
 - Citations: [N] unique keys
@@ -338,7 +339,7 @@ For theory/methodology papers:
 - Theorem precision: are statements self-contained and all conditions listed?
 - Assumption coverage: are all assumptions used and discussed?
 - Rate optimality: is the comparison with prior bounds explicit and fair?
-- Proof sketch quality: do they provide genuine insight or just defer?
+- Concision: one claim per result, proofs pointed to, no supplement item the main line does not use
 - Simulation rigor: DGP specification, standard errors, rate verification
 - Notation consistency across main body and supplement
 - Measured tone: no overclaiming, proper hedging where needed
@@ -413,7 +414,7 @@ For **theory/methodology papers**:
 | Component | Count | Status |
 |-----------|-------|--------|
 | Assumptions | [N] | All labeled and discussed |
-| Theorems | [N] | All with proof sketches |
+| Theorems | [N] | Proofs pointed to; sketches only for new ideas |
 | Rate comparison table | 1 | Present |
 | Proofs in supplement | [N] | Complete |
 
@@ -545,7 +546,7 @@ For **application papers**:
 
 - **Rate comparison table is mandatory** for theory papers.
 - **Assumptions must be discussed** — not just stated.
-- **Proof sketches must provide insight** — not just defer to supplement.
+- **Concise theory, one main line** — follow "Concise proofs" and "One main line" in `stat-theory-writing.md`.
 
 ### Application paper rules
 

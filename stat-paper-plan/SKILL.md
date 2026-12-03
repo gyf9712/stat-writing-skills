@@ -31,7 +31,7 @@ Generate a structured outline for a statistics, applied statistics, or ML theory
 The skill expects one or more of these:
 
 1. **NARRATIVE_REPORT.md** or **STORY.md** — research narrative with claims, theorems, evidence
-2. **Theorem statements and proof outlines** — formal results with sketches
+2. **Theorem statements and proof outlines** — formal results with their proof plans
 3. **Simulation results** — JSON files, tables, figures from experiments
 4. **IDEA_REPORT.md** — from idea-discovery pipeline
 5. **Existing draft** — partial LaTeX or notes to restructure
@@ -268,8 +268,8 @@ For each section, specify:
 ### §3 Main Results
 - **Theorem statements**: [list each theorem/proposition]
 - **Rate comparison table**: [this paper vs prior work]
-- **Proof sketches**: [1-2 paragraphs per main theorem]
-- **Remarks and corollaries**: [optimality, extensions, special cases]
+- **Proof pointers**: [one global sentence, or a clause after each theorem; a sketch only for a theorem whose key idea is new and needed by the reader]
+- **Corollaries and remarks**: [only those the main line uses; extensions as one Discussion sentence]
 - **Estimated length**: 3-5 pages
 
 ### §4 Estimation / Method (if separate from §2-3)
@@ -579,7 +579,8 @@ Agent(subagent_type="general-purpose"):
     1. Theorem clarity — are results stated precisely enough to evaluate?
     2. Assumption reasonableness — are conditions standard or too restrictive?
     3. Rate optimality — is the rate compared with known optimal rates?
-    4. Proof coverage — are key arguments sketched, or is everything deferred?
+    4. Proof coverage — can every proof be located from the main text, and does any planned
+       sketch earn its space (a new idea the reader needs)?
     5. Simulation design — do simulations verify what the theory predicts?
     6. Positioning — is the contribution clearly distinguished from prior work?
     7. Page budget feasibility
@@ -824,8 +825,8 @@ The rest of this subsection describes the more demanding `separate_self_containe
 - The supplement must be self-contained. The plan should identify which theorems, assumptions, and notation will need to be restated at the start of the supplement.
 - Cross-references between main and supplement are fragile. Plan for textual references ("Section S.2 of the Supplement") rather than `\ref` cross-file links.
 - For application papers, the supplement is often substantial (20-40 pages). Plan its organization: §A Detailed data and preprocessing, §B Proofs, §C Additional simulations, §D Additional analyses, §E Reproducibility.
-- For theory papers, plan which proof sketches stay in the main body (the novel arguments) and which full proofs go to the supplement.
-- For methodology papers, plan which theoretical properties go to the supplement (often full proofs and extensions) and which stay in the main body (typically consistency and asymptotic distribution statements with sketches).
+- For theory papers, plan the main line: every supplement unit must be used by a main-result proof, and every supplement section pointed to from the main text (`stat-theory-writing.md`, "One main line"). Plan a main-text sketch only for a theorem whose key idea is new and that the reader needs to trust or use the result.
+- For methodology papers, plan which theoretical properties go to the supplement (often full proofs and extensions) and which stay in the main body (typically consistency and asymptotic distribution statements, with a pointer to the proofs).
 
 When planning, write down the supplement structure explicitly:
 

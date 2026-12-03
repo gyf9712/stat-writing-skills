@@ -8,10 +8,11 @@ allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, Agent, mcp__codex__codex,
 
 # Theorem and Proof Readability Polish
 
-Rewrites how theory reads, never what it says. The style rules live in one place: the sections
-"Mathematical Register and Readability (Big Four)", "Human proof structure" and "Concise proofs"
-in `../stat-shared-references/stat-theory-writing.md`. Read them before editing; this file is the
-workflow and the guardrails. A polished paper is shorter, never longer.
+Rewrites how theory reads, never what it says. The style is the one standard that drafting also
+follows: "Mathematical Register and Readability (Big Four)", "Human proof structure", "Concise
+proofs" and "One main line" in `../stat-shared-references/stat-theory-writing.md`. Read them
+before editing; this file is the polish workflow and its guardrails. A polished paper is shorter,
+never longer.
 
 ## Context: $ARGUMENTS
 
@@ -38,28 +39,17 @@ workflow and the guardrails. A polished paper is shorter, never longer.
   the supplement or a citation. The one deletion allowed is a re-proof of a standard tool whose
   named citation discharges the same obligation; the proof package keeps the derivation. Record
   every rename, relocation and replacement in `POLISH_MAP.json`.
-- **Cite standard tools; follow the register for the rest**
-  (`../stat-shared-references/proof-architecture-register.md`):
-  - A standard tool in its canonical form (the whitelist in `proof-strategy.md`: Hoeffding,
-    Bernstein, union bound, Borel–Cantelli, Cauchy–Schwarz, ...) is cited by name, and any
-    re-proof of it is deleted.
-  - Another known result follows its register row:
-    - `IMPORT` (with its lock row): the citation replaces the derivation.
-    - `REPROVE_ATTRIBUTED`: keep the proof at its Location, with credit.
-    - `NOT_SAME`: keep the proof, and do not claim it is the known result.
-    - `PENDING`: leave it unchanged.
-  - With no register, keep a non-standard re-derivation as it is.
-- **One main line.** The main-text results are the main line; never cut one, since removing a
-  conclusion is the author's decision (list candidates in the report). Every appendix or
-  supplement unit is used by a main-text result's proof. The main text points to the appendix or
-  supplement at least once. A section with no main-line content (an extension, extra discussion)
-  needs its own pointer, or it is cut. A cut side branch goes into the author's private notes, not
-  the supplement.
-- **No quotas.** Add a roadmap, lemma, stage, remark or corollary only when the reader needs it to
-  follow the argument; each one is paid for out of the budget.
-- **No new gap-hiding phrases** ("clearly", "it is easy to see", "by standard arguments").
-  Routine algebra may read "a direct calculation gives" followed by the display, but only when
-  the proof package holds the full calculation.
+- **Known results follow the register** (`../stat-shared-references/proof-architecture-register.md`).
+  A whitelisted standard tool (`proof-strategy.md`) is cited by name and its re-proof deleted.
+  Otherwise: `IMPORT` (with its lock row), the citation replaces the derivation;
+  `REPROVE_ATTRIBUTED`, keep the proof at its Location, with credit; `NOT_SAME`, keep it and do
+  not claim the known result; `PENDING`, leave it. With no register, keep a non-standard
+  re-derivation.
+- **One main line, applied to an existing paper.** Never cut a main-text result: removing a
+  conclusion is the author's decision, so list candidates in the report. Cut side branches to the
+  author's private notes, never into the supplement.
+- **No new gap-hiding phrases**, and every added item (lemma, stage, remark, corollary) is paid
+  for out of the budget.
 - **Keep the original label on the principal claim** when splitting a result.
 
 ## Run order
@@ -89,23 +79,12 @@ Classify every edit as layout-only or semantic. For a semantic edit, apply the f
 pass (`references/formal-statement-pass.md`).
 
 **3. Proof pass, proof by proof.** Apply "Full proofs", "Human proof structure" and "Concise
-proofs". Cut first, then restructure:
-- Cite standard tools; delete their re-proofs.
-- A corollary or analogous result becomes one main-text sentence that supplies the inference, with
-  no supplement unit.
-- Reuse displays from earlier proofs instead of re-deriving them.
-- Merge routine algebra into one display.
-- Handle a symmetric case by naming the transformation and showing only the display that changes.
-- Delete restatements in a linked appendix, appendix opening paragraphs, and narration of what is
-  about to be shown.
-- Turn bullet lists and bare `Step k` labels into prose transitions.
-- One logical unit per display, with connectives that name the logical move.
-- A strategy sentence only when the reduction is not obvious.
-- Extract a lemma only when it saves repetition or isolates the new idea (follow `EXTRACT` rows; a
-  one-line shared fact stays inline).
-- Close at the target display. No recap.
-- Compare with the observed numbers in "Concise proofs" (CFQY median: lemma proofs 15 lines, main
-  proofs 37). They are guidance, not caps.
+proofs". Cut first: re-proofs of standard tools, supplement units for corollaries and analogous
+results, re-derivations of earlier displays, restatements in a linked appendix, opening
+narration, recaps. Then restructure: prose transitions for bullet lists and bare `Step k` labels,
+one logical unit per display, a lemma only where it pays (follow `EXTRACT` rows). Compare with the
+observed numbers there (CFQY median: lemma proofs 15 lines, main proofs 37); they are guidance,
+not caps.
 
 Record in `POLISH_MAP.json`:
 - `renames`: every label change;

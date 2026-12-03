@@ -63,7 +63,7 @@ These files are reference support. Open them after the section's rhetorical job 
 The Big Four statistics journals (JASA, Annals of Statistics, JRSS-B, Biometrika) share core expectations:
 
 1. **Precision before elegance.** Every claim is precise enough to be checked; elegance follows from clarity.
-2. **Mathematical rigor.** Theorems are stated with all assumptions; proof sketches are in the main body; full proofs in the supplement; notation is consistent.
+2. **Mathematical rigor.** Theorems are stated with all assumptions; proofs are pointed to, and complete in the supplement; notation is consistent.
 3. **Honest scope.** What the paper does not show is named explicitly; assumptions are discussed, not just stated.
 4. **Substantive contribution.** A result that is technically novel but practically uninteresting is hard to publish; a result that is practically interesting but technically vague is also hard to publish.
 5. **Measured voice.** No hype, no inflation. Achievements are stated in technical terms.
@@ -193,16 +193,15 @@ A polished setup avoids:
 A polished main results section:
 
 - States each theorem cleanly with `\begin{theorem}` and proper assumptions in the preamble
-- Follows each theorem with 1 to 2 paragraphs of interpretation: what the rate means, how it compares, when it is tight
+- Follows a theorem with one to three sentences only when they say what the statement cannot: what drives the rate, how it compares
 - Includes a rate comparison table when the contribution is a rate (theory papers)
-- Provides proof sketches in the main body that give genuine insight into the technical novelty
-- Uses corollaries for important special cases
-- Uses remarks for extensions, optimality discussion, and connections
+- Points to each proof; sketches only a new idea the reader needs, in one prose paragraph
+- Keeps a corollary or remark only when the main line uses it; an extension is one Discussion sentence
 
 A polished results section avoids:
 - Theorems stated without preamble assumptions
 - "By standard arguments" hiding non-standard steps
-- Proof sketches that say "see supplement" without telling the reader what the supplement does
+- A sketch after every theorem, or a supplement item the main line never uses
 - Tables comparing rates without explaining what differs
 
 ### Simulation Studies
@@ -414,7 +413,7 @@ The order matters. Polishing prose on top of an overclaim makes the overclaim mo
     - **Local notation load.** Flag theorem statements, definition blocks, or paragraphs that introduce too many fresh objects at once, bury the main conclusion under qualifiers, or force the reader to hold several new symbols before the claim is visible.
     - **Display purpose clarity.** Flag displayed equations that mix multiple jobs at once. Each major display should have a clear role, such as definition, assumption, decomposition, update rule, or main claim. Long or multi-line displays are acceptable when the structure is visually clear; flag only when the display should be split, aligned differently, or partly converted to prose.
     - **Theorem packaging.** Flag theorems whose assumptions, quantifiers, regimes, or special cases are scattered across the statement instead of being packaged cleanly in an assumption block, theorem preamble, or short remark.
-    - **Interpretive handoff.** Flag definitions, lemmas, and theorems that are left without a brief prose handoff telling the reader what the mathematical object or result buys them, how it should be read, or why it matters for the paper's contribution.
+    - **Interpretive handoff.** Flag a main-text definition or theorem the reader cannot place without a brief prose handoff (what it buys them, how to read it). Do not flag auxiliary lemmas, or results whose role the surrounding text already makes clear: commentary is added only when it says what the statement cannot.
 
 7. **REVISION_PLAN.md gate (author approval required before applying changes).** Before applying any nontrivial edits, write `REVISION_PLAN.md` and obtain author approval. Approval is cluster-level by default, not line-level. Do not apply a cluster until its status is `APPROVED`.
 
@@ -567,8 +566,8 @@ mcp__codex__codex:
     (B) Big Four standards and voice.
 
     - Precision before elegance
-    - Mathematical rigor (assumptions before theorems, proof sketches
-      with insight)
+    - Mathematical rigor (assumptions before theorems, proofs
+      pointed to, no side branches in the supplement)
     - Honest scope (boundary stated)
     - Substantive contribution
     - Measured voice
@@ -749,7 +748,7 @@ Simulate three readers in sequence. For each reader, read the manuscript end-to-
 - Theorem statement that requires reading the assumption block to understand the claim
 - Application section that does not name the substantive scientific finding
 
-**Reader 2: the technical referee.** They are reading the math carefully and ask: "Is this correct and useful?" Mark the first place where the math, the proof sketch, or the simulation does not support the prose claim. Likely failure modes:
+**Reader 2: the technical referee.** They are reading the math carefully and ask: "Is this correct and useful?" Mark the first place where the math, a proof or sketch, or the simulation does not support the prose claim. Likely failure modes:
 
 - Theorem that uses an assumption introduced two pages later
 - Proof sketch that says "by standard arguments" for a step that is the technical novelty

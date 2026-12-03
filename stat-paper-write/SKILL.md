@@ -48,7 +48,7 @@ Read these shared references when they improve writing quality:
 - **Read `../stat-shared-references/stat-style-discipline.md` during every drafting and clarity pass.** This is the primary defense against AI-shaped prose. It covers hard punctuation rules (no em-dash, no body-prose colons or semicolons or parentheticals outside a small whitelist), the same hard emphasis rules (no manual bold or italic outside first-defined technical term and venue-required math bold), AI-template patterns to remove, paragraph and bullet discipline, and COPSS-style scholar writing patterns.
 - **Read `../stat-shared-references/stat-figure-design.md` before generating or polishing any figure.** It covers the no-title rule, caption discipline, legend placement, sizing, and overlap prevention.
 - Read `../stat-shared-references/stat-venue-checklists.md` during setup and final checks.
-- Read `../stat-shared-references/stat-theory-writing.md` when writing assumptions, theorems, proof sketches, or rate comparison tables (especially for theory and methodology papers).
+- Read `../stat-shared-references/stat-theory-writing.md` when writing assumptions, theorems, proofs, or rate comparison tables (especially for theory and methodology papers). It is the one style standard for theory, shared with `/stat-theory-polish`.
 - Read `../stat-shared-references/stat-application-writing.md` when writing an application paper (PAPER_TYPE = application), especially the Data and Background section and the Application / Real Data Analysis section.
 
 ## Templates
@@ -437,7 +437,7 @@ python ../stat-shared-references/scripts/proof_architecture_check.py \
 
 Draft by the register:
 - `IMPORT`: the citation replaces the local derivation.
-- `REPROVE_ATTRIBUTED`: the proof opens with the credit sentence ("a version of X; we include a proof for completeness").
+- `REPROVE_ATTRIBUTED`: credit the owner at the first use of the result ("a version of X; we include a proof for completeness"), so the proof still opens with its first move.
 - `EXTRACT`: a named lemma, cited by every consumer and never re-proved inline.
 
 ### Step 3: Write Each Section
@@ -480,13 +480,11 @@ Process sections in order. For each section:
 - Target: 2-3 pages
 
 **§3 Main Results:**
-- State theorems with `\begin{theorem}` environments
-- List assumptions in the theorem preamble: "Grant Assumptions (A1)-(A3)"
-- After each theorem: interpretation paragraph, rate comparison, optimality discussion
+- State theorems with `\begin{theorem}` environments, opening with the hypotheses ("Under Assumptions (A1)-(A3)," or "Grant Assumptions (A1)-(A3)."), one claim per numbered result, conclusion displayed
+- After a theorem, one to three sentences only when they say what the statement cannot (what drives the rate, how it compares); optimality and comparisons can share the rate table
 - Include **rate comparison table** (mandatory for theory papers)
-- Proof sketches: 1-2 paragraphs per main theorem using `\begin{proof}[Proof sketch]`
-- Remarks for extensions, special cases, connections
-- Corollaries for important special cases
+- Point to the proofs once ("All proofs are in the Supplementary Material") or with one clause after each theorem. A sketch only when the key idea is new and the reader needs it to trust or use the result: one prose paragraph, not a `proof` environment ("Proof Sketches in the Main Text")
+- A corollary or remark only when the main line uses it; a corollary's proof is one sentence. An extension is one sentence in the Discussion
 - Target: 3-5 pages
 
 Read `../stat-shared-references/stat-theory-writing.md` before drafting this section.
@@ -552,6 +550,7 @@ Oracle    & $3.89$ (0.27) & $1.05$ (0.07) & $0.41$ (0.03) & $0.08$ (0.01) \\
 - Organize proofs to mirror main body section numbers. Open directly with the first proof; no overview section.
 - In a separate (self-contained) supplement, each proof starts with the restated statement, and the main paper is referred to in words ("Theorem 1 of the main paper"), never by `\ref`.
 - Cite standard tools by name instead of re-proving them (`../stat-shared-references/stat-theory-writing.md`, "Concise proofs").
+- Each proof compresses its verified proof package by "Concise proofs": the package keeps every calculation, the paper writes "a direct calculation gives" only for one the package holds, and no obligation is dropped.
 - Additional simulations and data analysis go after proofs, and only those the main text points to.
 - Write the supplement as a standalone document that imports the same math_commands.tex.
 
@@ -747,7 +746,7 @@ After drafting all sections, run two passes: first content/structure, then style
 - All assumptions labeled and referenced correctly
 - Theorem preambles list which assumptions are needed
 - Rate comparison table present and accurate
-- Proof sketches provide genuine insight (not just "see supplement")
+- Proofs are pointed to; any sketch names the new idea and is ordinary prose
 - Simulation tables have standard errors
 - Notation consistent throughout (check math_commands.tex)
 - Convergence symbols used correctly ($\xrightarrow{d}$, $\xrightarrow{p}$, $O_p$, $o_p$)
@@ -850,7 +849,8 @@ Agent(subagent_type="general-purpose"):
     1. Are theorem statements precise and self-contained?
     2. Are assumptions clearly stated, labeled, and discussed?
     3. Is the rate comparison with prior work explicit and fair?
-    4. Do proof sketches provide genuine insight?
+    4. Is the theory concise: one claim per result, proofs pointed to, any sketch
+       naming the new idea, no supplement item the main line does not use?
     5. Do simulations verify the theoretical predictions?
     6. Are standard errors reported for all simulation results?
     7. Is notation consistent throughout?
@@ -947,8 +947,8 @@ mcp__codex__codex:
         (b) the rate or bound is correctly compared with the closest
             prior work,
         (c) constants are discussed where they matter,
-        (d) the proof sketch in the main body gives genuine insight
-            rather than deferring to the supplement.
+        (d) any main-text sketch names the new idea; a theorem
+            without one points to its proof.
         Flag any technical claims that look suspicious.
 
     (4) Writing voice: does this read like a senior statistician wrote
@@ -976,8 +976,8 @@ mcp__codex__codex:
 
     (5) Big Four standards check:
         - precision before elegance
-        - mathematical rigor (assumptions before theorems, sketches
-          with insight)
+        - mathematical rigor (assumptions before theorems, proofs
+          pointed to, no side branches in the supplement)
         - honest scope (boundary stated)
         - substantive contribution
         - measured voice
@@ -1162,7 +1162,7 @@ For the mechanical compile and reference checks below, read `../stat-shared-refe
 
 - [ ] All assumptions labeled and cross-referenced correctly
 - [ ] Rate comparison table present (theory papers)
-- [ ] Proof sketches in main body for all main theorems
+- [ ] **Theory draft check passes**: `python ../stat-shared-references/scripts/theory_polish_check.py --after-main main.tex --after-supplement supplement.tex --map POLISH_MAP.json --main-aux main.aux --supplement-aux supplement.aux` exits 0. Pass the map only for a separate supplement: its `relocations` link each main result to its restated proof (`{"thm:main": "supplement:thm:main-S"}`). Pass `--supplement-mode linked-appendix` when the supplement shares labels with the main file, and the compiled `.aux` files so printed pointers ("Section S.2") can be confirmed. Exit 0 is not the end: decide every REVIEW (an unconfirmed pointer, an announced extension the author must want) and act on the CANDIDATE style signals
 - [ ] Supplement organized with restated theorems
 - [ ] Simulation tables have standard errors
 - [ ] Log-log rate verification plots present (if applicable)
@@ -1214,7 +1214,7 @@ For the mechanical compile and reference checks below, read `../stat-shared-refe
 
 - **Assumptions are first-class** — state, label, discuss, compare
 - **Rate comparison table is mandatory** for theory papers
-- **Proof sketches must provide insight** — not just "see supplement"
+- **Concise theory, one main line**: follow "Concise proofs" and "One main line" in `stat-theory-writing.md`; a pointer, not a sketch, unless the idea is new
 - **Simulations must verify theory** — include rate verification plots
 - **Standard errors always** — every simulation metric needs SE
 

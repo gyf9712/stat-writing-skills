@@ -30,7 +30,7 @@ Use this reference when setting the target venue in `stat-paper-plan` and during
 
 **Content expectations:**
 - Strong theoretical contribution required (rate-optimal results, minimax theory, new frameworks)
-- Proofs must be rigorous and complete (main body proof sketches + full proofs in supplement)
+- Proofs must be rigorous and complete (full proofs in the supplement, pointed to from the main text; a main-text sketch only for a new idea)
 - Simulation studies are valued but secondary to theory
 - Real data applications are optional for purely theoretical papers
 - Literature comparison should be thorough and precise

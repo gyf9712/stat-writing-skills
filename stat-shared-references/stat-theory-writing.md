@@ -1,9 +1,10 @@
 # Theory Writing Guide for Statistics Papers
 
-Use this reference when writing or reviewing the theoretical components of a statistics paper: assumptions, theorem statements, proof sketches, rate comparisons, and minimax arguments.
+Use this reference when writing or reviewing the theoretical components of a statistics paper: assumptions, theorem statements, proofs, rate comparisons, and minimax arguments. It is the one style standard for theory: stat-paper-write, proof-writer, proof-repair and stat-theory-polish all follow it, and a skill adds workflow, never a second style.
 
 ## When to Read
 
+- Before drafting, repairing or polishing any theorem statement or proof
 - Before writing the Problem Setup / Model section
 - Before stating theorems and assumptions
 - When organizing proofs between main body and supplement
@@ -233,61 +234,37 @@ Minimax lower bound & $n^{-2s/(2s+d)}$ & — & — \\
 3. **Le Cam's method**: two-point testing, simplest to apply
 4. **Fano-Assouad hybrid**: for structured problems
 
-### Proof Sketch Template (Fano's Method)
+### Opening a Fano lower-bound proof
 
-```
-The lower bound follows from Fano's inequality. We construct a 
-finite subset {f_1, ..., f_M} ⊂ F such that:
-(i) the functions are well-separated: ||f_j - f_k||_2 ≥ δ for 
-    all j ≠ k,
-(ii) the Kullback-Leibler divergences are controlled: 
-     KL(P_{f_j} || P_{f_k}) ≤ β for all j, k,
-(iii) log M ≥ 2nβ + log 2.
-
-Choosing δ ∝ n^{-s/(2s+d)} and verifying conditions (i)-(iii) 
-yields the minimax lower bound. The construction uses a 
-standard wavelet basis; see Supplement Section A.3 for details.
-```
-
-## Proof Sketch Best Practices
-
-### What a Main-Body Proof Sketch Should Contain
-
-1. **Key decomposition**: how the error or quantity of interest is split
-2. **Main technical challenge**: which term is hard and why
-3. **Novel ingredient**: what new tool, idea, or technique is used
-4. **Result**: how the pieces combine to give the final bound
-5. **Pointer**: where the full proof lives in the supplement
-
-### Template
+Cite the reduction with a locator, then make the construction; no list of conditions.
 
 ```latex
-\begin{proof}[Proof sketch of Theorem~\ref{thm:upper}]
-The proof proceeds in three steps.
-
-\emph{Step 1: Bias-variance decomposition.}
-We decompose the integrated squared error into a deterministic
-bias term $B_n$ and a stochastic variance term $V_n$
-(Lemma~\ref{lem:decomp}).
-
-\emph{Step 2: Bias bound.}
-Standard approximation theory gives
-$B_n \leq C_1 h^{2s}$ for bandwidth $h$
-(Lemma~\ref{lem:bias}).
-
-\emph{Step 3: Variance bound.}
-The key technical contribution is a new chaining argument that
-exploits [specific structural property]. This yields
-$V_n \leq C_2 (nh^d)^{-1} \log n$ with probability at least
-$1 - n^{-2}$ (Lemma~\ref{lem:variance}; full proof in
-Supplement~\ref{app:variance}).
-
-Balancing $B_n$ and $V_n$ by choosing $h \asymp (n/\log n)^{-1/(2s+d)}$
-gives the stated rate.
-\end{proof}
+By Fano's inequality \citep[Lemma~3]{yu1997assouad}, it suffices to find
+$f_1, \dots, f_M \in \mathcal{F}$ with $\|f_j - f_k\|_2 \ge \delta$ for $j \ne k$,
+per-observation $\mathrm{KL}(P_{f_j} \,\|\, P_{f_k}) \le \beta$ for all $j, k$, and
+$\log M \ge 2(n\beta + \log 2)$. A wavelet packing with
+$\delta \asymp n^{-s/(2s+d)}$ satisfies all three.
 ```
 
-The staged `\emph{Step k}` labels above are a **main-body-sketch** navigation device for a short three-step overview; they are not the model for full appendix proofs (see the register section below), and the manual emphasis is tolerated only because a sketch is compressed. In a full proof, prefer prose transitions with semantic content.
+## Proof Sketches in the Main Text
+
+The exemplars in "Concise proofs" print no main-text sketch: CFQY points to the supplement
+once, and Armillotta–Fokianos give one clause after each theorem. So the default is a pointer,
+not a sketch. Write a sketch only when the key idea is new and the reader needs it to trust or
+use the result; novelty alone is not enough. Then:
+- one paragraph of ordinary prose after the result, not a `proof` environment (it is not the
+  proof, and a proof index would attribute it as one);
+- it names the decomposition and the one new ingredient, gives each standard step a clause, and
+  ends with the pointer;
+- no `Step k` labels and no list.
+
+```latex
+The proof of Theorem~\ref{thm:upper} splits the risk into a bias term, controlled by standard
+approximation theory, and a variance term. The new ingredient is a chaining bound for the
+variance that exploits [structural property]: with probability at least $1-n^{-2}$,
+$V_n \lesssim (nh^d)^{-1}\log n$. Balancing the two terms with
+$h \asymp (n/\log n)^{-1/(2s+d)}$ gives the rate; the proof is in Section S.2 of the Supplement.
+```
 
 ## Mathematical Register and Readability (Big Four)
 
@@ -415,7 +392,8 @@ or it leaves no stable display, lemma, or equation reference for the bound it cl
 The line and inline-formula counts are diagnostics, not caps — do not split a coherent
 proof paragraph merely to satisfy a count.
 
-Open with one sentence fixing the reduction or strategy: `It suffices to prove
+Open with the first mathematical move ("Concise proofs"). When the reduction is not
+obvious, that move is one sentence fixing it: `It suffices to prove
 \eqref{eq:linear} and \eqref{eq:remainder}.` Do not restate the theorem inside
 its proof.
 
@@ -483,8 +461,9 @@ results share, and keep the line from assumptions to main result short. AI-writt
 re-derive everything inline and send intermediate steps straight into the main result. Apply each point below only
 where it fits the proof; none is a quota.
 
-- **Strategy first.** A nontrivial proof opens with its reduction or key idea, usually one
-  sentence. Use a short roadmap paragraph only for a genuinely long multi-stage proof.
+- **First move first.** A proof opens with its first mathematical move. For a nontrivial
+  reduction that move is one sentence stating it, which may name the stages of a long proof
+  ("It suffices to prove (a), (b) and (c)"); never a roadmap paragraph.
 - **Organize by obligation.** Each paragraph or semantic stage closes one thing: an event, a
   bound, a case. Do not stage a proof merely because it is long.
 - **Lemmas only where they pay.** Extract a step when it saves repetition or isolates the new
@@ -545,13 +524,33 @@ lines, Yu–Chen's 277; Yu–Chen's proofs total 1.36 of its body).
 - Then the main proofs, in main-text order.
 - Then the proofs of the auxiliary results.
 
-An extension or literature comparison stays only if the main text names it, and then in its own
-section after the proofs. The main text points to the proofs once, globally, or with one clause
-after each theorem.
+### One main line
+
+The main-text results are the main line, and everything in an appendix or supplement serves it.
+- Each appendix or supplement unit is used by the proof of a main-text result, directly or through
+  other units, or is cited in the main text at the point of use.
+- The main text points to the proofs once ("All proofs are in the Supplementary Material") or
+  with one clause after each theorem ("The proof of Theorem~\ref{thm:rate} is in
+  Appendix~\ref{app:proofs}"). A pointer that names a section must name the one holding the proof;
+  a proof titled "Proof sketch" or "Outline" does not count as the proof. A section holding nothing
+  the main line uses (an extension, a literature comparison, extra simulations) needs its own
+  pointer by section number and sits after the proofs.
+- A side result the main line does not need is cut. It goes into the author's private notes, not
+  the supplement. Cutting a main-text result is the author's decision.
+- No quotas: a lemma, stage, remark, corollary or sketch appears only when the reader needs it.
+
+`scripts/theory_polish_check.py` checks this. A draft is checked alone
+(`--after-main main.tex --after-supplement supplement.tex`, plus `--map` with `relocations` for a
+separate supplement); a polish is checked against its snapshot (`/stat-theory-polish`). An unused
+unit, or an unpointed section with a printed number, is a FAIL.
 
 ## Remark Patterns
 
-Remarks after theorems serve important functions. Common types:
+Write no remark by default. Commentary after a result earns its place only when it says what
+the statement cannot; in CFQY it runs one to three sentences of plain prose. An extension is one
+sentence in the Discussion unless the author wants it developed, and then it is an announced
+section after the proofs ("One main line"). When a remark does earn its place, the common types
+are:
 
 ### Rate Optimality Remark
 ```latex
@@ -568,17 +567,8 @@ is necessary remains an open question.
 \begin{remark}[On Assumption~\ref{ass:subgauss}]
 The sub-Gaussian condition can be relaxed to polynomial tails
 $\mathbb{E}[|\varepsilon|^q] < \infty$ for $q > 4$ at the cost
-of a slower rate; see Supplement~\ref{app:heavy-tail}. The
+of a slower rate; see Section S.4 of the Supplement. The
 Gaussian assumption in \citet{prior_work} is strictly stronger.
-\end{remark}
-```
-
-### Extension Remark
-```latex
-\begin{remark}[Extension to random design]
-Theorem~\ref{thm:upper} is stated for fixed design. The result
-extends to random design under Assumption~\ref{ass:design} via
-a standard conditioning argument; see Supplement~\ref{app:random}.
 \end{remark}
 ```
 
@@ -594,16 +584,20 @@ sub-Gaussian to sub-exponential noise.
 
 ## Corollary Patterns
 
-Use corollaries to specialize the main theorem to important cases:
+A corollary appears only when the main line uses it (a follow-through `INCLUDE` row in
+`proof-architecture-register.md`). Its proof is one main-text sentence that supplies the inference,
+and it gets no supplement unit:
 
 ```latex
-\begin{corollary}[Parametric rate for smooth functions]
-\label{cor:parametric}
-Under the conditions of Theorem~\ref{thm:upper}, if $s > d/2$,
-then the estimator $\hat{f}_n$ with appropriately chosen $\lambda$
-achieves the parametric rate:
-$\mathbb{E}[\|\hat{f}_n - f_0\|_2^2] = O(n^{-1})$.
+\begin{corollary}\label{cor:half}
+Under the conditions of Theorem~\ref{thm:upper}, if $s > d/2$, then
+\[
+  \sup_{f_0 \in \mathcal{W}^{s,2}(L)} \mathbb{E}\bigl[\|\hat{f}_n - f_0\|_2^2\bigr] = o(n^{-1/2}).
+\]
 \end{corollary}
+\begin{proof}
+If $s > d/2$, then $2s/(2s+d) > 1/2$, so the bound of Theorem~\ref{thm:upper} is $o(n^{-1/2})$.
+\end{proof}
 ```
 
 ## LaTeX Theorem Environments
@@ -642,6 +636,8 @@ $\mathbb{E}[\|\hat{f}_n - f_0\|_2^2] = O(n^{-1})$.
 | Adaptive result claimed but tuning depends on unknowns | Specify what the tuning parameter depends on |
 | Proof uses an assumption not listed | Add the assumption or weaken the proof to avoid it |
 | "The proof is similar to [ref]" for a novel setting | Explain what changes and why the argument still works |
+| A proof sketch after every theorem | A pointer to the proof; a sketch only for a new idea ("Proof Sketches in the Main Text") |
+| A supplement lemma or section the main line never uses | Cut it to private notes, or make the main line use it and point to it ("One main line") |
 
 ## Formalizing Statements (the formal-statement-pass mode)
 

@@ -6,7 +6,7 @@ Use this reference when `stat-paper-plan` needs help shaping the paper's story o
 
 - `stat-style-discipline.md` covers punctuation rules (em-dash, colon, semicolon), AI-template patterns to avoid, COPSS-style scholar writing patterns, and paragraph and bullet discipline. Read it during any drafting or polishing pass.
 - `stat-figure-design.md` covers figure design rules (no titles, caption discipline, legend placement, sizing). Read it before generating any figure.
-- `stat-theory-writing.md` covers theorem statements, assumption patterns, proof sketches, rate comparison tables. Read it before writing the main results section.
+- `stat-theory-writing.md` covers theorem statements, assumption patterns, proofs, the main line of the supplement, rate comparison tables. It is the one style standard for theory; read it before writing the main results section or any proof.
 - `stat-application-writing.md` covers application paper structure (data-first narrative, EDA, application section). Read it before writing an application paper.
 - `stat-positioning-and-claims.md` covers the positioning audit, the technical claim strength audit, and the `CLAIM_SUPPORT_MAP.md` artifact. Read it before drafting or polishing any front matter.
 - `stat-codex-dialogue.md` covers the dialogue principle for any Codex MCP review: discuss until convergence rather than apply wholesale. Read it before any Codex call.
@@ -76,7 +76,7 @@ Primary contribution is a new theoretical result (rate, bound, characterization,
 - Clean problem formulation with precisely stated model
 - Main theorem(s) with all assumptions listed before the statement
 - Rate comparison with prior work (table strongly recommended)
-- Proof sketches of key arguments in main body
+- Proofs pointed to from the main text; a sketch only for a new idea
 - Simulations that verify the theoretical predictions quantitatively
 - Full proofs in supplement
 
@@ -152,7 +152,7 @@ If the paper would not exist without a specific dataset and scientific question,
 
 Roughly equal time on:
 1. Problem setup and assumptions (getting these right determines everything)
-2. Main results and proof sketches
+2. Main results and their proofs
 3. Simulations that validate the theory
 4. Introduction and abstract (the pitch)
 
@@ -333,22 +333,8 @@ For stating results, prefer precise language:
 
 ### Proof Sketch Writing
 
-A proof sketch in the main body should:
-
-1. State the key decomposition or reduction
-2. Identify the main technical challenge
-3. Explain the novel step that overcomes it
-4. Point to the supplement for full details
-
-Template:
-```
-The proof proceeds in three steps. First, we decompose the risk into 
-a bias term and a stochastic term (Lemma X). The bias term is bounded 
-by standard approximation theory. The main challenge lies in the 
-stochastic term, where we develop a new chaining argument that 
-exploits the specific structure of [class F]. This yields [rate]. 
-The full proof is given in Section A of the supplement.
-```
+See "Proof Sketches in the Main Text" in `stat-theory-writing.md`: the default is a pointer to the
+proof, and a sketch is one prose paragraph, written only for a new idea the reader needs.
 
 ## Assumption Writing
 
@@ -415,42 +401,19 @@ in Assumptions~\ref{ass:smoothness}--\ref{ass:design}.
 
 ### After the Theorem
 
-Always follow with:
-1. **Interpretation**: what the rate means, how it compares
-2. **Rate comparison**: table or inline comparison with prior bounds
-3. **Optimality discussion**: is this minimax optimal? Up to what factors?
-4. **Remarks**: extensions, special cases, connections
+Add one to three sentences only when they say what the statement cannot: what drives the rate,
+how it compares with prior bounds (or point to the rate table), whether it is optimal. A remark or
+corollary appears only when the main line uses it; an extension is one Discussion sentence
+(`stat-theory-writing.md`, "Remark Patterns").
 
 ## Proof Organization
 
 ### Main Body vs Supplement
 
-**Main body** should contain:
-- Proof sketches of main theorems (1-2 paragraphs each)
-- Key lemmas that carry the main insight
-- Proof of the most novel technical step (if short enough)
-
-**Supplement** should contain:
-- Full proofs of all theorems
-- Proofs of supporting lemmas
-- Verification of technical conditions
-- Additional simulation results
-- Extended real data analysis
-
-### Proof Hierarchy
-
-Organize proofs in the supplement to mirror the main body:
-```
-Appendix A: Proofs for Section 3 (Main Results)
-  A.1: Proof of Theorem 1
-  A.2: Proof of Theorem 2
-  A.3: Proof of Corollary 1
-Appendix B: Proofs of Technical Lemmas
-  B.1: Proof of Lemma 1
-  B.2: Proof of Lemma 2
-Appendix C: Additional Simulations
-Appendix D: Additional Data Analysis
-```
+Follow "One main line" and "Concise proofs" in `stat-theory-writing.md`. The main body holds the
+results, a pointer to their proofs, and a sketch only for a new idea; a corollary is proved there in
+one sentence. The supplement holds the proofs in main-text order, then the auxiliary results each of
+those proofs uses, then only those extra simulations and analyses the main text points to.
 
 ## Simulation Study Design
 
@@ -570,7 +533,7 @@ Prefer:
 | Assumptions stated after the theorem | Move assumptions before the first theorem that uses them |
 | "Under mild/standard conditions" without specifics | List actual assumptions by label |
 | Rate comparison buried in text | Add a comparison table |
-| No proof sketch in main body | Add 1-2 paragraph sketch for each main theorem |
+| Proof sketch after every theorem | Point to the proof; sketch only a new idea the reader needs, in one prose paragraph (`stat-theory-writing.md`) |
 | Minimax lower bound claimed but not proved | Either prove it or cite the source explicitly |
 | Constants hidden in O(·) notation without discussion | Discuss what constants depend on |
 
