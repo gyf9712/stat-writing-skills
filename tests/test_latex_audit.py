@@ -219,8 +219,8 @@ Doe, J. (2019). Another paper.
 _CITES = r"\citet{fan2001} and \citep[see][]{bai1998, smith2020a}; also \citep{plainkey}." "\n"
 
 
-class ThebibliographyTest(unittest.TestCase):
-    """Keys defined by \\bibitem or a compiled .bbl count as defined (script 1.1.0)."""
+class _TempPaperTest(unittest.TestCase):
+    """Base: write a small JASA-conformant paper into a temp dir and audit it."""
 
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -245,6 +245,10 @@ class ThebibliographyTest(unittest.TestCase):
         missing = [(f["id"], f["evidence"].get("citation_key")) for f in payload["findings"]
                    if f["id"].startswith("missing_citation_key")]
         return code, missing, payload
+
+
+class ThebibliographyTest(_TempPaperTest):
+    """Keys defined by \\bibitem or a compiled .bbl count as defined (script 1.1.0)."""
 
     def test_find_bibitems_label_shapes(self):
         keys = [k for k, _ in latex_audit.find_bibitems(_THEBIBLIOGRAPHY)]
@@ -292,6 +296,81 @@ class ThebibliographyTest(unittest.TestCase):
                     + _THEBIBLIOGRAPHY + "\\end{document}\n")
         _, missing, _ = self._audit(supplement=True, mode="separate-self-contained")
         self.assertEqual(missing, [])
+
+
+def _bib(*keys: str) -> str:
+    return "".join(f"@article{{{k},\n  author = {{A}},\n  title = {{T}},\n"
+                   f"  journal = {{J}},\n  year = {{2001}}\n}}\n" for k in keys)
+
+
+def _ids(payload: dict, prefix: str) -> list:
+    return sorted(f["evidence"].get("citation_key") for f in payload["findings"]
+                  if f["id"] == prefix)
+
+
+class BibliographyFilesTest(_TempPaperTest):
+    """Every file in \\bibliography{a,b} is read, and \\nocite counts as use (script 1.2.0)."""
+
+    def _main(self, body: str, bibs: str = "a,more.refs") -> None:
+        self._write("main.tex", _JASA_PREAMBLE + body + "\n\\bibliographystyle{plainnat}\n"
+                    f"\\bibliography{{{bibs}}}\n\\end{{document}}\n")
+
+    def test_every_listed_bib_is_read(self):
+        self._main(r"\citet{inA} and \citet{inB}.")
+        self._write("a.bib", _bib("inA"))
+        self._write("more.refs.bib", _bib("inB"))  # BibTeX appends .bib to the name
+        code, missing, payload = self._audit()
+        self.assertEqual(missing, [])
+        self.assertEqual(code, 0, [f for f in payload["findings"] if f["status"] == "FAIL"])
+        self.assertEqual(len(payload["provenance"]["bib"]), 2)
+
+    def test_missing_listed_bib_fails_unless_bbl_stands_in(self):
+        self._main(r"\citet{inA} and \citet{inB}.")
+        self._write("a.bib", _bib("inA"))
+        code, missing, _ = self._audit()
+        self.assertEqual(missing, [("missing_citation_key", "inB")])
+        self.assertEqual(code, 1)
+        self._write("main.bbl", "\\begin{thebibliography}{2}\n\\bibitem[A(2001)]{inA}\n"
+                    "\\bibitem[B(2001)]{inB}\n\\end{thebibliography}\n")
+        code, missing, _ = self._audit()
+        self.assertEqual((code, missing), (0, []))
+
+    def test_duplicate_key_across_files(self):
+        self._main(r"\citet{inA}.")
+        self._write("a.bib", _bib("inA"))
+        self._write("more.refs.bib", _bib("inA"))
+        _, _, payload = self._audit()
+        dupes = [f for f in payload["findings"] if f["id"] == "bib_duplicate_key"]
+        self.assertEqual([f["evidence"]["citation_key"] for f in dupes], ["inA"])
+        self.assertEqual(len(dupes[0]["evidence"]["files"]), 2)
+
+    def test_supplement_bibliography_is_read(self):
+        self._main(r"\citet{inA}.", bibs="a")
+        self._write("a.bib", _bib("inA"))
+        self._write("supplement.tex", "\\begin{document}\n\\citet{inS}\n"
+                    "\\bibliography{supp}\n\\end{document}\n")
+        self._write("supp.bib", _bib("inS"))
+        _, missing, _ = self._audit(supplement=True, mode="separate-self-contained")
+        self.assertEqual(missing, [])
+
+    def test_nocite_counts_as_use(self):
+        self._main(r"\citet{inA}\nocite{inB}", bibs="a")
+        self._write("a.bib", _bib("inA", "inB", "inC"))
+        _, _, payload = self._audit()
+        self.assertEqual(_ids(payload, "unused_bib_entry"), ["inC"])
+
+    def test_nocite_star_uses_every_entry(self):
+        self._main(r"\citet{inA}\nocite{*}", bibs="a")
+        self._write("a.bib", _bib("inA", "inB", "inC"))
+        _, _, payload = self._audit()
+        self.assertEqual(_ids(payload, "unused_bib_entry"), [])
+
+    def test_undefined_nocite_key_warns(self):
+        self._main(r"\citet{inA}\nocite{ghost}", bibs="a")
+        self._write("a.bib", _bib("inA"))
+        code, _, payload = self._audit()
+        self.assertEqual(_ids(payload, "missing_nocite_key"), ["ghost"])
+        self.assertEqual(code, 0)  # WARN, never a FAIL
 
 
 def _build_parser():

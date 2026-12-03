@@ -56,7 +56,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import latex_audit_rules as rules  # noqa: E402
 
-SCRIPT_VERSION = "1.1.0"  # 1.1.0: \bibitem and .bbl keys count as defined
+SCRIPT_VERSION = "1.2.0"  # 1.1.0: \bibitem / .bbl keys; 1.2.0: every \bibliography file, \nocite
 
 
 # ---------------------------------------------------------------------------
@@ -157,6 +157,15 @@ def find_cites(source: str) -> list[tuple[str, int]]:
     return out
 
 
+def find_nocites(source: str) -> list[tuple[str, int]]:
+    """Return (key, line_number) from \\nocite{}; the key "*" means every entry."""
+    out = []
+    for m in re.finditer(r"\\nocite\{([^}]+)\}", source):
+        line = source[: m.start()].count("\n") + 1
+        out.extend((k.strip(), line) for k in m.group(1).split(",") if k.strip())
+    return out
+
+
 def find_includegraphics(source: str) -> list[tuple[str, int]]:
     """Return list of (image_path, line_number) from \\includegraphics."""
     out = []
@@ -254,18 +263,33 @@ def find_bibitems(source: str) -> list[tuple[str, int]]:
     return out
 
 
+def parse_bibs(paths: list[Path]) -> dict[str, dict]:
+    """Merge several .bib files; like BibTeX, the first definition of a key wins.
+
+    Each entry also records the "file" it came from.
+    """
+    merged: dict[str, dict] = {}
+    for path in paths:
+        for key, entry in parse_bib(path).items():
+            merged.setdefault(key, {**entry, "file": str(path)})
+    return merged
+
+
+def bib_key_files(paths: list[Path]) -> dict[str, list[str]]:
+    """Map each bib key to the file of every definition, in order (repeats kept)."""
+    out: dict[str, list[str]] = {}
+    for path in paths:
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for m in _BIB_ENTRY_RE.finditer(text):
+            out.setdefault(m.group("key").strip(), []).append(str(path))
+    return out
+
+
 def find_duplicate_bib_keys(path: Path) -> list[str]:
     """Return bib keys defined more than once (parse_bib collapses them silently)."""
-    if not path.exists():
-        return []
-    text = path.read_text(encoding="utf-8", errors="replace")
-    seen, dupes = set(), set()
-    for m in _BIB_ENTRY_RE.finditer(text):
-        key = m.group("key").strip()
-        if key in seen:
-            dupes.add(key)
-        seen.add(key)
-    return sorted(dupes)
+    return sorted(k for k, files in bib_key_files([path]).items() if len(files) > 1)
 
 
 # ---------------------------------------------------------------------------
@@ -446,8 +470,33 @@ def check_cite_bib_consistency(
                     evidence={"file": str(supplement_path), "line": line, "citation_key": key},
                 ))
 
+    # \nocite: listed keys count as used; \nocite{*} uses every entry. An
+    # undefined \nocite key drops silently from the reference list.
+    nocite_all = False
+    for source, path, keys in ((main_source, main_path, main_keys),
+                               (supplement_source, supplement_path, supplement_keys)):
+        if not source or path is None:
+            continue
+        for key, line in find_nocites(source):
+            if key == "*":
+                nocite_all = True
+                continue
+            used_keys.add(key)
+            if key not in keys:
+                findings.append(Finding(
+                    id="missing_nocite_key",
+                    kind="mechanical",
+                    status="WARN",
+                    severity="MEDIUM",
+                    message=(f"\\nocite{{{key}}} has no matching .bib, \\bibitem or "
+                             f".bbl entry; it will be missing from the references."),
+                    evidence={"file": str(path), "line": line, "citation_key": key},
+                    fix_hint="Add the bibliography entry or correct the \\nocite key.",
+                ))
+
     # Bib bloat: entries defined but never cited.
-    for key in sorted((main_keys | supplement_keys) - used_keys):
+    unused = set() if nocite_all else (main_keys | supplement_keys) - used_keys
+    for key in sorted(unused):
         findings.append(Finding(
             id="unused_bib_entry",
             kind="mechanical",
@@ -476,7 +525,7 @@ def check_bib_entry_completeness(bib_entries: dict, bib_path: Path) -> list[Find
                     f"BibTeX entry '{key}' (@{entry['type']}) is missing required "
                     f"fields: {', '.join(missing)}."
                 ),
-                evidence={"file": str(bib_path), "citation_key": key,
+                evidence={"file": entry.get("file", str(bib_path)), "citation_key": key,
                           "type": entry["type"], "missing_fields": missing},
                 fix_hint="Add the missing field(s) or change the entry type.",
             ))
@@ -486,12 +535,13 @@ def check_bib_entry_completeness(bib_entries: dict, bib_path: Path) -> list[Find
 def check_citation_worklist(
     bib_entries: dict,
     cited_keys: set,
-    duplicate_keys: list,
-    bib_path: Path,
+    duplicate_keys: dict,
 ) -> list[Finding]:
     """Mechanical bib-hygiene signals feeding the citation worklist.
 
-    Duplicate keys are a definite defect (mechanical WARN). Preprint / venue-
+    `duplicate_keys` maps each repeated key to the file of every definition,
+    within one .bib or across several. Duplicate keys are a definite defect
+    (mechanical WARN). Preprint / venue-
     upgrade flags and malformed-year flags are heuristic CANDIDATE: they point a
     human at an entry but never decide. The actual title/author/year/venue
     verification of every LOAD-BEARING citation is owned by
@@ -499,11 +549,11 @@ def check_citation_worklist(
     """
     findings = []
 
-    for k in duplicate_keys:
+    for k, files in sorted(duplicate_keys.items()):
         findings.append(Finding(
             id="bib_duplicate_key", kind="mechanical", status="WARN", severity="HIGH",
-            message=f"BibTeX key '{k}' is defined more than once; BibTeX silently keeps one.",
-            evidence={"file": str(bib_path), "citation_key": k},
+            message=f"BibTeX key '{k}' is defined more than once; BibTeX keeps the first.",
+            evidence={"file": files[0], "files": files, "citation_key": k},
             fix_hint="Remove or rename the duplicate @entry.",
         ))
 
@@ -880,21 +930,25 @@ def compute_rules_digest() -> str:
     return hashlib.sha256(rules_path.read_bytes()).hexdigest()[:16]
 
 
-def discover_bib(main_path: Path, main_source: str) -> Optional[Path]:
-    """Find the .bib file from \\bibliography{...} or default to refs.bib next to main."""
-    m = re.search(r"\\bibliography\{([^}]+)\}", main_source)
-    if m:
-        names = [name.strip() for name in m.group(1).split(",")]
-        for name in names:
-            candidate = (main_path.parent / name).with_suffix(".bib")
-            if candidate.exists():
-                return candidate
-    # Fallbacks.
-    for cand in ["refs.bib", "references.bib"]:
-        candidate = main_path.parent / cand
-        if candidate.exists():
-            return candidate
-    return None
+def discover_bibs(
+    tex_path: Path, source: str, fallback: bool = True,
+) -> tuple[list[Path], bool]:
+    """Find every .bib named in any \\bibliography{a,b,...} of `source`.
+
+    Returns (existing files, complete). BibTeX appends ".bib" to each name.
+    `complete` means every named file exists; with `fallback` (the main file),
+    refs.bib or references.bib stands in when no named file exists, and finding
+    no .bib at all also counts as incomplete.
+    """
+    names = [n.strip() for m in re.finditer(r"\\bibliography\{([^}]+)\}", source)
+             for n in m.group(1).split(",") if n.strip()]
+    listed = [tex_path.parent / (n if n.endswith(".bib") else n + ".bib") for n in names]
+    found = list(dict.fromkeys(p for p in listed if p.exists()))
+    if not found and fallback:
+        found = [p for p in (tex_path.parent / c for c in ("refs.bib", "references.bib"))
+                 if p.exists()][:1]
+    complete = all(p.exists() for p in listed) and (bool(found) or not fallback)
+    return found, complete
 
 
 def discover_bbl(tex_path: Path) -> Optional[Path]:
@@ -936,16 +990,26 @@ def run_audit(args: argparse.Namespace) -> tuple[list[Finding], dict]:
         main_source, supplement_source, main_path, supplement_path, args.supplement_mode,
     ))
 
-    # cite / bibliography. Keys come from the .bib, from inline thebibliography
-    # \bibitem entries, and from the compiled .bbl next to each file when no
-    # .bib is found (a stale .bbl must not mask a key missing from the .bib).
-    bib_path = discover_bib(main_path, main_source)
-    bib_entries = parse_bib(bib_path) if bib_path else {}
-    main_extra, main_bbl = defined_bibitem_keys(main_source, main_path, not bib_path)
+    # cite / bibliography. Keys come from every .bib named in \bibliography{},
+    # from inline thebibliography \bibitem entries, and from the compiled .bbl
+    # next to each file when its .bib set is incomplete (a stale .bbl must not
+    # mask a key missing from a .bib that is present).
+    main_bibs, main_complete = discover_bibs(main_path, main_source)
+    supplement_bibs, supplement_complete = [], True
+    if supplement_source:
+        supplement_bibs, supplement_complete = discover_bibs(
+            supplement_path, supplement_source, fallback=False)
+    all_bibs = list(dict.fromkeys(main_bibs + supplement_bibs))
+    bib_entries = parse_bibs(main_bibs)
+    main_extra, main_bbl = defined_bibitem_keys(main_source, main_path, not main_complete)
     supplement_extra, supplement_bbl = set(), None
     if supplement_source:
+        # The supplement's own \bibliography decides its .bbl use; else the main's.
+        names_own = bool(supplement_bibs) or not supplement_complete
         supplement_extra, supplement_bbl = defined_bibitem_keys(
-            supplement_source, supplement_path, not bib_path)
+            supplement_source, supplement_path,
+            not (supplement_complete if names_own else main_complete))
+        supplement_extra |= set(parse_bibs(supplement_bibs))
         # A self-contained supplement compiles alone, so it needs its own entries.
         if args.supplement_mode != "separate-self-contained":
             supplement_extra |= main_extra
@@ -953,14 +1017,20 @@ def run_audit(args: argparse.Namespace) -> tuple[list[Finding], dict]:
         main_source, supplement_source, bib_entries, main_path, supplement_path,
         frozenset(main_extra), frozenset(supplement_extra),
     ))
-    if bib_path:
-        findings.extend(check_bib_entry_completeness(bib_entries, bib_path))
-        cited_keys = {k for k, _ in find_cites(main_source)}
-        if supplement_source:
-            cited_keys |= {k for k, _ in find_cites(supplement_source)}
-        findings.extend(check_citation_worklist(
-            bib_entries, cited_keys, find_duplicate_bib_keys(bib_path), bib_path,
-        ))
+    if all_bibs:
+        all_entries = parse_bibs(all_bibs)
+        findings.extend(check_bib_entry_completeness(all_entries, all_bibs[0]))
+        sources = [s for s in (main_source, supplement_source) if s]
+        cited_keys = {k for s in sources for k, _ in find_cites(s) + find_nocites(s)}
+        if "*" in cited_keys:
+            cited_keys = set(all_entries)
+        # Duplicates count within one compilation: the main's .bib set or the supplement's.
+        duplicates: dict[str, list[str]] = {}
+        for bibs in (main_bibs, supplement_bibs):
+            for key, files in bib_key_files(bibs).items():
+                if len(files) > 1:
+                    duplicates.setdefault(key, files)
+        findings.extend(check_citation_worklist(all_entries, cited_keys, duplicates))
 
     # Images
     findings.extend(check_image_files(main_source, supplement_source, main_path, supplement_path))
@@ -981,7 +1051,7 @@ def run_audit(args: argparse.Namespace) -> tuple[list[Finding], dict]:
         "supplement_mode": args.supplement_mode,
         "main": str(main_path),
         "supplement": str(supplement_path) if supplement_path else None,
-        "bib": str(bib_path) if bib_path else None,
+        "bib": [str(p) for p in all_bibs],
         "bbl": [str(p) for p in (main_bbl, supplement_bbl) if p],
     }
     return findings, context

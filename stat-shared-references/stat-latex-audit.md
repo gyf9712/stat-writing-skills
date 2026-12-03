@@ -20,7 +20,7 @@ The script is authoritative for these mechanical checks:
 | Template conformance (documentclass, packages, spacing, geometry, citation policy) | Yes | venue profile in `latex_audit_rules.py` |
 | Abstract word count against venue range | Yes | venue profile |
 | `\ref` resolves to a `\label` in the same compilation unit | Yes | follows `\input{}` / `\include{}` |
-| `\cite` keys match `.bib` entries, inline `\bibitem` keys, or the compiled `.bbl` | Yes | `.bbl` read only when no `.bib` is found; a `separate-self-contained` supplement needs its own entries; also flags unused entries (bib bloat) |
+| `\cite` keys match entries in every `.bib` named by `\bibliography{a,b}` (main and supplement), inline `\bibitem` keys, or the compiled `.bbl` | Yes | `.bbl` read only when a named `.bib` is missing; a `separate-self-contained` supplement needs its own entries; flags unused entries (bib bloat), with `\nocite` keys and `\nocite{*}` counted as used; an undefined `\nocite` key is a `WARN` |
 | BibTeX entry completeness for required fields | Yes | per entry type |
 | Duplicate BibTeX keys | Yes | `WARN`; BibTeX silently keeps one |
 | Preprint / venue-upgrade and non-standard-year flags on cited entries | No (heuristic) | `CANDIDATE` worklist; verification is owned by `stat-positioning-and-claims` |
