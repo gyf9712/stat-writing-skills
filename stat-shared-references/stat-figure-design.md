@@ -271,7 +271,7 @@ Table formatting:
 - Three-line table style is standard in statistics
 - Significant digits should be consistent within a column
 - Standard errors in parentheses below or beside the estimate
-- The proposed method's row in bold or marked with a clear indicator
+- Set the proposed method's row apart by position and a `\midrule`, not by manual bold on the row or its best entries: the manual-bold ban in `stat-style-discipline.md` covers tables, while class-set headers and venue-mandated bold for vectors and matrices are unaffected. An oracle or other infeasible benchmark goes in its own block below a `\midrule`
 - Column headers should be short and unambiguous
 
 Example:
@@ -280,16 +280,18 @@ Example:
 \centering
 \caption{Mean squared error (multiplied by $10^2$) averaged over 1000 Monte
 Carlo replications. Standard errors in parentheses. The proposed estimator
-achieves the lowest MSE at all sample sizes, with the improvement growing
-with $n$.}
+has the lowest MSE of the feasible methods at all sample sizes, with the
+improvement growing with $n$; the oracle is an infeasible benchmark.}
 \label{tab:mse}
 \begin{tabular}{lcccc}
 \toprule
 Method   & $n = 200$ & $n = 500$ & $n = 1000$ & $n = 5000$ \\
 \midrule
-Proposed & \textbf{4.52} (0.31) & \textbf{1.23} (0.08) & \textbf{0.48} (0.03) & \textbf{0.09} (0.01) \\
+Proposed & 4.52 (0.31) & 1.23 (0.08) & 0.48 (0.03) & 0.09 (0.01) \\
+\midrule
 Method A & 6.78 (0.45) & 2.15 (0.14) & 0.91 (0.06) & 0.21 (0.01) \\
 Method B & 8.91 (0.52) & 3.42 (0.21) & 1.54 (0.10) & 0.38 (0.02) \\
+\midrule
 Oracle   & 3.89 (0.27) & 1.05 (0.07) & 0.41 (0.03) & 0.08 (0.01) \\
 \bottomrule
 \end{tabular}

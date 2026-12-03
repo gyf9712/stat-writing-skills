@@ -12,7 +12,7 @@ Rules versioning:
 
 import re
 
-RULES_VERSION = "1.1.0"
+RULES_VERSION = "1.2.0"
 
 
 # ---------------------------------------------------------------------------
@@ -188,13 +188,30 @@ BIBTEX_REQUIRED_FIELDS = {
 
 
 # ---------------------------------------------------------------------------
-# AI-tell heuristic patterns (CANDIDATE only — never affects exit code)
+# AI-tell review cues (CANDIDATE only — never affects exit code)
 # ---------------------------------------------------------------------------
+#
+# Line-located cues for stat-style-discipline.md. prose_metrics.py measures the
+# rates against the published bands; these patterns say where each hit is.
+# Searched outside comments and outside tabular / verbatim blocks, where a dash
+# marks an empty cell. "In this section, we ..." and "Here, we ..." openers are
+# not listed: an opener that states the content is allowed, and no regex can
+# tell it from one that only announces (prose_metrics.py counts openers).
+
+# Em-dash: LaTeX `---` or the Unicode character. At most one per paper, so hits
+# are reported only past the allowance, counted over the whole compilation unit;
+# past it, every hit is listed so the author chooses which one to keep.
+AI_TELL_EM_DASH = r"(?<!-)---(?!-)|\u2014"
+AI_TELL_EM_DASH_ALLOWANCE = 1
+
+# Blocks whose content is not body prose. Verbatim-like blocks end at their first
+# \end and are blanked first, so nothing inside them opens a block or an \input;
+# table blocks may nest.
+AI_TELL_VERBATIM_ENVS = ("verbatim", "verbatim*", "Verbatim", "Verbatim*", "lstlisting",
+                         "minted", "comment")
+AI_TELL_TABLE_ENVS = ("tabular", "tabular*", "tabularx", "tabulary", "longtable", "array")
 
 AI_TELL_PATTERNS = {
-    "em_dash_in_prose": r"(?<!\$)(?<!\\)—(?!\$)",
-    "formulaic_opening_in_this_section": r"\bIn this section,? we\b",
-    "formulaic_opening_here_we": r"\bHere,? we\b",
     "empty_connective_importantly": r"\bImportantly,",
     "empty_connective_notably": r"\bNotably,",
     "empty_connective_worth_noting": r"\bIt is worth noting that\b",

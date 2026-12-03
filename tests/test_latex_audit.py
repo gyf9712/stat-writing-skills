@@ -29,6 +29,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -261,6 +262,121 @@ class JasaAbstractCapTest(_TempPaperTest):
 
     def test_201_words_fails(self):
         self.assertIn("abstract_too_long", self._abstract_ids(201))
+
+
+class AiTellCueTest(_TempPaperTest):
+    """AI-tell cues are heuristic CANDIDATEs located by line (script 1.4.0)."""
+
+    _BODY = (
+        "In this section, we show that the bootstrap is consistent.\n"   # allowed opener
+        "Here, we prove the bound under (A1).\n"                         # allowed opener
+        "Importantly, the estimator is unbiased.\n"
+        "We delve into the proof --- which is short --- below.\n"
+        "% delve --- a commented cue\n"
+        "A 50\\% rise, \\verb|---| and \\verb+Notably,+ in code.\n"
+        "\\begin{tabular}{lc}\nOracle & --- \\\\\n"
+        "\\begin{tabular}{c}a\\\\ b\\end{tabular} & --- \\\\\n\\end{tabular}\n"
+        "\\begin{verbatim*}\nNotably, ---\n\\end{verbatim*}\n"
+    )
+
+    def _cues(self, body: str):
+        self._write("main.tex", _JASA_PREAMBLE + body + "\\end{document}\n")
+        code, _, payload = self._audit()
+        return code, [f for f in payload["findings"] if f["id"].startswith("ai_tell")]
+
+    def test_cues_located_and_never_affect_exit_code(self):
+        code, cues = self._cues(self._BODY)
+        self.assertEqual(code, 0)
+        self.assertTrue(cues)
+        self.assertTrue(all(f["kind"] == "heuristic" and f["status"] == "CANDIDATE" for f in cues))
+        ids = {f["id"] for f in cues}
+        self.assertIn("ai_tell_empty_connective_importantly", ids)
+        self.assertIn("ai_tell_watchword_delve", ids)
+        self.assertFalse(any("section" in i or "here_we" in i for i in ids))
+        delve = next(f for f in cues if f["id"] == "ai_tell_watchword_delve")
+        text = (self.dir / "main.tex").read_text(encoding="utf-8").splitlines()
+        self.assertIn("delve", text[delve["evidence"]["line"] - 1])
+
+    def test_comments_tables_verbatim_and_verb_are_skipped(self):
+        # Only the prose line 'We delve ... --- ... --- ...' carries cues besides 'Importantly,'.
+        _, cues = self._cues(self._BODY)
+        self.assertEqual(sum(f["id"] == "ai_tell_em_dash" for f in cues), 2)
+        self.assertEqual(sum(f["id"] == "ai_tell_watchword_delve" for f in cues), 1)
+        self.assertFalse(any(f["id"] == "ai_tell_empty_connective_notably" for f in cues))
+
+    def test_escaped_percent_is_not_a_comment(self):
+        _, cues = self._cues("A 50\\% rise; Importantly, it holds.\n")
+        self.assertTrue(any(f["id"] == "ai_tell_empty_connective_importantly" for f in cues))
+
+    def test_one_em_dash_is_allowed_and_mixed_spellings_count(self):
+        _, cues = self._cues("A single dash --- here.\n\\begin{tabular}{c}---\\end{tabular}\n")
+        self.assertFalse(any(f["id"] == "ai_tell_em_dash" for f in cues))
+        _, cues = self._cues("One --- and one \u2014 here.\n")
+        self.assertEqual(sum(f["id"] == "ai_tell_em_dash" for f in cues), 2)
+
+    def test_input_files_keep_their_own_file_and_line(self):
+        self._write("sec.tex", "Plain text.\nWe delve here.\n")
+        _, cues = self._cues("\\input{sec}\nNotably, the root line.\n")
+        by_id = {f["id"]: f["evidence"] for f in cues}
+        self.assertEqual(Path(by_id["ai_tell_watchword_delve"]["file"]).name, "sec.tex")
+        self.assertEqual(by_id["ai_tell_watchword_delve"]["line"], 2)
+        root = by_id["ai_tell_empty_connective_notably"]
+        self.assertEqual(Path(root["file"]).name, "main.tex")
+        lines = (self.dir / "main.tex").read_text(encoding="utf-8").splitlines()
+        self.assertIn("Notably,", lines[root["line"] - 1])
+
+    def test_table_bodies_and_verb_inputs_are_not_followed(self):
+        self._write("rows.tex", "a & --- \\\\\nb & --- \\\\\nNotably, x & y \\\\\n")
+        self._write("sec.tex", "We delve here.\n")
+        _, cues = self._cues("\\begin{tabular}{cc}\n\\input{rows}\n\\end{tabular}\n"
+                             "Code \\verb|\\input{sec}| only.\n")
+        self.assertEqual(cues, [])
+
+    def test_verbatim_with_literal_begin_does_not_hide_later_prose(self):
+        _, cues = self._cues("\\begin{verbatim}\n\\begin{tabular}{c}\n\\end{verbatim}\n"
+                             "\\verb|\\begin{tabular}|\nNotably, later prose.\n")
+        self.assertTrue(any(f["id"] == "ai_tell_empty_connective_notably" for f in cues))
+
+    def test_percent_inside_verb_is_literal(self):
+        _, cues = self._cues("Code \\verb|50%| Notably, real prose.\n")
+        self.assertTrue(any(f["id"] == "ai_tell_empty_connective_notably" for f in cues))
+
+    def test_spaced_control_words(self):
+        self._write("child.tex", "We delve here.\n")
+        _, cues = self._cues("\\begin {tabular}{c}\nNotably, a cell \\\\\n\\end {tabular}\n"
+                             "\\input {child}\n")
+        ids = [f["id"] for f in cues]
+        self.assertNotIn("ai_tell_empty_connective_notably", ids)
+        self.assertIn("ai_tell_watchword_delve", ids)
+
+    def test_input_naming_a_directory_does_not_change_exit_code(self):
+        (self.dir / "tests").mkdir()
+        code, cues = self._cues("\\newcommand{\\unusedexample}{\\input {tests}}\nNotably, text.\n")
+        self.assertEqual(code, 0)
+        self.assertTrue(any(f["id"] == "ai_tell_empty_connective_notably" for f in cues))
+
+    def test_permission_error_in_input_lookup_does_not_change_exit_code(self):
+        original = latex_audit._input_path
+
+        def _lookup(path, sub_name):
+            if sub_name == "locked":
+                raise PermissionError(13, "Permission denied", sub_name)
+            return original(path, sub_name)
+
+        with mock.patch.object(latex_audit, "_input_path", side_effect=_lookup):
+            code, cues = self._cues("\\input {locked}\nNotably, text.\n")
+        self.assertEqual(code, 0)
+        self.assertTrue(any(f["id"] == "ai_tell_empty_connective_notably" for f in cues))
+
+    def test_fragment_included_twice_is_counted_twice(self):
+        self._write("sec.tex", "One --- here.\n")
+        _, cues = self._cues("\\input{sec}\n\\input{sec}\n")
+        self.assertEqual(sum(f["id"] == "ai_tell_em_dash" for f in cues), 2)
+
+    def test_em_dash_allowance_spans_the_unit(self):
+        self._write("sec.tex", "One --- here.\n")
+        _, cues = self._cues("\\input{sec}\nAnother --- there.\n")
+        self.assertEqual(sum(f["id"] == "ai_tell_em_dash" for f in cues), 2)
 
 
 class ThebibliographyTest(_TempPaperTest):

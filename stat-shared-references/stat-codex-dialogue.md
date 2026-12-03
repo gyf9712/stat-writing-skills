@@ -1,6 +1,6 @@
 # Codex Dialogue Discipline
 
-Use this reference whenever a stat skill invokes Codex MCP for review. It applies to `stat-paper-plan` Step 7 Pass B, `stat-paper-write` Step 6 Pass B, `stat-paper-writing` Phase 5, and `stat-polishing` Step 11.
+Use this reference whenever a stat skill invokes Codex MCP for review. It applies to `stat-paper-plan` Step 7 Pass B, `stat-paper-write` Step 6 Pass B, `stat-paper-writing` Phase 5, and `stat-polishing` Step 18.
 
 ## The Principle
 

@@ -12,7 +12,7 @@ allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, Agent, WebSearch, WebFetc
 
 - **CLAUDE_REVIEWER_MODEL = `opus` (alias, always the latest Opus)** — Internal Claude review (when used as part of a pipeline).
 - **CODEX_REVIEWER_MODEL = `gpt-6.2-sol`** — External LLM via Codex MCP for the senior-statistician second-pass review, at `model_reasoning_effort: xhigh`. Policy: `../stat-shared-references/stat-codex-dialogue.md` (Reviewer Model Policy).
-- **CODEX_PASS = `optional`** — Options: `off` (Claude polishing only), `optional` (offer Codex second-pass and ask user), `mandatory` (always invoke Codex). For high-stakes journal submissions, default is `optional`; for routine polishing, `off` is appropriate.
+- **CODEX_PASS = `optional`** — Governs the Step 18 second pass. Options: `off` (Claude polishing only), `optional` (offer the Codex second pass; run it only if the user accepts), `mandatory` (always invoke Codex). For high-stakes journal submissions, default is `optional`; for routine polishing, `off` is appropriate.
 
 Use this skill to improve statistics writing at three levels.
 
@@ -57,7 +57,7 @@ These files are reference support. Open them after the section's rhetorical job 
 | `../stat-shared-references/stat-latex-audit.md` | **Read before the mechanical audit pass.** Template conformance check (documentclass, packages, font, line spacing, margins, bibliography style, venue-required blocks, anonymization) and LaTeX integrity check (undefined references, undefined citations, missing image files, broken cross-file references, log warnings). |
 | `../stat-shared-references/stat-reproducibility-audit.md` | Read before final submission. Big Four expectations on data and code availability, reproducible simulations, venue-specific reproducibility artifacts (JASA ACC, Biostatistics D/C/R, AOAS replication code, Biometrika supplementary code). Includes the three submission statements (data availability, code availability, reproducibility). |
 | `../stat-shared-references/stat-notation-audit.md` | Read before final compile. Two-layer audit: every symbol defined on first use, every acronym either standard or defined. Discipline against homemade method acronyms, especially for Biometrika. Also the cross-reference drift audit for the formal-statement pass. |
-| `../stat-shared-references/equivalence-ledger-protocol.md` | **Read before any edit to a theorem statement** (the formal-statement pass itself now runs in `/stat-theory-polish`). Governs equivalence-preserving formalization of assumptions, definitions, theorem/lemma statements: the standing refusal condition (never formalize to look deeper), the precision-vs-decoration discriminator, the use-test, venue-register calibration, the two-tier gate (cosmetic cluster vs semantic per-atomic-claim), the equivalence ledger schema, and the proofcheck depth split. Lives in the sibling `stat-theory-skills` repo (shares the silent-semantic-change ontology). |
+| `../stat-shared-references/equivalence-ledger-protocol.md` | **Read before any edit to a theorem statement** (the formal-statement pass itself now runs in `/stat-theory-polish`). Governs equivalence-preserving formalization of assumptions, definitions, theorem/lemma statements: the standing refusal condition (never formalize to look deeper), the precision-vs-decoration discriminator, the use-test, venue-register calibration, the two-tier gate (cosmetic cluster vs semantic per-atomic-claim), the equivalence ledger schema, and the proofcheck depth split. Shipped by the `stat-theory-skills` repo (it shares the silent-semantic-change ontology) and installed with these references in `~/.claude/skills/stat-shared-references/`. |
 
 ## Big Four Standards
 
@@ -416,7 +416,7 @@ The order matters. Polishing prose on top of an overclaim makes the overclaim mo
     - **Theorem packaging.** Flag theorems whose assumptions, quantifiers, regimes, or special cases are scattered across the statement instead of being packaged cleanly in an assumption block, theorem preamble, or short remark.
     - **Interpretive handoff.** Flag a main-text definition or theorem the reader cannot place without a brief prose handoff (what it buys them, how to read it). Do not flag auxiliary lemmas, or results whose role the surrounding text already makes clear: commentary is added only when it says what the statement cannot.
 
-7. **REVISION_PLAN.md gate (author approval required before applying changes).** Before applying any nontrivial edits, write `REVISION_PLAN.md` and obtain author approval. Approval is cluster-level by default, not line-level. Do not apply a cluster until its status is `APPROVED`.
+7. **REVISION_PLAN.md gate (author approval required before applying changes).** Before applying any nontrivial edits, write `REVISION_PLAN.md` and obtain author approval. Approval is cluster-level by default, not line-level. Do not apply a cluster until its status is `APPROVED`. When no one can approve (a non-interactive or delegated run), the task request is the approval for clusters inside its scope: mark them `APPROVED`, write `approved by the task request; no interactive approval` in their Application notes, and leave `PENDING` any cluster that would or might change a claim's meaning or boundary, or mixes such edits with others, listing it under `Author check needed:`.
 
     Clustering rules:
     - Each cluster contains a tightly related set of changes, typically 5 to 25 individual edits.
@@ -425,13 +425,13 @@ The order matters. Polishing prose on top of an overclaim makes the overclaim mo
     - The governing rule: one rationale, one expected effect, one accept/reject decision.
     - If partial acceptance within a cluster is likely, split before submitting for approval.
 
-    Schema (see also section "REVISION_PLAN.md schema" below for the full template):
+    Schema:
 
     ```md
     # REVISION_PLAN
 
     ## Approval Rule
-    No manuscript edits are applied until the author approves one or more clusters below.
+    No manuscript edits are applied until one or more clusters below are approved, by the author or, when no one can be asked, by the task request (Step 7).
     Approval is cluster-level by default. If the author requests partial acceptance inside a cluster, mark that cluster `SPLIT_REQUESTED`, re-cluster it, and resubmit it for approval.
 
     ## Cluster 1: [short action-oriented header]
@@ -478,7 +478,7 @@ The order matters. Polishing prose on top of an overclaim makes the overclaim mo
 
     **Not in scope**: this step does not decide novelty, adjudicate whether a comparative claim is true in the literature, verify that an imported theorem justifies a proof step, or repair compile-level citation failures.
 
-16. **Journal-style match check.** On a whole manuscript, run `python ~/.claude/skills/stat-shared-references/scripts/prose_metrics.py --main <root .tex> --bands ~/.claude/skills/stat-shared-references/exemplar_prose_bands.json --venue <AoS|JRSS-B|JASA|Biometrika>` before and after the pass. Review each CANDIDATE against `stat-exemplar-calibration.md`: fix it, or keep it when the paper type or venue justifies it (e.g., "this introduction is outside the Biometrika range; compress it"). For a pasted excerpt, whole-paper metrics are unavailable; use the qualitative patterns only. Outside AoS, JRSS-B, JASA and Biometrika, omit `--venue`; the comparison is then pooled over the four journals. Pass the script output and the path of the calibration reference to Codex in prompt (C) of the optional second pass.
+16. **Journal-style match check.** On a whole manuscript, run `python ~/.claude/skills/stat-shared-references/scripts/prose_metrics.py --main <root .tex> --bands ~/.claude/skills/stat-shared-references/exemplar_prose_bands.json --venue <AoS|JRSS-B|JASA|Biometrika>` before and after the pass. Review each CANDIDATE against `stat-exemplar-calibration.md`: fix it, or keep it when the paper type or venue justifies it (e.g., "this introduction is outside the Biometrika range; compress it"). For a pasted excerpt, whole-paper metrics are unavailable; use the qualitative patterns only. Outside AoS, JRSS-B, JASA and Biometrika, omit `--venue`; the comparison is then pooled over the four journals. If the Step 18 second pass runs, pass the script output and the path of the calibration reference to Codex in prompt (C) of Step 18.1.
 17. **Final venue check.** Read `stat-venue-checklists.md` for the target venue and confirm every venue-specific requirement Step 14 cannot mechanically verify:
     - **Cover letter** is ready (separate file or portal text box per the venue)
     - **AI disclosure** block is present in the manuscript
@@ -490,17 +490,17 @@ The order matters. Polishing prose on top of an overclaim makes the overclaim mo
 
     Abstract word count, template conformance, and citation/ref/label/image cross-checks are already covered by Step 14's mechanical audit; if the script's exit code is `0` and there are no `WARN` findings outstanding, those items have passed.
 
-18. **Optional Codex second-pass.** Invoke external senior-statistician review via Codex MCP (see next section). The Codex pass should include an independent positioning and claim strength audit, a story-spine assessment, a journal-style-match assessment against the venue, and an AI-tell line-level audit. Disagreements between the two audits signal genuine ambiguity worth surfacing to the author.
+18. **Codex second-pass, as `CODEX_PASS` sets.** Invoke external senior-statistician review via Codex MCP (see next section). Its prompt (Step 18.1) has six parts: positioning and claim strength (A), Big Four standards, voice and story spine (B), journal-style match (C), template conformance (D), LaTeX integrity (E), and the line-level AI-tell audit (F). Disagreements between the two audits signal genuine ambiguity worth surfacing to the author.
 
 ## Optional Codex MCP second-pass dialogue
 
-When `CODEX_PASS` is `optional` or `mandatory`, or whenever the polished text is destined for a Big Four submission, run an external senior-statistician dialogue via Codex MCP. The polisher's job is to produce text that *passes* this review; Codex provides the test.
+When `CODEX_PASS` is `mandatory`, run an external senior-statistician dialogue via Codex MCP. When it is `optional`, offer the pass, recommending it for a Big Four submission, and run it only if the user accepts; with no one to ask, run it only if the request asked for a Codex pass, and otherwise state in the output that no one could be asked and the pass was not run. The polisher's job is to produce text that *passes* this review; Codex provides the test.
 
 This second-pass is independent of Claude. It frequently catches AI-shaped patterns that Claude polishing misses, since Claude and the polished text share a common authorial fingerprint.
 
 **The dialogue principle.** Codex's review is one senior reader's opinion, not a directive. The job of the second-pass is to discuss with Codex until both sides converge on what the prose needs, not to apply Codex's feedback wholesale. Read `../stat-shared-references/stat-codex-dialogue.md` before starting.
 
-### Step 11.1: Send polished text to Codex
+### Step 18.1: Send polished text to Codex
 
 ```yaml
 mcp__codex__codex:
@@ -511,11 +511,10 @@ mcp__codex__codex:
     You are a senior statistician serving as Associate Editor for
     [JASA / AoS / JRSS-B / Biometrika / AOAS / etc.].
 
-    Below is a polished section/manuscript draft. Audit it on three
-    levels in order:
-    (A) positioning and technical claim strength,
-    (B) Big Four standards and voice,
-    (C) line-level AI-tell discipline.
+    Below is a polished section/manuscript draft. Audit it in six parts,
+    in order: (A) positioning and technical claim strength, (B) Big Four
+    standards and voice, (C) journal-style match, (D) template
+    conformance, (E) LaTeX integrity (summary), (F) line-level AI-tell audit.
 
     Paper type: [theory / methodology / application]
     Target venue: [VENUE]
@@ -575,6 +574,8 @@ mcp__codex__codex:
     - Reproducibility addressed
     - Main-supplement independence respected (per the venue's
       SUPPLEMENT_MODE)
+    - Story spine: abstract, contribution paragraph, first reading of
+      the main result and discussion state one contribution and boundary
 
     For each of the top three remaining issues here, write a concrete
     revision.
@@ -645,11 +646,11 @@ mcp__codex__codex:
     would notice on first read.
 ```
 
-### Step 11.2: Run the dialogue with Codex
+### Step 18.2: Run the dialogue with Codex
 
 For each issue Codex raises, decide one of three per `../stat-shared-references/stat-codex-dialogue.md`:
 
-- **Accept**: the criticism is clearly correct and the fix is unambiguous. Apply it.
+- **Accept**: the criticism is clearly correct and the fix is unambiguous. Apply it under the Step 7 gate: a nontrivial fix outside an approved cluster goes into `REVISION_PLAN.md` first.
 - **Push back**: the criticism is wrong, partial, or based on a misunderstanding. Use `mcp__codex__codex-reply` with the `threadId` to provide the context Codex lacked, then re-decide. Example: "On issue N: I disagree because [the cited paper actually states X, not Y]. Please reconsider; if you still think the issue stands, identify what specifically remains wrong."
 - **Log disagreement**: after a round or two without convergence, document both positions in `POLISHING_REVIEW.md` and move on.
 
@@ -658,13 +659,13 @@ Special cases:
 - If Codex proposes a replacement sentence, read it before pasting; Codex is good at structure but can introduce technical inaccuracies.
 - If Codex cites a specific paper, theorem number, or numerical constant, verify it; LLMs are confident even when wrong on these.
 
-### Step 11.3: Optional second iteration
+### Step 18.3: Optional second iteration
 
 For abstracts and introductions especially, consider one follow-up round:
 
 ```
 mcp__codex__codex-reply:
-  threadId: [from Step 11.1]
+  threadId: [from Step 18.1]
   prompt: |
     Here is the revised version after applying your feedback.
 
@@ -676,7 +677,7 @@ mcp__codex__codex-reply:
        the single next change that would raise it most?
 ```
 
-### Step 11.4: Document the dialogue
+### Step 18.4: Document the dialogue
 
 Stop iterating when both sides converge, or when remaining disagreements are documented with the author's reasoning, or when the dialogue reaches diminishing returns (typically 2 to 4 rounds). Do not iterate indefinitely.
 
@@ -771,6 +772,8 @@ Do not try to satisfy all three readers in the same paragraph. The introduction 
 Moved to `/stat-theory-polish` (its `references/formal-statement-pass.md`), which now owns theorem, assumption and proof presentation, including equivalence-preserving formalization. This skill keeps whole-paper prose; route statement-form and proof-readability work there.
 
 ### When to skip the Codex pass
+
+Under `optional`, skip it in any of these cases; under `mandatory`, only the last two skip it, and the output says so.
 
 - Quick local edits to a single paragraph
 - Polishing of internal notes or memos not destined for journal submission

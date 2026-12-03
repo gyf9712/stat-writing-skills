@@ -4,7 +4,7 @@
 
 A polishing pass that targets only the mathematical FORM in the body: assumptions, definitions, theorem and lemma statements, and displayed conditions. It rewrites each into a more formal, more conventional, equivalence-preserving form aligned with how the target venue's published papers state such objects. Invoke when the math is settled and the author wants the statements to read at the venue's register.
 
-This mode is governed by `../../stat-shared-references/equivalence-ledger-protocol.md` (in the sibling `stat-theory-skills` repo, which owns the silent-semantic-change ontology this mode reuses). Read it before running this pass. The mode is **as much a refusal engine as a formalization engine**; its standing refusal condition is:
+This mode is governed by `../../stat-shared-references/equivalence-ledger-protocol.md` (shipped by the `stat-theory-skills` repo, which owns the silent-semantic-change ontology this mode reuses, and installed in `~/.claude/skills/stat-shared-references/`). Read it before running this pass. The mode is **as much a refusal engine as a formalization engine**; its standing refusal condition is:
 
 > Never formalize to increase apparent depth. Apparent depth is only ever a side effect of a genuine precision-or-register gain. The moment a rewrite raises the reading barrier without resolving a referee-checkable ambiguity, matching the venue's register, or removing notation clutter, refuse it.
 

@@ -208,7 +208,8 @@ Reference & Rate & Noise & Adaptive? \\
 \citet{stone1982} & $n^{-2s/(2s+d)}$ & Gaussian & No \\
 \citet{donoho1998} & $n^{-2s/(2s+d)}$ & Gaussian & Yes \\
 \citet{prior_work2020} & $(n/\log n)^{-2s/(2s+d)}$ & sub-Gaussian & No \\
-\textbf{This paper} & $\boldsymbol{(n/\log n)^{-2s/(2s+d)}}$ & \textbf{sub-exponential} & \textbf{Yes} \\
+\midrule
+This paper & $(n/\log n)^{-2s/(2s+d)}$ & sub-exponential & Yes \\
 \midrule
 Minimax lower bound & $n^{-2s/(2s+d)}$ & — & — \\
 \bottomrule
@@ -641,7 +642,7 @@ If $s > d/2$, then $2s/(2s+d) > 1/2$, so the bound of Theorem~\ref{thm:upper} is
 
 ## Formalizing Statements (the formal-statement-pass mode)
 
-`stat-theory-polish`'s `--formal-statement-pass` mode rewrites assumptions, definitions, theorem and lemma statements, and displayed conditions into more formal, more conventional, equivalence-preserving forms aligned with the target venue's published register. The governing protocol is `equivalence-ledger-protocol.md` (in the sibling `stat-theory-skills` repo). This section is the statement-pattern reference the mode draws from. **Read the protocol's standing refusal condition first**: never formalize to increase apparent depth; precision over notational sophistication.
+`stat-theory-polish`'s `--formal-statement-pass` mode rewrites assumptions, definitions, theorem and lemma statements, and displayed conditions into more formal, more conventional, equivalence-preserving forms aligned with the target venue's published register. The governing protocol is `equivalence-ledger-protocol.md` (shipped by `stat-theory-skills`, installed beside this file in `~/.claude/skills/stat-shared-references/`). This section is the statement-pattern reference the mode draws from. **Read the protocol's standing refusal condition first**: never formalize to increase apparent depth; precision over notational sophistication.
 
 ### Precision-increasing formalization patterns (apply)
 

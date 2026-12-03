@@ -24,6 +24,7 @@ The script is authoritative for these mechanical checks:
 | BibTeX entry completeness for required fields | Yes | per entry type |
 | Duplicate BibTeX keys | Yes | `WARN`; BibTeX silently keeps one |
 | Preprint / venue-upgrade and non-standard-year flags on cited entries | No (heuristic) | `CANDIDATE` worklist; verification is owned by `stat-positioning-and-claims` |
+| AI-tell cues: em-dashes past one per document, empty connectives, watchwords (outside comments, tables and verbatim) | No (heuristic) | `CANDIDATE` with file and line; the rates against published papers come from `prose_metrics.py` |
 | `\includegraphics` paths exist on disk | Yes | resolves common extensions and the `figures/` convention |
 | Cross-file ref leaks (main ↔ supplement under `separate-self-contained`) | Yes | the canonical JASA / AoS / Biometrika / JRSS-B bug class |
 | Compile log scan (undefined refs, citations, multiply-defined labels, missing files, overfull boxes) | Yes | parses `main.log` or `logs/main.compile.log` |

@@ -3,8 +3,8 @@ latex_audit.py — mechanical LaTeX audit for statistics manuscripts.
 
 Authoritative only for mechanical checks (refs, cites, images, template
 conformance, abstract word count, compile-log warnings, cross-file leaks).
-Heuristic checks (AI tells) emit CANDIDATE findings only and never affect
-the exit code.
+Heuristic checks (citation worklist flags, AI-tell review cues) emit
+CANDIDATE findings only and never affect the exit code.
 
 Usage
 -----
@@ -57,8 +57,9 @@ sys.path.insert(0, str(HERE))
 import latex_audit_rules as rules  # noqa: E402
 
 # 1.1.0: \bibitem / .bbl keys; 1.2.0: every \bibliography file, \nocite;
-# 1.3.0: the full natbib \cite family (\citealp, \citeauthor, \Citet, ...)
-SCRIPT_VERSION = "1.3.0"
+# 1.3.0: the full natbib \cite family (\citealp, \citeauthor, \Citet, ...);
+# 1.4.0: AI-tell review cues (em-dashes past one, empty connectives, watchwords)
+SCRIPT_VERSION = "1.4.0"
 
 
 # ---------------------------------------------------------------------------
@@ -113,17 +114,18 @@ def read_tex_source(path: Path, _seen: Optional[set] = None) -> str:
     text = _COMMENT_RE.sub("", text)
 
     def _resolve_input(match: re.Match) -> str:
-        sub_name = match.group(1).strip()
-        # LaTeX \input may omit the .tex extension.
-        candidates = [path.parent / sub_name]
-        if not sub_name.endswith(".tex"):
-            candidates.append(path.parent / (sub_name + ".tex"))
-        for cand in candidates:
-            if cand.exists():
-                return "\n" + read_tex_source(cand, _seen) + "\n"
-        return ""  # silently elide missing input
+        cand = _input_path(path, match.group(1).strip())
+        return "\n" + read_tex_source(cand, _seen) + "\n" if cand else ""  # elide missing
 
     return _INPUT_RE.sub(_resolve_input, text)
+
+
+def _input_path(path: Path, sub_name: str) -> Optional[Path]:
+    """Resolve an \\input target; LaTeX \\input may omit the .tex extension."""
+    candidates = [path.parent / sub_name]
+    if not sub_name.endswith(".tex"):
+        candidates.append(path.parent / (sub_name + ".tex"))
+    return next((c for c in candidates if c.exists()), None)
 
 
 def find_labels(source: str) -> list[tuple[str, int]]:
@@ -604,6 +606,120 @@ def check_citation_worklist(
     return findings
 
 
+# The cue scanner reads raw source. Comments, \verb spans and verbatim-like
+# blocks are found in one left-to-right pass, so whichever starts first wins:
+# a % inside \verb|...| is literal, and a \verb inside a comment is commented.
+# Control words may be followed by spaces (\begin {tabular}, \input {file}).
+_LITERAL_RE = re.compile(
+    r"(?P<verb>\\verb\*?(?P<d>[^A-Za-z\s*])[^\n]*?(?P=d))"
+    r"|(?P<block>\\begin\s*\{(?P<env>"
+    + "|".join(re.escape(e) for e in rules.AI_TELL_VERBATIM_ENVS)
+    + r")\}.*?(?:\\end\s*\{(?P=env)\}|\Z))"
+    r"|(?P<comment>(?<!\\)%[^\n]*)", re.DOTALL)
+_ENV_TOKEN_RE = re.compile(r"\\(begin|end)\s*\{([^}]+)\}")
+_AI_TELL_INPUT_RE = re.compile(r"\\(?:input|include)\s*\{([^}]+)\}")
+_AI_TELL_RES = {pid: re.compile(p) for pid, p in rules.AI_TELL_PATTERNS.items()}
+_EM_DASH_RE = re.compile(rules.AI_TELL_EM_DASH)
+
+
+def _ai_tell_text(source: str) -> str:
+    """Blank comments, \\verb spans and verbatim-like blocks (in source order),
+    then table blocks (nesting-aware), keeping newlines so line numbers hold.
+    An unclosed block is blanked to the end of the file."""
+    chars = list(source)
+
+    def _blank(a: int, b: int) -> None:
+        for i in range(a, b):
+            if chars[i] != "\n":
+                chars[i] = " "
+
+    for m in _LITERAL_RE.finditer(source):
+        _blank(m.start(), m.end())
+    source = "".join(chars)
+    depth, start = 0, 0
+    for m in _ENV_TOKEN_RE.finditer(source):
+        if m.group(2) not in rules.AI_TELL_TABLE_ENVS:
+            continue
+        if m.group(1) == "begin":
+            if depth == 0:
+                start = m.start()
+            depth += 1
+        elif depth:
+            depth -= 1
+            if depth == 0:
+                _blank(start, m.end())
+    if depth:
+        _blank(start, len(source))
+    return "".join(chars)
+
+
+def ai_tell_files(path: Path, _chain: tuple = ()) -> list[tuple[Path, str]]:
+    """Each file of a compilation unit as masked prose (comments, \\verb, verbatim
+    and table blocks blanked), not inlined, so line numbers are the file's own.
+
+    An \\input is followed only where it stands in prose, so a table body kept in
+    its own file is skipped. Cycles stop on the recursion chain, so a fragment
+    included twice is scanned twice.
+    """
+    # Advisory pass: any file-system error skips that file, never an audit error.
+    try:
+        resolved = path.resolve()
+        if not path.is_file() or resolved in _chain:
+            return []
+        text = _ai_tell_text(path.read_text(encoding="utf-8", errors="replace"))
+    except OSError:
+        return []
+    out = [(path, text)]
+    for m in _AI_TELL_INPUT_RE.finditer(text):
+        try:
+            cand = _input_path(path, m.group(1).strip())
+        except OSError:
+            continue
+        if cand:
+            out.extend(ai_tell_files(cand, _chain + (resolved,)))
+    return out
+
+
+def check_ai_tells(files: list[tuple[Path, str]]) -> list[Finding]:
+    """Line-located AI-tell review cues; heuristic CANDIDATE, never the exit code.
+
+    `files` is one compilation unit from `ai_tell_files`, so every hit carries its
+    own file and line. The em-dash allowance is counted over the whole unit.
+    """
+    hits = []  # (file, line, pattern id, match)
+    for path, text in files:
+        for pid, rx in [("em_dash", _EM_DASH_RE)] + list(_AI_TELL_RES.items()):
+            for m in rx.finditer(text):
+                hits.append((path, text[:m.start()].count("\n") + 1, pid, m.group(0)))
+
+    findings = []
+    dashes = [h for h in hits if h[2] == "em_dash"]
+    if len(dashes) > rules.AI_TELL_EM_DASH_ALLOWANCE:
+        for path, line, _, _ in dashes:
+            findings.append(Finding(
+                id="ai_tell_em_dash", kind="heuristic", status="CANDIDATE", severity="REVIEW",
+                message=(f"Em-dash in prose ({len(dashes)} in this document; at most "
+                         f"{rules.AI_TELL_EM_DASH_ALLOWANCE} per paper)."),
+                evidence={"file": str(path), "line": line},
+                review_question="Can a comma, a period or a restructured sentence replace it?",
+            ))
+    for path, line, pid, match in hits:
+        if pid == "em_dash":
+            continue
+        if pid.startswith("watchword"):
+            question = ("Is the word doing technical work here? If it is decoration, "
+                        "use the plain word (stat-style-discipline.md watchlist).")
+        else:
+            question = "Does the sentence need the connective? Cut it unless it carries logic."
+        findings.append(Finding(
+            id=f"ai_tell_{pid}", kind="heuristic", status="CANDIDATE", severity="REVIEW",
+            message=f"AI-tell cue: '{match}'.",
+            evidence={"file": str(path), "line": line, "match": match},
+            review_question=question,
+        ))
+    return findings
+
+
 def check_image_files(
     main_source: str,
     supplement_source: str,
@@ -1048,6 +1164,11 @@ def run_audit(args: argparse.Namespace) -> tuple[list[Finding], dict]:
 
     # Images
     findings.extend(check_image_files(main_source, supplement_source, main_path, supplement_path))
+
+    # AI-tell review cues (heuristic; never affect the exit code)
+    findings.extend(check_ai_tells(ai_tell_files(main_path)))
+    if supplement_path:
+        findings.extend(check_ai_tells(ai_tell_files(supplement_path)))
 
     # Compile log
     if args.compile != "never":
