@@ -297,11 +297,6 @@ Recommended supplement preamble pattern:
 \author{[same authors as main paper]}
 \maketitle
 
-\section*{Overview}
-This supplement contains: (i) full proofs of Theorems 1--3 from the main
-paper, restated for convenience; (ii) additional simulation results;
-(iii) [...].
-
 \section{Proof of Theorem 1}
 \label{sec:supp:thm1}
 \textit{Theorem 1 (from main paper).} [restate the theorem statement here]
@@ -553,11 +548,12 @@ Oracle    & $3.89$ (0.27) & $1.05$ (0.07) & $0.41$ (0.03) & $0.08$ (0.01) \\
 - Tone: measured, honest, specific
 
 **Supplement:**
-- Organize proofs to mirror main body section numbers
-- Each proof starts with the theorem/lemma statement (restated for convenience)
-- Cross-reference main body: "We prove Theorem~\ref{thm:upper} stated in Section~\ref{sec:results}"
-- Additional simulations and data analysis go after proofs
-- Write the supplement as a standalone document that imports the same math_commands.tex
+- Short. Every section is pointed to from the main text, and every lemma is used by a main-text result's proof. A side result the main line does not need is cut, not parked here.
+- Organize proofs to mirror main body section numbers. Open directly with the first proof; no overview section.
+- In a separate (self-contained) supplement, each proof starts with the restated statement, and the main paper is referred to in words ("Theorem 1 of the main paper"), never by `\ref`.
+- Cite standard tools by name instead of re-proving them (`../stat-shared-references/stat-theory-writing.md`, "Concise proofs").
+- Additional simulations and data analysis go after proofs, and only those the main text points to.
+- Write the supplement as a standalone document that imports the same math_commands.tex.
 
 ### Application Paper Section-by-Section Guidelines
 

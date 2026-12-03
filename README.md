@@ -18,7 +18,7 @@ The skills support three paper types with distinct section structure and theory 
 | `stat-paper-write` | Draft section-by-section LaTeX from the plan. Builds and audits `CLAIM_SUPPORT_MAP.md`. Handles main/supplement separation per venue. |
 | `stat-paper-writing` | Full pipeline orchestrator: plan → figures → write → compile → improvement loop with Claude internal + Codex external review |
 | `stat-polishing` | Polish existing prose to Big Four standards. Positioning audit, technical claim strength audit, then style discipline pass. Includes page-fit micro-edit and three-reader pre-submission test modes. |
-| `stat-theory-polish` | Make existing theorem statements and proofs read as an expert human writes them, without changing the mathematics. Statements open with their hypotheses and display the conclusion, one claim per main-text result. Proofs open with their strategy, run by obligation, use lemmas for reusable steps, cite instead of re-deriving, and relocate rather than delete. Owns the formal-statement pass. Checked by `theory_polish_check.py`. |
+| `stat-theory-polish` | Make existing theorem statements and proofs read as an expert human writes them, without changing the mathematics. Statements open with their hypotheses and display the conclusion, one claim per main-text result. Proofs open with their first real move, cite standard tools instead of re-proving them, reuse earlier displays, and close at the target. A polish never lengthens the theory, and every supplement item must serve the main line (patterns calibrated on published JASA/AoS/JRSS-B appendices). Owns the formal-statement pass. Checked by `theory_polish_check.py`. |
 | `stat-mock-review` | Single-pass AE-style pre-submission mock review. Produces `MOCK_REVIEW.md` with synopsis, fatal / major / minor concerns, venue-fit risk, likely initial editorial action (verb, not number), and a prioritized rescue plan. |
 
 ## Shared References
@@ -95,9 +95,9 @@ re-growing, and the method for testing a rewritten one.
   route, write an `EXPECT.md`, run the skill in a **fresh context** three times, check
   mechanically, and pass at ≥ 2 of 3 with no forbidden failure.
 
-Current status against the budgets: `stat-theory-polish` (121), `stat-mock-review` (196) and
+Current status against the budgets: `stat-theory-polish` (173), `stat-mock-review` (196) and
 `stat-paper-writing` (585) are inside; `stat-polishing` (799) sits at the edge; `stat-paper-plan`
-(844) and `stat-paper-write` (1241) are over and are the next compression targets.
+(844) and `stat-paper-write` (1237) are over and are the next compression targets.
 
 ## Design Philosophy
 

@@ -479,26 +479,75 @@ sparingly and never as padding.
 
 Human-written and AI-written proofs differ in structure, not only in wording
 (arXiv 2611.08412). Human papers cite outside results, build lemmas that several
-results share, and attach side results. AI-written papers re-derive everything inline
-and send intermediate steps straight into the main result. Apply each point below only
+results share, and keep the line from assumptions to main result short. AI-written papers
+re-derive everything inline and send intermediate steps straight into the main result. Apply each point below only
 where it fits the proof; none is a quota.
 
 - **Strategy first.** A nontrivial proof opens with its reduction or key idea, usually one
   sentence. Use a short roadmap paragraph only for a genuinely long multi-stage proof.
 - **Organize by obligation.** Each paragraph or semantic stage closes one thing: an event, a
   bound, a case. Do not stage a proof merely because it is long.
-- **Lemmas for reusable or substantial steps.** Extract a step that several results use, or
-  that carries its own idea. The main proof then reads as an assembly. Do not turn every
-  proof into a lemma chain.
-- **Cite, do not re-derive.** Invoke a standard result by name with a precise citation whose
-  hypotheses are checked at the use point. A re-derivation that is kept goes to the supplement
-  with credit: "a version of X; we include a proof for completeness".
+- **Lemmas only where they pay.** Extract a step when it saves repetition or isolates the new
+  idea. A one-line shared fact stays inline. Do not turn every proof into a lemma chain.
+- **Cite, do not re-derive.** Invoke a standard tool by name, in its canonical form, with a
+  precise citation whose hypotheses are checked at the use point; never re-prove it. Re-prove a
+  published result only when the paper needs a variant the source cannot supply.
 - **Separate standard from new.** Say which ingredients are standard and where the new step is,
   so a reader knows where to slow down.
 - **Close everything explicitly.** Cases, constants, the good event and its probability, and the
   final sentence returning to the claimed conclusion.
-- **Relocate, never delete.** When a polish shortens a proof, the removed steps move to a lemma,
-  the supplement or a citation; they are never dropped.
+- **Keep every obligation.** A polish may shorten a proof, but every proof obligation stays
+  discharged: by a lemma, a citation, or text moved to the supplement.
+
+### Concise proofs
+
+Measured on three published papers, all read in full: Chang–Fang–Qiao–Yao (JASA 2025, the
+author's style model), Armillotta–Fokianos (AoS 2023) and Yu–Chen (JRSS-B 2021). Concision there
+comes from structure and style, never from less mathematics. Observed in CFQY, in
+line-equivalents:
+- auxiliary-lemma proofs have a median of 15 lines (range 4–42);
+- main proofs have a median of 37 lines;
+- the proofs total about 0.5 of the main body.
+
+These are guidance, not caps: a genuinely new core runs longer (AF's longest main proof is 82
+lines, Yu–Chen's 277; Yu–Chen's proofs total 1.36 of its body).
+
+- **Open with the first mathematical move**: a definition used throughout, a recalled equation
+  number, or dismissal of the trivial regime in one clause. Never restate the theorem in a linked
+  appendix, and never open with a roadmap or an overview.
+- **Close at the target display**, or with one formulaic sentence. No recap of what was shown.
+- **Inherit by reference.** A later result takes an earlier theorem's conditions by reference,
+  and a corollary can state its conclusion as "the conclusion of Theorem 2 holds".
+- **A corollary or analogous result costs one main-text sentence** that supplies the inference:
+  the substitution or symmetry, and why it applies. Put it in a `proof` environment when the
+  result needs one. It gets no supplement unit.
+- **Reuse displays across proofs** when their hypotheses and scope carry over: start from
+  equation (S.3) of an earlier proof instead of re-deriving it. A short repetition is fine when it
+  reads better. Keep the unit count low, but honour `EXTRACT` rows in the register.
+- **Symmetric case**: do one case, give one sentence naming the symmetry (replace $Z_i$ by $-Z_i$),
+  and show only the display that changes.
+- **Repeated work**: bound one representative entry or term and say the rest follow the same way.
+- **Decompose, then bound all the terms in one display**, justified together in one sentence that
+  names the inputs.
+- **Declare generic constants once.** No constant bookkeeping.
+- **Routine algebra**: "a direct calculation gives" followed by the result display, and only when
+  the full calculation is in the verified proof package. Still name any decisive identity or
+  condition. Vague "clearly" or "it is easy to see" stay banned.
+- **Standard tools**: state or cite the canonical form with an exact locator, checked through the
+  lock; never re-prove it. Elementary inequalities (Cauchy–Schwarz, Hölder, Jensen, Taylor,
+  continuous mapping) are only named. Re-prove a published result only when the paper needs a
+  variant that no source supplies, such as one in the paper's own norms.
+
+**Supplement layout (CFQY).**
+- Start with one notation paragraph.
+- Then the auxiliary statements, together under one framing sentence; alternatively, each one
+  just before the proof that first uses it.
+- Then the main proofs, in main-text order.
+- Then the proofs of the auxiliary results.
+
+An extension or literature comparison stays only if the main text names it, and then in its own
+section after the proofs. The main text points to the proofs once, globally, or with one clause
+after each theorem.
 
 ## Remark Patterns
 
