@@ -25,18 +25,13 @@ as routing_lint.py: the lint flags pattern violations, never content quality).
    location claim is banned; "sibling" in other senses (sibling skill, sibling
    branch of a ladder) is fine and is not matched.
 
-   SCOPE CAVEAT (load-bearing): rule 3 is calibrated for a MERGED INSTALL ROOT
-   (e.g. ~/.claude/skills), where install.sh flattens stat-theory-skills and
-   stat-writing-skills into one directory and cross-repo references become
-   same-directory references. Run against a single source-repo checkout
-   instead, and rule 3 false-positives on every genuinely cross-repo pointer
-   (e.g. stat-writing-skills' stat-polishing correctly calling
-   equivalence-ledger-protocol.md, which lives in stat-theory-skills, "the
-   sibling repo" — true at the repo level, false only once both repos are
-   copied into the same install directory). Do not "fix" those findings in a
-   source repo; the phrase is correct there. This is why the Statlib-review
-   drift fixes (2026-08-01) were applied to the install directory only and
-   deliberately not ported back to either source repo.
+   Cross-repo pointers in BOTH source repos name who ships or maintains a file ("shipped by
+   `stat-theory-skills`") instead of claiming where it sits relative to the reader, so they
+   stay true inside a repo checkout and in a merged install where both repos share one
+   directory. That is why this rule can run against either. History: the source repos used
+   to say "the sibling <X> repo", true in a repo and false once installed, so the 2026-08-01
+   drift fixes were applied to the install directory only. Both repos dropped that wording
+   on 2026-12-03 and the install-only patches are no longer needed.
 
 Bump RULES_VERSION when any list changes. When retiring an identifier in a
 protocol, add it here in the SAME commit — that is what makes the next drift

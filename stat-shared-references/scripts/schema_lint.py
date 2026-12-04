@@ -13,12 +13,9 @@ decidable (a header differs from the canonical column list; a retired name
 appears; a banned location phrase appears). The lint never judges whether a
 schema is well-designed or a sentence is true.
 
-SCOPE: run this against a MERGED INSTALL ROOT (e.g. ~/.claude/skills), not a
-single source-repo checkout. The banned_location_phrase check assumes
-stat-theory-skills and stat-writing-skills have been flattened into one
-directory by install.sh; inside a single repo, a "sibling repo" reference to
-the other repo is often true, not drift. See schema_lint_rules.py's SCOPE
-CAVEAT for the incident that motivated this note.
+SCOPE: runs against a merged install root (e.g. ~/.claude/skills) or a single source-repo
+checkout. Cross-repo pointers in both repos name who ships a file, so banned_location_phrase
+means the same thing in either place. See schema_lint_rules.py for the history.
 
 Checks
 ------

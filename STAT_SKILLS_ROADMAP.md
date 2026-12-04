@@ -691,6 +691,9 @@ declared at the top of the open-items section.
   cross-repo reference. Caveat recorded in `schema_lint.py`'s SCOPE note and
   `schema_lint_rules.py`'s BANNED_LOCATION_PHRASES docstring so a future run against a
   raw repo checkout doesn't misdiagnose true cross-repo pointers as drift.
+  **Resolved 2026-12-03:** the "sibling repo" location claims in both source repos now name who
+  ships or maintains the file, so the install-only patches are no longer needed and `schema_lint`
+  runs on a repo checkout or a merged install alike; the SCOPE caveat above was retired.
   `human_signed` transition in `cache-verification-states.md` now requires a verbatim
   attestation sentence, affirmed word-for-word — a state flag alone is not a signature
   (this one is repo-level content, pushed to the theory repo).
