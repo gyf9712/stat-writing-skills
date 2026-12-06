@@ -12,7 +12,7 @@ Rules versioning:
 
 import re
 
-RULES_VERSION = "1.2.0"
+RULES_VERSION = "1.3.0"
 
 
 # ---------------------------------------------------------------------------
@@ -221,4 +221,44 @@ AI_TELL_PATTERNS = {
     "watchword_underscore": r"\bunderscore\b",
     "watchword_noteworthy": r"\bnoteworthy\b",
     "watchword_leveraging": r"\bleveraging\b",
+}
+
+
+# ---------------------------------------------------------------------------
+# Defensive-prose review cues (CANDIDATE only — never affects exit code)
+# ---------------------------------------------------------------------------
+#
+# Line-located cues for stat-style-discipline.md, "Defensive Prose". Only fixed
+# wordings are listed; whether a hit is substantive (scope, distinction,
+# negative result) is the author's judgment. Plain "not", "only" and "may" are
+# deliberately absent: they carry mathematics far more often than defense.
+# Matched case-insensitively, across source line breaks and ties, over the same
+# masked prose as the AI-tell cues.
+_GAP = r"(?:\s|~)+"
+
+
+def _words(*alternatives: str) -> str:
+    return r"\b(?:" + "|".join(a.replace(" ", _GAP) for a in alternatives) + r")\b"
+
+
+DEFENSIVE_PATTERNS = {
+    "disclaimed_claim": _words(
+        r"we (?:do not|don't) (?:claim|argue|suggest|assert|contend|mean)",
+        r"we are not (?:claiming|arguing|suggesting|asserting)",
+        r"we make no claim",
+    ),
+    "negation_first": _words(r"not (?:merely|simply|just)"),
+    "reading_guard": _words(
+        r"should not be (?:interpreted|read|construed|taken|viewed|regarded|mistaken)",
+        r"(?:is|are) not (?:intended|meant) (?:to|as)",
+    ),
+    "emphatic_aside": _words(
+        r"we (?:emphasi[sz]e|stress|caution|hasten to add) that",
+        r"to be clear",
+    ),
+    "draft_history": _words(
+        r"(?:earlier|previous|prior) (?:version|draft)s? of (?:this|the|our) "
+        r"(?:paper|manuscript|article|work|appendix|supplement)",
+        r"in (?:an|our) (?:earlier|previous|prior) (?:version|draft)",
+    ),
 }

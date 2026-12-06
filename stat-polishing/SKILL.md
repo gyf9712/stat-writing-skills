@@ -235,7 +235,7 @@ A polished application section:
 A polished statistics discussion:
 
 - Summarizes the substantive contribution (rephrased, not copied from intro)
-- States honest limitations as limitations, not buried in hedges
+- States honest limitations as limitations, once and where they apply, not buried in hedges
 - Identifies specific open problems with technical content
 - For application papers: includes practical recommendations for practitioners
 - Avoids generic future-work platitudes
@@ -274,7 +274,7 @@ Read `../stat-shared-references/stat-style-discipline.md` "AI-Template Patterns 
 - Biometrika-style hard bans ("Note that" at sentence start; "is given by"; homemade method acronyms; in-text `w.r.t.` / `s.t.` / `i.f.f.`)
 - Hyphenated noun-adjectives ("kernel-based", "model-driven", "simulation-based", stacked premodifiers) — unpack to a preposition or verb unless the term is standard; unpack on sight when two or more stack before one noun
 - Padding phrases ("in order to" → "to"; "perform an analysis of" → "analyze")
-- Hedge stacking ("may potentially" → "suggests")
+- Hedge stacking ("may potentially" → "suggests"). Defensive prose is sorted rather than cut on sight: apply "Defensive Prose" in the same file to every sentence that negates, concedes or limits
 - Generic conclusions ("opens exciting new avenues", "wide-ranging implications")
 - Rule-of-three tic when all three items are not pulling weight
 
@@ -631,7 +631,7 @@ mcp__codex__codex:
     - watchwords (delve, pivotal, landscape, underscore, noteworthy,
       leveraging, holistic, robust as decoration, novel as
       decoration, comprehensive as decoration)
-    - hedge-stacking ("may potentially", "could possibly")
+    - hedge-stacking ("may potentially", "could possibly") and defensive sentences (disclaimers of claims nobody made, repeated warnings, excuses, draft history; hypotheses, scope, negative results and unfavorable evidence are not defensive)
     - rule-of-three tics
     - one-sentence paragraphs that are not lead-ins to a display or result
     - bullets outside contribution lists, assumption lists,
@@ -655,7 +655,7 @@ For each issue Codex raises, decide one of three per `../stat-shared-references/
 - **Log disagreement**: after a round or two without convergence, document both positions in `POLISHING_REVIEW.md` and move on.
 
 Special cases:
-- If the fix requires altering the meaning of a claim, flag for author attention rather than applying.
+- If the fix requires altering the meaning of a claim, flag for author attention rather than applying. An approved qualifier goes into the claim itself, stated once and positively, never as an appended disclaimer (`../stat-shared-references/stat-style-discipline.md`, "Defensive Prose").
 - If Codex proposes a replacement sentence, read it before pasting; Codex is good at structure but can introduce technical inaccuracies.
 - If Codex cites a specific paper, theorem number, or numerical constant, verify it; LLMs are confident even when wrong on these.
 

@@ -766,7 +766,7 @@ AI-template removal:
 - Remove empty connectives: "It is worth noting that", "Importantly,", "Notably,", "Crucially,", "Interestingly,", "Significantly,"
 - Remove AI watchwords: "delve", "pivotal", "landscape", "tapestry", "underscore", "elucidate", "noteworthy", "intriguingly", "leveraging", "comprehensive" (when nothing is comprehensive), "novel" (when novelty is not established), "robust" (when robustness is not tested)
 - Remove padding: "perform an analysis of" → "analyze", "make use of" → "use", "in order to" → "to", "due to the fact that" → "because"
-- Remove hedge-stacking: "may potentially suggest" → "suggests"
+- Remove hedge-stacking: "may potentially suggest" → "suggests". Then sort every sentence that negates, concedes or limits by "Defensive Prose" in the same file: keep substantive limits, delete or restate the rest
 - Remove generic conclusions: "opens exciting new avenues", "wide-ranging implications"
 
 Paragraph and bullet discipline:
@@ -856,7 +856,7 @@ Agent(subagent_type="general-purpose"):
     6. Are standard errors reported for all simulation results?
     7. Is notation consistent throughout?
     8. Is the contribution clear by the end of the Introduction?
-    9. Are limitations honestly discussed?
+    9. Are the limitations that matter stated once, where they apply, without defensive sentences around them?
     10. For methodology papers: is the real data analysis substantive?
 
     For each issue: severity (CRITICAL/MAJOR/MINOR), location, fix.
@@ -908,7 +908,7 @@ Apply CRITICAL and MAJOR fixes from Pass A before moving to Pass B.
 
 Use when `REVIEW_MODE = codex` or `both`. This is the high-stakes pass that brings independent judgment from GPT-6.2-Sol with xhigh reasoning. Recommended before any journal submission.
 
-**The dialogue principle.** Codex's review is one senior reader's opinion, not a directive. The job of Pass B is to discuss with Codex until both sides converge on what the draft needs, not to apply Codex's feedback wholesale. Read `../stat-shared-references/stat-codex-dialogue.md` before starting.
+**The dialogue principle.** Codex's review is one senior reader's opinion, not a directive. The job of Pass B is to discuss with Codex until both sides converge on what the draft needs, not to apply Codex's feedback wholesale. Read `../stat-shared-references/stat-codex-dialogue.md` before starting. A qualifier accepted from the dialogue goes into the claim itself, once (`../stat-shared-references/stat-style-discipline.md`, "Defensive Prose").
 
 **Step B.1: Initial review call.**
 
@@ -966,7 +966,7 @@ mcp__codex__codex:
           "Notably,", "Crucially,")
         - watchwords (delve, pivotal, landscape, underscore,
           noteworthy, leveraging, comprehensive, novel as decoration)
-        - hedge-stacking (may potentially, could possibly)
+        - hedge-stacking (may potentially, could possibly) and defensive sentences (disclaimers of claims nobody made, repeated warnings, excuses, draft history; hypotheses, scope, negative results and unfavorable evidence are not defensive)
         - rule-of-three tic
         - one-sentence paragraphs that are not lead-ins to a display or result
         - excessive bullets outside contribution lists, assumption
@@ -1135,7 +1135,7 @@ For the mechanical compile and reference checks below, read `../stat-shared-refe
 - [ ] No section openings that announce without content ("In this section, we present ...")
 - [ ] No empty connectives ("It is worth noting that", "Importantly,", "Notably,")
 - [ ] No AI watchwords (delve, pivotal, landscape, underscore, noteworthy, comprehensive, leveraging)
-- [ ] No hedge-stacking (may potentially, could possibly)
+- [ ] No hedge-stacking (may potentially, could possibly) and no defensive prose (substantive limits stay; see "Defensive Prose")
 - [ ] No generic conclusions ("opens exciting new avenues")
 - [ ] No one-sentence paragraphs except lead-ins to a display or result
 - [ ] Bullets only in contribution lists, assumption lists, algorithms, simulation setups

@@ -3,8 +3,8 @@ latex_audit.py — mechanical LaTeX audit for statistics manuscripts.
 
 Authoritative only for mechanical checks (refs, cites, images, template
 conformance, abstract word count, compile-log warnings, cross-file leaks).
-Heuristic checks (citation worklist flags, AI-tell review cues) emit
-CANDIDATE findings only and never affect the exit code.
+Heuristic checks (citation worklist flags, AI-tell and defensive-prose
+review cues) emit CANDIDATE findings only and never affect the exit code.
 
 Usage
 -----
@@ -59,7 +59,8 @@ import latex_audit_rules as rules  # noqa: E402
 # 1.1.0: \bibitem / .bbl keys; 1.2.0: every \bibliography file, \nocite;
 # 1.3.0: the full natbib \cite family (\citealp, \citeauthor, \Citet, ...);
 # 1.4.0: AI-tell review cues (em-dashes past one, empty connectives, watchwords)
-SCRIPT_VERSION = "1.4.0"
+# 1.5.0: defensive-prose review cues (defensive_*)
+SCRIPT_VERSION = "1.5.0"
 
 
 # ---------------------------------------------------------------------------
@@ -620,6 +621,8 @@ _ENV_TOKEN_RE = re.compile(r"\\(begin|end)\s*\{([^}]+)\}")
 _AI_TELL_INPUT_RE = re.compile(r"\\(?:input|include)\s*\{([^}]+)\}")
 _AI_TELL_RES = {pid: re.compile(p) for pid, p in rules.AI_TELL_PATTERNS.items()}
 _EM_DASH_RE = re.compile(rules.AI_TELL_EM_DASH)
+_DEFENSIVE_RES = {pid: re.compile(p, re.IGNORECASE)
+                  for pid, p in rules.DEFENSIVE_PATTERNS.items()}
 
 
 def _ai_tell_text(source: str) -> str:
@@ -717,6 +720,26 @@ def check_ai_tells(files: list[tuple[Path, str]]) -> list[Finding]:
             evidence={"file": str(path), "line": line, "match": match},
             review_question=question,
         ))
+    return findings
+
+
+def check_defensive_prose(files: list[tuple[Path, str]]) -> list[Finding]:
+    """Line-located defensive-prose cues; heuristic CANDIDATE, never the exit code."""
+    findings = []
+    for path, text in files:
+        for pid, rx in _DEFENSIVE_RES.items():
+            for m in rx.finditer(text):
+                match = " ".join(m.group(0).replace("~", " ").split())
+                findings.append(Finding(
+                    id=f"defensive_{pid}", kind="heuristic", status="CANDIDATE", severity="REVIEW",
+                    message=f"Defensive-prose cue: '{match}'.",
+                    evidence={"file": str(path), "line": text[:m.start()].count("\n") + 1,
+                              "match": match},
+                    review_question=(
+                        "Does the sentence carry a hypothesis, scope, distinction, negative "
+                        "result or needed disclosure? If so keep it; if not, delete it or state "
+                        "what holds (stat-style-discipline.md, Defensive Prose)."),
+                ))
     return findings
 
 
@@ -1165,10 +1188,12 @@ def run_audit(args: argparse.Namespace) -> tuple[list[Finding], dict]:
     # Images
     findings.extend(check_image_files(main_source, supplement_source, main_path, supplement_path))
 
-    # AI-tell review cues (heuristic; never affect the exit code)
-    findings.extend(check_ai_tells(ai_tell_files(main_path)))
-    if supplement_path:
-        findings.extend(check_ai_tells(ai_tell_files(supplement_path)))
+    # AI-tell and defensive-prose review cues (heuristic; never affect the exit code)
+    for unit in (main_path, supplement_path):
+        if unit:
+            files = ai_tell_files(unit)
+            findings.extend(check_ai_tells(files))
+            findings.extend(check_defensive_prose(files))
 
     # Compile log
     if args.compile != "never":

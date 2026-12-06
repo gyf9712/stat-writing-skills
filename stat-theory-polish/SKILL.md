@@ -51,6 +51,10 @@ never longer.
 - **No new gap-hiding phrases**, and every added item (lemma, stage, remark, corollary) is paid
   for out of the budget.
 - **Keep the original label on the principal claim** when splitting a result.
+- **No defensive prose.** Remarks, lead-ins and proof sentences that pre-empt an objection,
+  excuse an assumption or recount an earlier draft are cut or restated as what holds
+  (`../stat-shared-references/stat-style-discipline.md`, "Defensive Prose"). Hypotheses and
+  negative results stay, and text inside a statement still follows the frozen-mathematics rule.
 
 ## Run order
 

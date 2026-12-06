@@ -352,6 +352,45 @@ The method is fast and accurate.
 
 LLMs often begin every paragraph with a topic sentence that summarizes the paragraph. This is appropriate for some paragraphs but becomes formulaic when applied universally. Vary openings. Some paragraphs should begin with evidence or observation and build to the conclusion.
 
+## Defensive Prose
+
+State what holds and what it covers. A manuscript is not a reply to objections nobody has raised. Read every sentence that negates, concedes or limits, and put it in one of two classes.
+
+### Substantive: keep
+
+The sentence carries something the reader needs in order to use or judge the result:
+
+- hypotheses, quantifiers, and the scope of a guarantee
+- a distinction between concepts, such as identification and power, or association and intervention
+- a negative mathematical result: impossibility, a lower bound, a counterexample, a property that fails
+- a specific open question, with the step that blocks it
+- evidence that does not favor the method: a relevant comparison it does not win, a setting where performance declines, the range actually studied
+- a disclosure needed to judge the evidence: post hoc choices, exclusions, departures from a registered plan, anything the venue requires
+
+Deleting any of these is selective reporting, not concision.
+
+### Defensive: delete, or restate as what holds
+
+| Pattern | Defensive | Rewrite |
+|---|---|---|
+| Disclaiming a claim nobody made | "We do not claim that the estimator is optimal in every regime." | Delete. The theorem names its regime. |
+| Negation before the point | "The procedure does not merely test the null. It also localizes the change." | "The procedure tests the null and localizes the change." |
+| Excusing a comparator or a design | "This tuning is, if anything, generous to the competing method." | State how the competing method is tuned, and stop. |
+| Two readings, neither examined | "The gap may reflect the bias term, or it may reflect simulation noise." | Report the gap with the reading a check supports, or with no reading. |
+| A condition explained again and again | The text after the theorem, a caption and the discussion each warn that (A3) is needed. | The claim carries "under (A3)" as a clause wherever it is made. The explanation appears once. |
+| Disclaiming caption | "These curves are specific to this design and are shown for illustration." | Name the design and what is plotted. |
+| Draft history and process narration | "An earlier version of this proof was incomplete." "We then reran the study." | State the argument and the design in the present tense. Changes belong in the response letter. |
+
+### Qualifiers requested in review
+
+When a referee simulation, a Codex pass or a claim audit asks for a limitation, repair the claim itself: narrow it, or attach the condition to it, stated once and positively. Do not leave the broad claim standing and append a disclaimer. After each review round, sort the added qualifiers by the two classes again.
+
+### Check the edit
+
+Compare every rewritten or deleted sentence with the original for object, quantifier, condition, strength and evidence range. A deletion takes no fact or condition with it. When the class is unclear, keep the sentence and ask the author.
+
+`latex_audit.py` lists some fixed wordings as `defensive_*` candidates with file and line. Most defensive sentences have no fixed wording, so the list does not replace reading.
+
 ## Paragraph Discipline
 
 ### Length
@@ -588,6 +627,7 @@ Run this checklist on any section:
 - [ ] Look for coined terminology of any kind: invented concept nouns, named "effects", "gaps", "principles", or "phenomena". Replace with the field's standard term or a plain description of the mechanism. De-jargonize; do not use invented vocabulary to make a simple idea look deeper.
 - [ ] Look for in-text `w.r.t.`, `s.t.`, `i.f.f.`. Spell out in body prose.
 - [ ] Look for `-based`, `-driven`, `-type`, `-induced`, `-dependent`, `-wise` premodifiers and stacked noun-adjectives. Unpack to a preposition or verb unless the term is standard. Unpack on sight when two or more stack before one noun.
+- [ ] Read every sentence that negates, concedes or limits against "Defensive Prose". Keep the substantive ones. Delete or restate the rest.
 - [ ] Check that every paragraph develops one idea.
 - [ ] Check that bullets only appear in contribution lists, assumption lists, algorithm descriptions, and other places where bullets are genuinely appropriate.
 - [ ] Check that each sentence either states a fact, makes an argument, or transitions. Cut sentences that do none of these.

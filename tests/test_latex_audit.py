@@ -264,6 +264,47 @@ class JasaAbstractCapTest(_TempPaperTest):
         self.assertIn("abstract_too_long", self._abstract_ids(201))
 
 
+class DefensiveProseCueTest(_TempPaperTest):
+    """Defensive-prose cues are heuristic CANDIDATEs located by line (script 1.5.0)."""
+
+    def _cues(self, body: str):
+        self._write("main.tex", _JASA_PREAMBLE + body + "\\end{document}\n")
+        code, _, payload = self._audit()
+        return code, [f for f in payload["findings"] if f["id"].startswith("defensive_")]
+
+    def test_each_pattern_fires_and_never_affects_exit_code(self):
+        code, cues = self._cues(
+            "We do not claim that the rate is optimal.\n"
+            "The test does not merely reject.\n"
+            "This bound should not be interpreted as sharp.\n"
+            "We emphasize that (A1) is mild.\n"
+            "An earlier version of this manuscript used a pilot.\n"
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            {f["id"] for f in cues},
+            {"defensive_disclaimed_claim", "defensive_negation_first",
+             "defensive_reading_guard", "defensive_emphatic_aside", "defensive_draft_history"},
+        )
+        self.assertTrue(all(f["kind"] == "heuristic" and f["status"] == "CANDIDATE" for f in cues))
+
+    def test_wrapped_and_tied_phrase_located_on_its_first_line(self):
+        _, cues = self._cues("Filler.\nHere WE DO NOT\n  claim~a rate.\n")
+        self.assertEqual(len(cues), 1)
+        self.assertEqual(cues[0]["evidence"]["match"].lower(), "we do not claim")
+        lines = (self.dir / "main.tex").read_text(encoding="utf-8").splitlines()
+        self.assertIn("WE DO NOT", lines[cues[0]["evidence"]["line"] - 1])
+
+    def test_mathematical_negation_and_comments_are_silent(self):
+        _, cues = self._cues(
+            "The limit does not exist and the law has no atoms.\n"
+            "Only (A1) is needed, and the bound may fail without it.\n"
+            "% we do not claim anything here\n"
+            "An earlier version of the theorem is due to others.\n"
+        )
+        self.assertEqual(cues, [])
+
+
 class AiTellCueTest(_TempPaperTest):
     """AI-tell cues are heuristic CANDIDATEs located by line (script 1.4.0)."""
 

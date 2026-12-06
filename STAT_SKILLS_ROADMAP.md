@@ -789,6 +789,19 @@ needed; `MAINTENANCE.md` is the standing policy.
   theorem consumer.
 - Do not cite Statlib's unversioned roadmap as an external authority inside any skill.
 
+## 2026-12-05: defensive prose
+
+Admitted on the measured-recurring-cost channel: authors had to ask repeatedly for defensive
+wording to be removed, and the paper skills had no rule for it (only hedge stacking).
+
+- `stat-style-discipline.md` gains "Defensive Prose", the single owner of the rule: substantive
+  limits stay (including unfavorable evidence and needed disclosures), defensive sentences are
+  deleted or restated, and qualifiers requested in review go into the claim once.
+- `stat-polishing`, `stat-paper-write` and `stat-theory-polish` point to it; the two long skills
+  gain no lines.
+- `latex_audit.py` 1.5.0 (rules 1.3.0) lists fixed wordings as `defensive_*` CANDIDATE cues.
+  Plain "not", "only" and "may" are deliberately not matched.
+
 ## Versioning
 
 When applying items from this roadmap, mark them as moved from `Roadmap for next iteration` to `Applied in this iteration`, and rebuild the open-items list for the iteration after.
