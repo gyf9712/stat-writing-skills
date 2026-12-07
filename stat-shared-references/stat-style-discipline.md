@@ -397,7 +397,7 @@ Compare every rewritten or deleted sentence with the original for object, quanti
 
 In recent Big Four papers the median paragraph has 3 to 4 sentences (per-paper medians mostly 2.5 to 4)
 and the 90th percentile is about 7. Aim for 2 to 5 sentences and rarely exceed 7. A
-one-sentence paragraph is acceptable as the lead-in to a display, a theorem, or an algorithm.
+one-sentence paragraph is acceptable as the lead-in to a display, a theorem, an algorithm, or a list.
 Elsewhere, a run of one-sentence paragraphs fragments the argument.
 
 Avoid:
@@ -420,7 +420,7 @@ Each paragraph should:
 - Develop one main idea
 - Move from old information to new information
 - End on the point that matters most
-- Connect to the surrounding paragraphs through content, not connective phrases
+- Connect to the surrounding paragraphs through content, as in "Linking Sentences and Paragraphs" below
 
 A paragraph that needs `Moreover`, `Furthermore`, and `In addition` to connect its sentences usually contains material that should be split or cut.
 
@@ -432,6 +432,75 @@ Not every paragraph needs a topic sentence. Some natural variations:
 - Setup first, conclusion last: useful for argument paragraphs
 - Question first, answer body: useful for transitions
 - Observation first, explanation after: useful for results sections
+
+### Linking Sentences and Paragraphs
+
+These rates describe main-text exposition. Links between displays inside a proof follow
+`stat-theory-writing.md`.
+
+Published papers carry much of their logic through content and use few connectives, each naming a
+relation that holds. Measured on the sixteen papers in `stat-exemplar-calibration.md`:
+
+- Inside a paragraph, a median 18% of sentences open with a logical connective (10th to 90th
+  percentile across papers, 13% to 22%). The others carry no detected connective. They open on their
+  subject, on a condition (`Under Assumption 2`, `When $p > n$`), or on a back-reference.
+- The next sentence often starts from a term of the one before. In a median 28% of adjacent pairs
+  it repeats, within its first eight words, a content word of the previous sentence, against 10% for
+  random pairs from the same paper.
+- Among the sentence openers counted, `This` is the most frequent, about 1.7 per 1000 words against
+  0.7 for `However`. It refers back to the previous statement. Add the noun (`This bound`, `These
+  estimators`) when the referent could be ambiguous.
+- Paragraphs open on their subject, on a condition, or with a sequence marker (`We now`, `Finally`).
+  A median 2% open with a contrast, consequence or additive connective, and nine in ten
+  sentence-initial `However` sit inside a paragraph.
+
+How to link:
+
+1. Old before new. Open a sentence on what the reader already has (the object, quantity or result
+   just introduced) and end on what is new. When two sentences do not connect, reorder them or
+   repeat the key term before reaching for a connective.
+2. Use a connective only when the relation it names holds, and choose the word that names it:
+   - contrast: `However`, `In contrast` (sentence-initial `But` and `Yet` are rare);
+   - consequence: `Thus`, `Therefore`, `Hence` (sentence-initial `So` and `Consequently` are rare);
+   - specification, from a general claim to a case: `In particular`, `For example`, `Specifically`;
+   - sequence through an argument or a section: `We now`, `Then`, `Finally`, `First, ... Second, ...`;
+   - comparison: `Similarly`;
+   - addition: `In addition`, `Moreover`, sparingly (item 3);
+   - summary: `In summary`, rare in the main text.
+3. Additive connectives (`Moreover`, `Furthermore`, `In addition`, `Additionally`, `Also`) are less
+   frequent than contrast, consequence, specification or sequence connectives: a median 0.8 per
+   1000 words in total, 10th to 90th percentile 0.4 to 1.25. A paragraph that strings several
+   together is a list of points. Give the points an order or a common claim, or split the
+   paragraph.
+4. Contrast and consequence usually sit inside the paragraph, next to what they contrast with or
+   follow from. A paragraph may open with one when the whole paragraph contrasts with, or follows
+   from, the previous one. Otherwise the link between paragraphs goes in the content of the new
+   paragraph's first sentence: it names the object the previous paragraph ended on, or the question
+   it left open. Section-level transitions follow "Section openings and transitions" in
+   `stat-exemplar-calibration.md`.
+5. Do not patch a gap between two sentences with an empty connective (`Importantly`, `Notably`) or
+   a stack of connectives. If no relation can be named, the sentences may not belong together.
+6. A paragraph of unconnected statements reads as a list. Each sentence should connect to the one
+   before through a shared term, a back-reference, a condition or a connective.
+
+`prose_metrics.py` reports `connective_share_inner`, `connective_share_par_open` and
+`additive_per_1000` against these ranges. A value outside the range is a reason to read the
+passage, never a target. Do not add or remove connectives to move the number; a low share in
+well-linked prose is fine.
+
+Avoid:
+```
+The estimator converges at the minimax rate under Assumption 1. Moreover, it is asymptotically normal around the target with a positive limiting variance, and this variance has a consistent estimator. Furthermore, Wald intervals have asymptotically correct coverage. Additionally, the constant in the rate grows with the dimension.
+```
+
+Use:
+```
+Under Assumption 1 the estimator converges at the minimax rate, but the constant in the rate grows with the dimension. The estimator is also asymptotically normal around the target with a positive limiting variance. This variance has a consistent estimator, so Wald intervals have asymptotically correct coverage.
+```
+
+Both versions make the same claims. The second puts the qualification next to the rate it
+qualifies, opens each later sentence on what the previous one introduced, and states the
+consequence with `so`. The additive chain in the first version hid both relations.
 
 ## Bullet Point Discipline
 
@@ -501,14 +570,7 @@ Avoid the AI passive: "It can be shown that ..." This is almost always weaker th
 
 ### Connective Restraint
 
-Senior statisticians use connectives less than LLMs do. The argument flows through content, not through `However`, `Moreover`, `Furthermore`, `Additionally`, `In addition`, `On the other hand`.
-
-When a connective is needed, prefer the shortest:
-- "but" rather than "however"
-- "so" or "thus" rather than "therefore" or "consequently"
-- "and" rather than "moreover" or "furthermore"
-
-`However` is acceptable at the start of a sentence when introducing genuine contrast. Avoid stacking multiple `However`s in nearby sentences.
+Published papers use few connectives, and each one names a relation. The measured rates and the rules are in "Linking Sentences and Paragraphs". `However` for a genuine contrast is standard: all sixteen exemplar papers use it, about 0.7 per 1000 words. Avoid two in nearby sentences. Prefer `Thus` or `Therefore` to `Consequently`, and `and` inside a sentence to `Moreover` or `Furthermore` between sentences. Inside a sentence, `but` and `so` are fine.
 
 ### Mathematical Precision Over Adjectival Praise
 
@@ -615,7 +677,7 @@ Run this checklist on any section:
 - [ ] Count body-prose parentheticals. Zero permitted except for citations, equation numbers, formal cross-references, assumption/step labels, acronym first use, units, short technical qualifiers such as `(in probability)`, and short mathematical annotations under about six words (the full list is under Parentheses above). Restructure or cut every other parenthetical.
 - [ ] Count manual `\textbf{...}`, `\emph{...}`, and `\underline{...}` in body prose. Zero permitted except italics on first defined use of a technical term and venue-mandated bold for vectors and matrices. Everything else is cut, including bold on contribution items, "key findings," theorem-claim sentences, and abstract phrases.
 - [ ] Count italic phrases used for emphasis rather than for term definition. Cut every one.
-- [ ] Count "however," "moreover," "furthermore," "additionally." Cut the unnecessary ones.
+- [ ] Read every sentence-initial connective. Keep it when the relation it names (contrast, consequence, specification, sequence, comparison, addition, summary) holds; otherwise cut or replace it. Move a contrast or consequence off a paragraph opening unless it relates the whole paragraph to the previous one, and break up runs of additive connectives. Where two sentences do not connect, reorder them or repeat the key term before adding a connective (see "Linking Sentences and Paragraphs").
 - [ ] Look for "It is worth noting that," "Importantly,", "Notably,". Cut them all.
 - [ ] Look for "Note that" at sentence start. Cut and rewrite.
 - [ ] Look for "is given by". Replace with a direct relation or `Define ...`.

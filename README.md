@@ -57,7 +57,7 @@ guard is what keeps a green run from being mistaken for a verified manuscript.
 | `routing_lint.py` | Every owner skill and artifact named in `stat-review-routing.md` exists (referential integrity only, never routing correctness) | 1 on dangling reference |
 | `review_regression.py` | Canonical concerns (`CS#`/`PW#`/`TR#`/theorem labels) raised in a prior `MOCK_REVIEW.md` are still dispositioned in the current one | 1 on a silently dropped concern |
 | `cache_queue_lint.py` | Citation verification floor in `cited_results.lock.md`: high-stakes rows at `independently_checked`, `attribution` rows (credit for a re-proved result) at `source_checked` (`independently_checked` at sign-off); inbox backlog as WARN | 1 on a below-floor gated row |
-| `prose_metrics.py` | Prose profile of a manuscript's main text (abstract and introduction length, paragraph and sentence length, commentary after results, punctuation, filler, hype and `we` rates) compared with the p10–p90 bands of 16 recent Big Four papers in `exemplar_prose_bands.json`; values outside a band are candidates for review, never errors | always 0 (2 on a missing file) |
+| `prose_metrics.py` | Prose profile of a manuscript's main text (abstract and introduction length, paragraph and sentence length, commentary after results, punctuation, filler, hype and `we` rates, sentence-initial connectives) compared with the p10–p90 bands of 16 recent Big Four papers in `exemplar_prose_bands.json`; values outside a band are candidates for review, never errors | always 0 (2 on a missing file) |
 
 Theory papers built from proof packages also pass `proof_architecture_check.py` (from
 `stat-theory-skills`) before drafting (`stat-paper-write` Step 2.6). The check covers

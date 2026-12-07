@@ -1,5 +1,5 @@
 {
- "script_version": "1.4.1",
+ "script_version": "1.5.0",
  "n_papers": 16,
  "papers": [
   {
@@ -133,7 +133,7 @@
  ],
  "metrics": {
   "abstract_words": {
-   "p10": 138.0,
+   "p10": 137.5,
    "median": 176.0,
    "p90": 213.0,
    "n": 16
@@ -146,14 +146,14 @@
   },
   "intro_paragraphs": {
    "p10": 7.5,
-   "median": 14.0,
+   "median": 13.5,
    "p90": 35.5,
    "n": 16
   },
   "main_prose_words": {
    "p10": 3456.0,
    "median": 6979.0,
-   "p90": 9160.5,
+   "p90": 9161.0,
    "n": 16
   },
   "sections": {
@@ -164,20 +164,20 @@
   },
   "para_sentences_median": {
    "p10": 2.5,
-   "median": 3.5,
+   "median": 3.75,
    "p90": 4.0,
    "n": 16
   },
   "para_sentences_p90": {
    "p10": 5.0,
    "median": 7.0,
-   "p90": 8.8,
+   "p90": 8.5,
    "n": 16
   },
   "para_words_median": {
-   "p10": 52.0,
-   "median": 76.0,
-   "p90": 88.0,
+   "p10": 51.0,
+   "median": 76.5,
+   "p90": 87.0,
    "n": 16
   },
   "sent_words_median": {
@@ -189,13 +189,13 @@
   "sent_words_p90": {
    "p10": 29.3,
    "median": 34.0,
-   "p90": 39.5,
+   "p90": 39.2,
    "n": 16
   },
   "sent_over_35_share": {
    "p10": 0.04,
    "median": 0.08,
-   "p90": 0.15,
+   "p90": 0.14,
    "n": 16
   },
   "main_results": {
@@ -285,7 +285,7 @@
   "para_one_sentence_share": {
    "p10": 0.04,
    "median": 0.1,
-   "p90": 0.3,
+   "p90": 0.26,
    "n": 16
   },
   "colons_per_1000": {
@@ -318,10 +318,22 @@
    "p90": 5.5,
    "n": 16
   },
-  "connective_starts_per_100_sentences": {
-   "p10": 6.04,
-   "median": 8.82,
-   "p90": 13.65,
+  "connective_share_inner": {
+   "p10": 0.13,
+   "median": 0.18,
+   "p90": 0.22,
+   "n": 16
+  },
+  "connective_share_par_open": {
+   "p10": 0.0,
+   "median": 0.02,
+   "p90": 0.03,
+   "n": 16
+  },
+  "additive_per_1000": {
+   "p10": 0.41,
+   "median": 0.78,
+   "p90": 1.25,
    "n": 16
   },
   "caption_words_median": {
@@ -395,7 +407,7 @@
     "n": 3
    },
    "para_sentences_median": {
-    "min": 3.0,
+    "min": 4.0,
     "max": 5.0,
     "n": 3
    }
@@ -413,7 +425,7 @@
    },
    "main_prose_words": {
     "min": 6798,
-    "max": 8329,
+    "max": 8328,
     "n": 5
    },
    "sections": {
@@ -459,7 +471,7 @@
     "n": 3
    },
    "para_sentences_median": {
-    "min": 4.0,
+    "min": 3.0,
     "max": 4.0,
     "n": 3
    }

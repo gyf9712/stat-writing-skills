@@ -21,8 +21,9 @@ acknowledgements excluded; theorem-like statements, proofs, captions, algorithms
 displays are not prose):
   abstract and introduction length, sentences per paragraph, words per sentence,
   commentary sentences after a main result, punctuation and emphasis per 1000 words,
-  "we" per 1000 words, hedges per 1000 words, sentence-initial connectives per 100
-  sentences, lists, footnotes, section and result counts, a closing roadmap sentence.
+  "we" per 1000 words, hedges per 1000 words, sentence-initial logical connectives
+  (inside paragraphs, at paragraph openings, additive ones per 1000 words), lists,
+  footnotes, section and result counts, a closing roadmap sentence.
 
 Findings
 --------
@@ -45,7 +46,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from latex_audit import read_tex_source  # noqa: E402  (strips comments, inlines \input)
 
-SCRIPT_VERSION = "1.4.1"
+SCRIPT_VERSION = "1.5.0"
 
 THEOREM_DEFAULTS = {"theorem", "lemma", "proposition", "corollary", "definition", "assumption",
                     "condition", "remark", "example", "conjecture", "claim", "fact", "property",
@@ -61,6 +62,7 @@ PROOF_SECTION_RE = re.compile(r"(?:Technical\s+)?Proofs?(?:\s+of\s+(?:the\s+)?(?
                               r"lemmas?|propositions?|corollar\w*)\b.*|\s+of\s+(?:Theorem|Lemma|Proposition|"
                               r"Corollary)\b.*)?\s*$", re.I)
 LIST_ENVS = r"(?:itemize|enumerate|description)"
+LIST_BEGIN = r"\\begin\s*\{" + LIST_ENVS + r"\}"
 # Promotional adjectives and intensifiers; "significant" is left out (it is a statistical term).
 HYPE_RE = re.compile(r"\b(?:novel|state[- ]of[- ]the[- ]art|groundbreaking|remarkabl[ey]|crucial(?:ly)?|"
                      r"powerful|superior|outperforms?|outperforming|unprecedented|cutting[- ]edge|"
@@ -73,10 +75,55 @@ FILLER_RE = re.compile(r"\b(?:It is worth (?:noting|mentioning|pointing out)|It 
 THIS_SECTION_RE = re.compile(r"^In this (?:section|subsection)\b")
 HEDGE_RE = re.compile(r"\b(?:may|might|could|possibly|perhaps|somewhat|relatively|arguably|likely|"
                       r"seems?|appears? to|tends? to|potentially)\b", re.I)
-CONNECTIVE_RE = re.compile(r"^(?:However|Moreover|Furthermore|Additionally|In addition|Notably|"
-                           r"Importantly|Interestingly|Indeed|Thus|Hence|Therefore|Consequently|"
-                           r"Specifically|In particular|Note that|Also|Overall|Finally|First|Second|"
-                           r"Third)\b")
+# Sentence-initial connectives, by the relation they name. Fillers ("Importantly") and "Note that"
+# are counted separately; condition openers ("Under", "When") and back-references ("This") are links
+# carried by content, not connectives.
+CONNECTIVES = {
+    "contrast": r"However|In contrast|By contrast|On the other hand|Nevertheless|Nonetheless|Instead|"
+                r"Conversely|Yet|But|Still,|Rather,",
+    "consequence": r"Thus|Hence|Therefore|Consequently|So,|So (?:we|the|it|this|these|X)|As a result|As a consequence|Accordingly",
+    "addition": r"Moreover|Furthermore|In addition|Additionally|Also|Besides|Further,",
+    "comparison": r"Similarly|Likewise|Analogously",
+    "specification": r"For example|For instance|In particular|Specifically|Namely|That is,|In other words|"
+                     r"Equivalently|More precisely|More specifically|More generally|Indeed|In fact",
+    "sequence": r"(?:First|Second|Third|Fourth)(?:ly)?(?:,| we| suppose| consider| assume| note| let| recall)|"
+                r"Finally|Lastly|Next|Then|Now|"
+                r"We (?:now|next|first|then|finally)|To this end|To that end|To do so",
+    "summary": r"In summary|Overall,|In short|To summari[sz]e|Taken together|In conclusion|In sum",
+}
+
+
+def _connective_rx(kinds) -> re.Pattern:
+    return re.compile(r"^(?:" + "|".join(CONNECTIVES[k] for k in kinds) + r")(?![\w-])")
+
+
+CONNECTIVE_RE = _connective_rx(CONNECTIVES)
+# A paragraph rarely opens on a contrast, a consequence or an addition: the link sits inside the paragraph.
+PAR_OPEN_CONNECTIVE_RE = _connective_rx(("contrast", "consequence", "addition"))
+ADDITIVE_RE = _connective_rx(("addition",))
+
+
+def _isolate_lists(text: str) -> str:
+    """Put each outermost list environment in a block of its own, with no blank line inside it, so the
+    prose around a list is read the same way whether or not blank lines separate it from the list."""
+    out, depth, start, last = [], 0, 0, 0
+    for m in re.finditer(r"\\(begin|end)\s*\{" + LIST_ENVS + r"\}", text):
+        if m.group(1) == "begin":
+            start = m.start() if depth == 0 else start
+            depth += 1
+        elif depth:
+            depth -= 1
+            if depth == 0:
+                out += [text[last:start], "\n\n" + re.sub(r"\n\s*\n", "\n", text[start:m.end()]) + "\n\n"]
+                last = m.end()
+    return "".join(out) + text[last:]
+
+
+def _lead(sentence: str) -> str:
+    """The sentence start, with whitespace (line breaks too) normalized and opening brackets dropped."""
+    return re.sub(r"\s+", " ", sentence).strip().lstrip("([{\"'`").lstrip()
+
+
 ROADMAP_RE = re.compile(r"(?:rest|remainder) of (?:the|this) (?:paper|article)|organi[sz]ed as follows|"
                         r"(?:paper|article) is (?:organi[sz]ed|structured)|we conclude (?:in|with) Section|"
                         r"\b(?:In|Then,? in|Finally,? in) Section\s+1,? we\b|"
@@ -193,6 +240,7 @@ def clean_prose(text: str, counts: Optional[dict] = None) -> str:
     text = re.sub(r"\\(?:item)\s*(?:\[[^\]]*\])?", " ", text)
     text = re.sub(r"\\[a-zA-Z@]+\*?(?:\s*\[[^\]]*\])?", " ", text)
     text = text.replace("~", " ").replace("``", '"').replace("''", '"')
+    text = text.translate({0x201C: '"', 0x201D: '"', 0x2018: "'", 0x2019: "'"})
     text = re.sub(r"\\[,;:!\\ ]", " ", text)
     text = re.sub(r"[{}]", "", text)
     return text
@@ -200,8 +248,9 @@ def clean_prose(text: str, counts: Optional[dict] = None) -> str:
 
 def sentences(par: str) -> list:
     out = []
-    for piece in re.split(r"(?<=[.?!])\s+(?=[A-Z(\[\"0-9])", par.strip()):
-        if out and ABBREV_RE.search(out[-1]):
+    for piece in re.split(r"(?:(?<=[.?!])|(?<=[.?!][\"')\]])|(?<=[.?!][\"')\]]{2})|(?<=[.?!][\"')\]]{3}))"
+                          r"\s+(?=[A-Z(\[\"'`0-9])", par.strip()):
+        if out and ABBREV_RE.search(out[-1].rstrip("\"')]")):
             out[-1] += " " + piece
         elif piece.strip():
             out.append(piece.strip())
@@ -245,6 +294,7 @@ def profile(main: Path) -> dict:
     units, commentary = [], []
     para_sents, para_words, sent_words, prose, one_sentence = [], [], [], [], []
     prose_colons = 0
+    inner_conn, open_conn, additive, link_words = [], [], 0, 0
     lists = intro_lists = 0
     caption_words, proof_words, n_proofs, n_figs, n_tabs, displays = [], 0, 0, 0, 0, 0
     for si, part in enumerate(parts):
@@ -252,6 +302,9 @@ def profile(main: Path) -> dict:
             n_proofs += 1
             proof_words += words(clean_prose(part))
             continue
+        # A footnote's lists, paragraph breaks and words are not main-text prose; the emptied command
+        # keeps the footnote count.
+        part = _strip_cmd_arg(part, "footnote", lambda _: "\\footnote{}")[0]
         n_figs += len(re.findall(r"\\begin\{figure\*?\}", part))
         n_tabs += len(re.findall(r"\\begin\{table\*?\}", part))
         for cap in _strip_cmd_arg(part, "caption")[1]:
@@ -272,12 +325,14 @@ def profile(main: Path) -> dict:
             bodies.append(m.group(2))
             return f"\n\n\x00UNIT:{envs[m.group(1)]}:{len(bodies) - 1}\x00\n\n"
         part = env_rx.sub(unit, part)
-        nlist = len(re.findall(r"\\begin\{(?:itemize|enumerate|description)\}", part))
+        nlist = len(re.findall(LIST_BEGIN, part))
         lists += nlist
         if si == 0:
             intro_lists = nlist
         part = re.sub(r"\\(?:sub)*section\*?\s*(?:\[[^\]]*\])?\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}", "\n\n\x00HEAD\x00\n\n", part)
         part = re.sub(r"\\paragraph\*?\s*\{([^{}]*)\}", r"\1. ", part)
+        part = re.sub(r"\\par\b", "\n\n", part)
+        part = _isolate_lists(part)
         blocks = [b for b in re.split(r"\n\s*\n", part) if b.strip()]
         pending = None
         sec_words = 0
@@ -308,15 +363,23 @@ def profile(main: Path) -> dict:
                 pending = None
             if words(txt) < SHORT_BLOCK:
                 continue
-            if re.search(r"\\begin\{(?:itemize|enumerate|description)\}", blk):
+            if re.search(LIST_BEGIN, blk):
                 prose.append(txt)
                 sec_words += words(txt)
                 continue
             para_sents.append(len(ss))
+            # Position is fixed before short fragments are dropped, so "Bias dominates. However, ..."
+            # keeps However inside the paragraph.
+            raw = sentences(txt)
+            open_conn.append(bool(PAR_OPEN_CONNECTIVE_RE.match(_lead(raw[0]))))
+            inner_conn += [bool(CONNECTIVE_RE.match(_lead(x))) for x in raw[1:] if words(x) >= 3]
+            additive += sum(bool(ADDITIVE_RE.match(_lead(x))) for x in ss)
+            link_words += words(txt)
             if len(ss) == 1:
                 nxt = blocks[bi + 1] if bi + 1 < len(blocks) else ""
                 # A lead-in introduces a display, a result or a proof that follows it.
                 lead_in = (bool(re.search(r"\bXD\W*$", txt)) or bool(re.match(r"\s*\x00(?:UNIT|PROOF)", nxt))
+                           or bool(re.match(r"\s*" + LIST_BEGIN, nxt))
                            or bool(re.fullmatch(r"\W*XD\W*", clean_prose(nxt).strip())))
                 one_sentence.append(not lead_in)
             para_words.append(words(txt))
@@ -388,8 +451,12 @@ def profile(main: Path) -> dict:
         "emphasis_per_1000": per_k(counts.get("emphasis", 0)),
         "footnotes": counts.get("footnotes", 0),
         "lists": lists,
-        "connective_starts_per_100_sentences": round(100 * sum(bool(CONNECTIVE_RE.match(s)) for s in all_sents)
-                                                     / max(len(all_sents), 1), 2),
+        # Share of sentences after the first in a paragraph that open with a logical connective.
+        "connective_share_inner": round(sum(inner_conn) / len(inner_conn), 3) if inner_conn else None,
+        # Share of paragraphs whose first sentence opens with a contrast, consequence or addition.
+        "connective_share_par_open": round(sum(open_conn) / len(open_conn), 3) if open_conn else None,
+        # Additive connectives per 1000 words of paragraph prose (the population of the two shares).
+        "additive_per_1000": round(1000 * additive / link_words, 2) if link_words else None,
     }
 
 
@@ -401,7 +468,7 @@ BANDED = ["abstract_words", "intro_words", "intro_paragraphs", "main_prose_words
           "in_this_section_openers", "emdash_per_1000", "semicolons_per_1000", "filler_per_1000",
           "note_that_per_1000", "prose_colons_per_1000", "paren_asides_per_1000", "para_one_sentence_share",
           "colons_per_1000", "parens_per_1000", "emphasis_per_1000", "footnotes", "lists",
-          "connective_starts_per_100_sentences", "caption_words_median"]
+          "connective_share_inner", "connective_share_par_open", "additive_per_1000", "caption_words_median"]
 
 
 # Counts of habits where a low value is never a concern: only the upper end of the band is checked.
@@ -409,7 +476,7 @@ UPPER_ONLY = {"sent_words_p90", "sent_over_35_share", "hedges_per_1000", "hype_p
               "in_this_section_openers", "emdash_per_1000", "semicolons_per_1000", "filler_per_1000",
               "note_that_per_1000", "prose_colons_per_1000", "paren_asides_per_1000", "para_one_sentence_share",
               "colons_per_1000", "parens_per_1000", "emphasis_per_1000", "footnotes", "lists",
-              "connective_starts_per_100_sentences"}
+              "connective_share_par_open", "additive_per_1000"}
 # Length and structure differ by venue (Biometrika is much shorter), so these also get a per-venue range.
 VENUE_METRICS = ["abstract_words", "intro_words", "main_prose_words", "sections", "main_results",
                  "para_sentences_median"]

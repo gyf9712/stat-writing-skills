@@ -770,15 +770,16 @@ AI-template removal:
 - Remove generic conclusions: "opens exciting new avenues", "wide-ranging implications"
 
 Paragraph and bullet discipline:
-- Paragraphs of 2-5 sentences, rarely more than 7 (published median 3 to 4). A one-sentence paragraph is a lead-in to a display or result, not a habit.
+- Paragraphs of 2-5 sentences, rarely more than 7 (published median 3 to 4). A one-sentence paragraph is a lead-in to a display, result or list, not a habit.
 - Bullets only in: contribution lists in §1, assumption lists, algorithm pseudocode, simulation-setup item lists. Convert other bullets to prose.
 - Vary paragraph openings; not every paragraph needs a topic sentence
+- Link sentences old to new: open on what the previous sentence introduced. A connective names a relation that holds (contrast, consequence, specification, sequence; addition sparingly), and contrast and consequence usually sit inside the paragraph (see "Linking Sentences and Paragraphs" in stat-style-discipline.md)
 - Cut the rule-of-three tic ("X, Y, and Z" used reflexively); use pairs or single items when warranted
 
 COPSS-style scholar voice:
 - Confidence without hype: "achieves the minimax rate" not "achieves remarkable performance"
 - Plain verbs: "we propose", "we prove", "we show" rather than "we present results indicating" or "it can be shown that"
-- Connective restraint: prefer "but" over "however"; prefer "thus" over "consequently"; never stack "however"/"moreover"/"furthermore"
+- Connective restraint: each connective names a relation; `However` for a genuine contrast is standard; prefer "thus" over "consequently"; never stack "however"/"moreover"/"furthermore"
 - Mathematical precision over adjectival praise: tell the reader what to compare, not that they should be impressed
 - Modest about boundaries: state explicitly what was not done, with specifics
 
@@ -964,11 +965,15 @@ mcp__codex__codex:
         - formulaic openings that announce without content ("In this section, we present ...")
         - empty connectives ("It is worth noting that", "Importantly,",
           "Notably,", "Crucially,")
+        - connectives whose relation does not hold, runs of additive
+          connectives (Moreover, Furthermore, In addition), paragraph
+          openings on However, Thus or Moreover that belong inside the
+          paragraph, and adjacent sentences with no link
         - watchwords (delve, pivotal, landscape, underscore,
           noteworthy, leveraging, comprehensive, novel as decoration)
         - hedge-stacking (may potentially, could possibly) and defensive sentences (disclaimers of claims nobody made, repeated warnings, excuses, draft history; hypotheses, scope, negative results and unfavorable evidence are not defensive)
         - rule-of-three tic
-        - one-sentence paragraphs that are not lead-ins to a display or result
+        - one-sentence paragraphs that are not lead-ins to a display, result or list
         - excessive bullets outside contribution lists, assumption
           lists, algorithms, simulation setups
         - generic closing phrases ("opens exciting new avenues")
@@ -1137,9 +1142,9 @@ For the mechanical compile and reference checks below, read `../stat-shared-refe
 - [ ] No AI watchwords (delve, pivotal, landscape, underscore, noteworthy, comprehensive, leveraging)
 - [ ] No hedge-stacking (may potentially, could possibly) and no defensive prose (substantive limits stay; see "Defensive Prose")
 - [ ] No generic conclusions ("opens exciting new avenues")
-- [ ] No one-sentence paragraphs except lead-ins to a display or result
+- [ ] No one-sentence paragraphs except lead-ins to a display, result or list
 - [ ] Bullets only in contribution lists, assumption lists, algorithms, simulation setups
-- [ ] Connectives ("however", "moreover", "furthermore") not stacked
+- [ ] Connectives name a relation that holds and are not stacked; a paragraph opens on "However" or "Thus" only when the whole paragraph contrasts with or follows from the previous one, and on "Moreover" only sparingly, when it adds a related point; sentences link old to new
 
 **Figure design checks (read `../stat-shared-references/stat-figure-design.md`):**
 

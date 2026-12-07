@@ -192,6 +192,27 @@ outside the repository; only numbers, arXiv ids and paraphrased patterns are shi
 - Reviewed with Codex until convergence; acceptance test on a toy JASA draft cut CANDIDATEs from
   13 to 5 (the rest from its toy length).
 
+### Linking sentences and paragraphs (2026-12-07)
+
+The connective rules only said what to cut. Measured on the same sixteen papers: a median 18% of
+sentences inside a paragraph open with a logical connective; the rest carry no detected
+connective, and many link through content (a repeated term, `This`, a condition); paragraphs
+rarely open on a contrast, consequence or additive connective; sentence-initial `However` is in
+every paper, so "prefer but over however" was dropped.
+
+- `stat-style-discipline.md`: new "Linking Sentences and Paragraphs" (old before new, the relations
+  a connective may name, additive connectives, paragraph links, too few links); "Connective
+  Restraint" and the audit checklist rewritten to match.
+- `prose_metrics.py` 1.5.0: `connective_share_inner` (two-sided), `connective_share_par_open` and
+  `additive_per_1000` (upper end only) replace `connective_starts_per_100_sentences`. Parser fixes:
+  `\par` breaks a paragraph, blank lines inside a list do not, a sentence keeps its position before
+  short fragments are dropped, each outermost list is a block of its own (so blank lines around a
+  list do not matter), and closing quotes or brackets after the end mark, curly quotes included, end
+  a sentence. Bands rebuilt; two quoted figures moved (sentences per paragraph 3.5 to 3.75,
+  one-sentence paragraphs p90 30% to 26%) and the calibration table was updated.
+- `stat-exemplar-calibration.md`, `stat-polishing` (priority item 8, voice, audit F) and
+  `stat-paper-write` (drafting rules, audit, checklist) point to the new rules.
+
 ## Roadmap for next iteration (priority order)
 
 These are the items Codex identified as important but that are deferred to a future iteration rather than applied immediately.

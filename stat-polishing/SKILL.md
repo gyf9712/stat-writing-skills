@@ -35,7 +35,7 @@ The skill is designed for the Big Four and similar statistics venues. It is not 
 - Body-prose parentheses: prohibited except for citations, equation numbers, formal cross-references (section/appendix/theorem/figure/table/supplement), assumption/step labels, acronym first-use in either order, units and measurement scales, short technical qualifiers (`(in probability)`, `(up to constants)`, `(say, $c=1/2$)`), and short mathematical annotations. Restructure or cut every other parenthetical.
 - Manual bold and italic in body prose: prohibited except italics on the first defined use of a technical term and venue-mandated bold for vectors and matrices. Cut every other case.
 - Paragraph-level formatting: no run-in `\paragraph{}` / `\subparagraph{}` headings as rhetorical labels; they are acceptable as genuine low-level headings, proof-object headers, or semantic stage labels in a long proof, where they must name the object or stage rather than sell the result. Otherwise use a real subsection when a break is warranted, or a natural prose transition. Do not fragment exposition into short one-idea paragraphs as a substitute for connective writing.
-- Reduce paragraph fragmentation. Published paragraphs run 2 to 5 sentences (median 3 to 4); a one-sentence paragraph is a lead-in to a display or result, not a habit.
+- Reduce paragraph fragmentation. Published paragraphs run 2 to 5 sentences (median 3 to 4); a one-sentence paragraph is a lead-in to a display, result or list, not a habit.
 - Reduce bullet point use. Bullets belong in contribution lists, assumption lists, algorithm pseudocode, and simulation-setup item lists. Otherwise use prose.
 - No coined terminology; de-jargonize. Do not invent new terms, names, or nomenclature (concept nouns, named "effects"/"gaps"/"principles"/"phenomena", method acronyms) when the field has a standard term or a plain description would do. Coined vocabulary reads as branding and dressing a simple idea in technical-sounding words to look deeper is overclaiming, not depth. The one exception is naming a genuinely new, recurring object descriptively and defining it at first use; mechanics in `../stat-shared-references/stat-notation-audit.md` (Discipline for New Method Names). Full statement in `../stat-shared-references/stat-style-discipline.md`.
 
@@ -261,8 +261,9 @@ Read `../stat-shared-references/stat-style-discipline.md` for the full rules. He
 5. Manual bold and italic. Prohibited in body prose. Permitted only for italics on first-defined technical term and venue-mandated bold for vectors and matrices. Cut every other case, including bold on contribution items, "key findings," and theorem claim sentences.
 6. Sentence length. Published median about 20 words, 90th percentile about 35. Check any sentence over 35 words for multiple propositions.
 7. Paragraph length. 2 to 5 sentences, rarely more than 7 (published median 3 to 4). One idea per paragraph. Old-info to new-info movement. End on the load-bearing point.
-8. Bullets. Only in contribution lists, assumption lists, algorithm pseudocode, and simulation setups. Convert other bullets to prose.
-9. Results vs Discussion register. Results sentences report, as in "was estimated", "increased by", "showed". Discussion sentences interpret, as in "suggests that", "is consistent with", "may reflect". Do not let a Results paragraph drift into Discussion syntax unless the transition is intentional.
+8. Linking. Old information before new, so content carries most links. A connective names a relation that holds (contrast, consequence, specification, sequence; addition sparingly); additive `Moreover`/`Furthermore` chains are cut; contrast and consequence usually sit inside the paragraph. The measured rates are descriptive: never add or remove connectives to move a metric. Full rule in "Linking Sentences and Paragraphs".
+9. Bullets. Only in contribution lists, assumption lists, algorithm pseudocode, and simulation setups. Convert other bullets to prose.
+10. Results vs Discussion register. Results sentences report, as in "was estimated", "increased by", "showed". Discussion sentences interpret, as in "suggests that", "is consistent with", "may reflect". Do not let a Results paragraph drift into Discussion syntax unless the transition is intentional.
 
 ## AI-template removal (priority)
 
@@ -284,7 +285,7 @@ Senior statisticians who publish regularly in the Big Four write with characteri
 
 - Confident claims supported by precise evidence, not by adjectives
 - Plain, active verbs ("we propose", "we prove", "we show")
-- Connective restraint (prefer "but" over "however"; prefer "thus" over "consequently")
+- Connective restraint (each connective names a relation; `However` for a genuine contrast is standard; "thus" over "consequently"; few `Moreover`/`Furthermore`)
 - Mathematical precision over adjectival praise
 - Modesty with specificity (name what was not done, with technical content)
 - Sentence rhythm variation (mix short declaratives with longer developmental sentences)
@@ -478,7 +479,7 @@ The order matters. Polishing prose on top of an overclaim makes the overclaim mo
 
     **Not in scope**: this step does not decide novelty, adjudicate whether a comparative claim is true in the literature, verify that an imported theorem justifies a proof step, or repair compile-level citation failures.
 
-16. **Journal-style match check.** On a whole manuscript, run `python ~/.claude/skills/stat-shared-references/scripts/prose_metrics.py --main <root .tex> --bands ~/.claude/skills/stat-shared-references/exemplar_prose_bands.json --venue <AoS|JRSS-B|JASA|Biometrika>` before and after the pass. Review each CANDIDATE against `stat-exemplar-calibration.md`: fix it, or keep it when the paper type or venue justifies it (e.g., "this introduction is outside the Biometrika range; compress it"). For a pasted excerpt, whole-paper metrics are unavailable; use the qualitative patterns only. Outside AoS, JRSS-B, JASA and Biometrika, omit `--venue`; the comparison is then pooled over the four journals. If the Step 18 second pass runs, pass the script output and the path of the calibration reference to Codex in prompt (C) of Step 18.1.
+16. **Journal-style match check.** On a whole manuscript, run `python ~/.claude/skills/stat-shared-references/scripts/prose_metrics.py --main <root .tex> --bands ~/.claude/skills/stat-shared-references/exemplar_prose_bands.json --venue <AoS|JRSS-B|JASA|Biometrika>` before and after the pass. Review each CANDIDATE against `stat-exemplar-calibration.md`: fix it, or keep it when the paper type or venue justifies it (e.g., "this introduction is outside the Biometrika range; compress it"). Never edit only to move a number: a low `connective_share_inner` calls for reading the passage for missing links, not for adding connectives. For a pasted excerpt, whole-paper metrics are unavailable; use the qualitative patterns only. Outside AoS, JRSS-B, JASA and Biometrika, omit `--venue`; the comparison is then pooled over the four journals. If the Step 18 second pass runs, pass the script output and the path of the calibration reference to Codex in prompt (C) of Step 18.1.
 17. **Final venue check.** Read `stat-venue-checklists.md` for the target venue and confirm every venue-specific requirement Step 14 cannot mechanically verify:
     - **Cover letter** is ready (separate file or portal text box per the venue)
     - **AI disclosure** block is present in the manuscript
@@ -628,12 +629,16 @@ mcp__codex__codex:
     - formulaic openings that announce without content ("In this section, we present ...", "Here, we ...")
     - empty connectives ("It is worth noting that", "Importantly,",
       "Notably,", "Crucially,", "Interestingly,")
+    - connectives whose relation does not hold, runs of additive
+      connectives (Moreover, Furthermore, In addition), paragraph openings
+      on However, Thus or Moreover that belong inside the paragraph, and
+      adjacent sentences with no link at all
     - watchwords (delve, pivotal, landscape, underscore, noteworthy,
       leveraging, holistic, robust as decoration, novel as
       decoration, comprehensive as decoration)
     - hedge-stacking ("may potentially", "could possibly") and defensive sentences (disclaimers of claims nobody made, repeated warnings, excuses, draft history; hypotheses, scope, negative results and unfavorable evidence are not defensive)
     - rule-of-three tics
-    - one-sentence paragraphs that are not lead-ins to a display or result
+    - one-sentence paragraphs that are not lead-ins to a display, result or list
     - bullets outside contribution lists, assumption lists,
       algorithm pseudocode, simulation setups
     - generic closing platitudes

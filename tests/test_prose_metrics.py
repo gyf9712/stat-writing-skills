@@ -122,6 +122,108 @@ class ParserTest(unittest.TestCase):
         self.assertEqual(prof(short)["commentary_sentences_median"], 2.0)   # 1 and 3
 
 
+class ConnectiveTest(unittest.TestCase):
+    DOC = (r"\begin{document}" "\n" r"\section{Setting}" "\n"
+           "Moreover, the first paragraph opens on an additive connective and is long enough to count. "
+           "However, it then contrasts with what came before. The third sentence opens plainly on its subject.\n\n"
+           "We study a second paragraph that opens on its subject with enough words here. Thus the estimator is "
+           "consistent in this design. First-order conditions hold at the optimum of the criterion. Further work "
+           "would extend the analysis to the dependent case.\n\n"
+           "Under the null hypothesis the statistic is pivotal for every sample size we consider. In particular, "
+           "its law does not depend on the variance.\n"
+           r"\end{document}" "\n")
+
+    def test_connective_shares(self):
+        p = prof(self.DOC)
+        # Inner sentences: However, Thus and In particular count; First-order and "Further work" do not.
+        self.assertEqual(p["connective_share_inner"], 0.5)
+        # Paragraph openings: only "Moreover," is a contrast, consequence or addition ("Under" is a condition).
+        self.assertEqual(p["connective_share_par_open"], round(1 / 3, 3))
+        self.assertEqual(p["additive_per_1000"], round(1000 / p["main_prose_words"], 2))
+
+    def test_connective_classes(self):
+        m = lambda rx, s: bool(rx.match(pm._lead(s)))  # noqa: E731
+        self.assertTrue(m(pm.CONNECTIVE_RE, "(However, the bound is loose.)"))
+        self.assertTrue(m(pm.CONNECTIVE_RE, "We now turn to the proof."))
+        self.assertFalse(m(pm.CONNECTIVE_RE, "Thereafter the chain mixes."))
+        self.assertFalse(m(pm.CONNECTIVE_RE, "This bound is sharp."))
+        self.assertFalse(m(pm.PAR_OPEN_CONNECTIVE_RE, "Finally, we discuss extensions."))
+        self.assertTrue(m(pm.PAR_OPEN_CONNECTIVE_RE, "However, the rate is slow."))
+        self.assertTrue(m(pm.CONNECTIVE_RE, "In\nparticular, the bound is sharp."))     # line break in source
+        self.assertTrue(m(pm.CONNECTIVE_RE, "First we consider the null."))
+        self.assertFalse(m(pm.CONNECTIVE_RE, "So large a bias is rare."))
+        self.assertFalse(m(pm.CONNECTIVE_RE, "Overall risk is bounded."))
+        self.assertFalse(m(pm.CONNECTIVE_RE, "That is the case here."))
+        self.assertIn("additive_per_1000", pm.UPPER_ONLY)
+        self.assertIn("connective_share_par_open", pm.UPPER_ONLY)
+        self.assertNotIn("connective_share_inner", pm.UPPER_ONLY)   # too few links is also worth a look
+
+    def test_position_and_paragraph_breaks(self):
+        body = lambda t: prof(r"\begin{document}" "\n" r"\section{Setting}" "\n" + t + "\n" r"\end{document}" "\n")  # noqa
+        # A two-word first sentence is dropped from the counts but keeps However inside the paragraph.
+        p = body("Bias dominates. However, the variance term shrinks at the faster rate in this design.")
+        self.assertEqual((p["connective_share_inner"], p["connective_share_par_open"]), (1.0, 0.0))
+        # An explicit \par starts a new paragraph, so However opens it.
+        p = body("The bias term dominates the error in this design. \\par However, the variance term shrinks "
+                 "at the faster rate here.")
+        self.assertEqual(p["connective_share_par_open"], 0.5)
+        # Blank lines between list items do not turn the items into paragraphs.
+        lst = ("We study the estimator defined by the following two steps in this design.\n"
+               "\\begin{itemize}\n\\item Moreover, fit the model to the first half of the data.\n\n"
+               "\\item Then evaluate the fitted model on the second half of the data.\n\\end{itemize}")
+        p = body(lst)
+        self.assertEqual((p["connective_share_par_open"], p["additive_per_1000"]), (0.0, 0.0))  # lead-in only
+
+    def test_list_layout_does_not_change_metrics(self):
+        body = lambda t: prof(r"\begin{document}" "\n" r"\section{Setting}" "\n" + t + "\n" r"\end{document}" "\n")  # noqa
+        before = "We consider an estimator built in two steps. Moreover, both steps use the same sample here."
+        items = ("\\begin{itemize}\n\\item fit the model on the first half of the data\n\n"
+                 "\\begin{itemize}\n\\item with a ridge penalty\n\\end{itemize}\n\n"
+                 "\\item However, evaluate the fit on the second half of the data\n\\end{itemize}")
+        after = "The two halves are independent. Thus the evaluation is unbiased for the risk of the fit."
+        tight, loose = body(before + "\n" + items + "\n" + after), body(before + "\n\n" + items + "\n\n" + after)
+        keys = ("connective_share_inner", "connective_share_par_open", "additive_per_1000", "para_sentences_median")
+        self.assertEqual([tight[k] for k in keys], [loose[k] for k in keys])
+        self.assertEqual(tight["connective_share_inner"], 1.0)      # Moreover and Thus; list items not counted
+        self.assertEqual(tight["lists"], 2)
+
+    def test_closing_quote_ends_sentence(self):
+        self.assertEqual(len(pm.sentences('The rate is called "fast." However, it is not optimal.')), 2)
+        self.assertEqual(len(pm.sentences("The bound holds (see Section 2.) Thus the rate follows.")), 2)
+        self.assertEqual(len(pm.sentences('It holds (called "fast.") However, it is not optimal.')), 2)
+        t = pm.clean_prose("We call it \u201cfast.\u201d However, it is not optimal.")
+        self.assertEqual(len(pm.sentences(t)), 2)
+        self.assertEqual(len(pm.sentences("We compare (following Smith et al.) Gaussian and Student laws.")), 1)
+        t = pm.clean_prose("The rate is slow. \u2018Fast\u2019 rates need more structure.")
+        self.assertEqual(len(pm.sentences(t)), 2)
+
+    def test_footnote_par_and_spaced_list(self):
+        body = lambda t: prof(r"\begin{document}" "\n" r"\section{Setting}" "\n" + t + "\n" r"\end{document}" "\n")  # noqa
+        plain = body("The bias term dominates the error in this design. However, the variance term shrinks fast.")
+        noted = body("The bias term dominates the error in this design.\\footnote{A first note.\\par\n\nA second "
+                     "note with several more words.} However, the variance term shrinks fast.")
+        keys = ("main_prose_words", "para_sentences_median", "connective_share_inner", "connective_share_par_open")
+        self.assertEqual([plain[k] for k in keys], [noted[k] for k in keys])
+        self.assertEqual(noted["footnotes"], 1)
+        listed = body("The bias term dominates the error in this design.\\footnote{Two cases:\n\\begin{enumerate}"
+                      "\n\\item a first case\n\n\\item a second case\n\\end{enumerate}} However, the variance term "
+                      "shrinks fast.")
+        self.assertEqual([plain[k] for k in keys], [listed[k] for k in keys])
+        self.assertEqual((listed["lists"], listed["footnotes"]), (0, 1))
+        lst = ("We study the estimator defined by the following two steps in this design.\n"
+               "\\begin {itemize}\n\\item Moreover, fit the model to the first half of the data.\n\n"
+               "\\item However, evaluate the fit on the second half.\n\\end {itemize}")
+        p = body(lst)
+        self.assertEqual((p["connective_share_par_open"], p["additive_per_1000"], p["lists"]), (0.0, 0.0, 1))
+
+    def test_clause_and_imperative_openers(self):
+        m = lambda s: bool(pm.CONNECTIVE_RE.match(pm._lead(s)))  # noqa: E731
+        self.assertTrue(m("So the relationship holds for every n."))
+        self.assertTrue(m("First suppose that the noise is Gaussian."))
+        self.assertFalse(m("So far the noise was Gaussian."))
+        self.assertFalse(m("First-order conditions hold."))
+
+
 class BandsTest(unittest.TestCase):
     def test_build_and_compare(self):
         a = prof(PAPER)
@@ -209,6 +311,7 @@ class BandsTest(unittest.TestCase):
         for p in bands["papers"]:
             self.assertTrue(p["arxiv"] and p["venue"])
         self.assertEqual(set(pm.BANDED) - set(bands["metrics"]), set())
+        self.assertEqual(bands["script_version"], pm.SCRIPT_VERSION)
         self.assertEqual(set(bands["by_venue"]), {"AoS", "JRSS-B", "JASA", "Biometrika"})
 
     def test_cli_check_mode(self):

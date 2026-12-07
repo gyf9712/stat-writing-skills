@@ -61,8 +61,8 @@ percentile range across the sixteen papers in brackets.
 | Abstract | 176 words [138, 213] | Biometrika 109 to 139; JASA 177 to 222 (journal cap 200) |
 | Introduction | 1500 words [614, 2340] | Biometrika 370 to 660; AoS up to 4000 |
 | Main text prose | 7000 words [3456, 9161] | Biometrika 2240 to 4470 |
-| Sentences per paragraph | 3.5 [2.5, 4] per paper; paper p90 about 7 | Short paragraphs, one step each |
-| One-sentence paragraphs, lead-ins excluded | 10% [4%, 30%] | A lead-in to a display or result is not counted |
+| Sentences per paragraph | 3.75 [2.5, 4] per paper; paper p90 about 7 | Short paragraphs, one step each |
+| One-sentence paragraphs, lead-ins excluded | 10% [4%, 26%] | A lead-in to a display, result or list is not counted |
 | Words per sentence | 19 [16, 21]; paper p90 about 34 | Long sentences are rare, not banned |
 | Sentences of commentary after a main result | 3 [1.3, 4] | Counted after a result or a group of adjacent results, skipping a proof in between |
 | Displays per 1000 words | 5.7 [4.0, 7.1] | |
@@ -73,6 +73,9 @@ percentile range across the sixteen papers in brackets.
 | Parenthetical asides of four or more words | 1.0 [0, 4.0] per 1000 words | House rule is stricter |
 | Filler openers ("Importantly", "Notably") | 0.2 [0, 0.4] per 1000 words | Essentially absent |
 | Hype words ("novel", "powerful", "superior") | 0.4 [0.1, 1.1] per 1000 words | Rare; concentrated in a few papers |
+| Sentences inside a paragraph opening with a logical connective | 18% [13%, 22%] | Specification and sequence most common, then contrast and consequence |
+| Paragraphs opening with a contrast, consequence or additive connective | 2% [0%, 3%] | `However` usually sits inside the paragraph |
+| Additive connectives (`Moreover`, `Furthermore`, `In addition`, `Also`) | 0.8 [0.4, 1.25] per 1000 words | Less frequent than contrast, consequence, specification or sequence |
 | Sentences opening with "In this section" | 2 per paper [0, 5] | Used as a content preview, not as filler |
 | Bulleted or numbered lists in the main text | 2.5 per paper [0, 5.5] | |
 | Introduction with any list | 6 of 16 | Contributions are usually prose |
@@ -115,6 +118,20 @@ percentile range across the sixteen papers in brackets.
   opener that announces without saying anything is not.
 - Bridges between results are one sentence that says what the next result delivers.
 - Many sections end by naming the defect or question that the next section resolves.
+
+### Linking sentences
+
+- Most sentences open on their subject. The next sentence often starts from a term the previous
+  one introduced (a median 28% of adjacent pairs repeat a content word early, against 10% for random
+  pairs), or from `This` or `These`; `This` is the most frequent of the sentence openers counted,
+  about 1.7 per 1000 words.
+- Connectives name a relation. Inside paragraphs, specification (`In particular`, `For example`)
+  and sequence (`Then`, `We now`, `Finally`) are the most common, then contrast (`However`, used in
+  every paper, about 0.7 per 1000 words) and consequence (`Thus`, `Therefore`). Additive
+  connectives (`Moreover`, `Furthermore`, `In addition`) are less frequent than any of these four.
+- Contrast and consequence usually sit inside a paragraph. A paragraph opens on its subject, a
+  condition or a sequence marker. The rules are in "Linking Sentences and Paragraphs" in
+  `stat-style-discipline.md`.
 
 ### Presenting results
 
