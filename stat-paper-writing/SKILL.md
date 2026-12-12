@@ -31,7 +31,7 @@ The improvement loop uses `/stat-polishing` standards internally to enforce Big 
 - **PAPER_TYPE = `auto`** — `theory`, `methodology`, `application`, or `auto`.
 - **MAX_IMPROVEMENT_ROUNDS = 2** — Number of review→fix→recompile rounds.
 - **CLAUDE_REVIEWER_MODEL = `opus` (alias, always the latest Opus)** — Claude subagent model for fast internal reviews in each phase.
-- **CODEX_REVIEWER_MODEL = `gpt-6.2-sol`** — External LLM for Codex MCP reviews at `model_reasoning_effort: xhigh`. Policy: `../stat-shared-references/stat-codex-dialogue.md` (Reviewer Model Policy).
+- **CODEX_REVIEWER_MODEL = `gpt-6.3-astra`** — External LLM for Codex MCP reviews at `model_reasoning_effort: medium`. Policy: `../stat-shared-references/stat-codex-dialogue.md` (Reviewer Model Policy).
 - **REVIEW_MODE = `both`** — Options: `claude` (fast), `codex` (deep), `both` (Claude every round, Codex on final round). Default `both`. Passed through to plan/write/polish sub-skills.
 - **AUTO_PROCEED = true** — Auto-continue between phases. Set `false` to pause after each phase.
 - **HUMAN_CHECKPOINT = false** — When `true`, improvement loop pauses after each round's review.
@@ -260,7 +260,7 @@ Shall I proceed with the improvement loop?
 
 ### Phase 5: Auto Improvement Loop with Codex External Dialogue
 
-The improvement loop combines internal Claude review (every round, fast structural fixes) with external Codex MCP dialogue (final round, senior-statistician depth at GPT-6.2-Sol xhigh).
+The improvement loop combines internal Claude review (every round, fast structural fixes) with external Codex MCP dialogue (final round, senior-statistician depth at GPT-6.3-Astra medium).
 
 **The dialogue principle applies in Phase 5.** Codex's review is one senior reader's opinion, not a directive. The loop discusses with Codex until both sides converge on what the draft needs, not applies Codex's feedback wholesale. Read `../stat-shared-references/stat-codex-dialogue.md` before starting Round 2.
 
@@ -272,7 +272,7 @@ Round 1 (Claude internal review):
 - Recompiles to `main_round1.pdf` and `supplement_round1.pdf`.
 
 Round 2 (Codex external dialogue):
-- Initial Codex MCP review at GPT-6.2-Sol with xhigh reasoning (see stat-paper-write Step 6 Pass B for the prompt template).
+- Initial Codex MCP review at GPT-6.3-Astra with medium reasoning (see stat-paper-write Step 6 Pass B for the prompt template).
 - For each Codex criticism, decide per `../stat-shared-references/stat-codex-dialogue.md`: accept, push back via `mcp__codex__codex-reply`, or log disagreement.
 - Apply accepted criticisms only (not all criticisms).
 - Recompile to `main_round2.pdf` and `supplement_round2.pdf`.
@@ -287,9 +287,9 @@ Optional Round 3 (extended Codex dialogue):
 
 ```
 mcp__codex__codex:
-  model: gpt-6.2-sol
+  model: gpt-6.3-astra
   sandbox: read-only
-  config: {"model_reasoning_effort": "xhigh"}
+  config: {"model_reasoning_effort": "medium"}
   prompt: |
     You are a senior statistician reviewing this manuscript at the
     standard of [VENUE]. Paper type: [theory/methodology/application].

@@ -164,15 +164,15 @@ The goal is a paper that survives the actual referee process, not a paper that p
 
 One policy for every skill that calls a reviewer; the `CODEX_REVIEWER_MODEL` and `CLAUDE_REVIEWER_MODEL` lines in each skill point here.
 
-- **Codex reviewer: pin `model: gpt-6.2-sol` and `model_reasoning_effort=xhigh` on the first call of every thread.** Never rely on the account default. The pin is enforced in code: `proofaudit` accepts a review only if it was recorded under the `review_fixed` model in the proof-audit `enums.json` at xhigh (a retired pin stays valid for audits already accepted), so an unpinned call yields a review the audit rejects. It also keeps every review attributable to one model.
+- **Codex reviewer: pin `model: gpt-6.3-astra` and `model_reasoning_effort=medium` on the first call of every thread.** Never rely on the account default. The pin is enforced in code: `proofaudit` accepts a review only if it was recorded under the `review_fixed` model in the proof-audit `enums.json` at medium (a retired pin stays valid, at the effort it was recorded under, for audits already accepted), so an unpinned call yields a review the audit rejects. It also keeps every review attributable to one model.
 - **Claude subagent reviewer: use the alias `opus`.** The Agent tool takes aliases, not dated model IDs, and the subagent's identity is not recorded as audit evidence. Do not write a dated ID.
 - **Pinned model unavailable: stop and report.** Model availability changes by day and by account. If the pinned model errors (not in the accessible catalog, unsupported for the account), record a failed call and tell the user. Never substitute another model and present its output as the pinned review.
-- **Transport schema differs; the policy does not.** `config` is an object for the codex-exec bridge bundled with `stat-theory-skills` and a string array (`["model_reasoning_effort=xhigh"]`) for codex-mcp-slim, and `codex-reply` takes `threadId` or `thread_id` accordingly. The call blocks in the skills show the bridge form; follow the schema of the tool you actually have.
+- **Transport schema differs; the policy does not.** `config` is an object for the codex-exec bridge bundled with `stat-theory-skills` and a string array (`["model_reasoning_effort=medium"]`) for codex-mcp-slim, and `codex-reply` takes `threadId` or `thread_id` accordingly. The call blocks in the skills show the bridge form; follow the schema of the tool you actually have.
 - To change the pin: edit `review_fixed` in `enums.json`, keep the old model in `review_legacy_accepted_models`, and update these documents in the same commit.
 
 ## Reasoning Effort Ladder
 
-The content-class table (forced `xhigh` triggers versus allowed `medium` calls) lives once, in `codex-protocol.md` "Reasoning Effort Ladder"; this file no longer duplicates it. Writing-skill additions to the forced-`xhigh` set: a positioning claim against a specific named prior paper; a weakened-claim revision in a polishing pass; a `CLAIM_SUPPORT_MAP.md` audit pass deciding overclaim status; a `MOCK_REVIEW.md` fatal-or-major section. Proof content in any skill is `gpt-6.2-sol` + `xhigh` per `proof-review-protocol.md`.
+One tier: every Codex call in every skill is `gpt-6.3-astra` + `medium` (`codex-protocol.md` "Reasoning Effort Ladder"; proof content per `proof-review-protocol.md`). There is no escalation by content class. For the scopes that used to be escalated (a positioning claim against a specific named prior paper; a weakened-claim revision in a polishing pass; a `CLAIM_SUPPORT_MAP.md` audit pass deciding overclaim status; a `MOCK_REVIEW.md` fatal-or-major section), put the specific check in the prompt and read a clean return as "no finding at this tier".
 
 ## Artifact Manifest Header
 

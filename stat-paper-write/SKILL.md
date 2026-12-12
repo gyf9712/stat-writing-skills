@@ -12,7 +12,7 @@ Draft a statistics, applied statistics, or ML theory LaTeX paper based on: **$AR
 ## Constants
 
 - **CLAUDE_REVIEWER_MODEL = `opus` (alias, always the latest Opus)** — Claude model invoked via the Agent tool for internal subagent review.
-- **CODEX_REVIEWER_MODEL = `gpt-6.2-sol`** — External LLM invoked via Codex MCP for senior-statistician external review at `model_reasoning_effort: xhigh`. Policy: `../stat-shared-references/stat-codex-dialogue.md` (Reviewer Model Policy).
+- **CODEX_REVIEWER_MODEL = `gpt-6.3-astra`** — External LLM invoked via Codex MCP for senior-statistician external review at `model_reasoning_effort: medium`. Policy: `../stat-shared-references/stat-codex-dialogue.md` (Reviewer Model Policy).
 - **REVIEW_MODE = `both`** — Options: `claude`, `codex`, `both`. Default `both` for journal submissions. Switch to `claude` for quick drafting iteration.
 - **SUPPLEMENT_MODE** — controls how the skill writes supplementary material and how the main paper refers to it.
   - `separate_self_contained`: the main paper and supplement are separate submission artifacts. Do not use cross-file LaTeX references. Cite the supplement textually or bibliographically from the main paper. Make the supplement readable on its own.
@@ -907,7 +907,7 @@ Apply CRITICAL and MAJOR fixes from Pass A before moving to Pass B.
 
 #### Pass B: External senior-statistician dialogue with Codex MCP
 
-Use when `REVIEW_MODE = codex` or `both`. This is the high-stakes pass that brings independent judgment from GPT-6.2-Sol with xhigh reasoning. Recommended before any journal submission.
+Use when `REVIEW_MODE = codex` or `both`. This is the high-stakes pass that brings independent judgment from GPT-6.3-Astra with medium reasoning. Recommended before any journal submission.
 
 **The dialogue principle.** Codex's review is one senior reader's opinion, not a directive. The job of Pass B is to discuss with Codex until both sides converge on what the draft needs, not to apply Codex's feedback wholesale. Read `../stat-shared-references/stat-codex-dialogue.md` before starting. A qualifier accepted from the dialogue goes into the claim itself, once (`../stat-shared-references/stat-style-discipline.md`, "Defensive Prose").
 
@@ -917,9 +917,9 @@ For **theory/methodology papers**:
 
 ```
 mcp__codex__codex:
-  model: gpt-6.2-sol
+  model: gpt-6.3-astra
   sandbox: read-only
-  config: {"model_reasoning_effort": "xhigh"}
+  config: {"model_reasoning_effort": "medium"}
   prompt: |
     You are a senior statistician serving as Associate Editor for
     [AoS / JASA Theory and Methods / JRSS-B / Biometrika / etc.].
@@ -1007,9 +1007,9 @@ For **application papers**:
 
 ```
 mcp__codex__codex:
-  model: gpt-6.2-sol
+  model: gpt-6.3-astra
   sandbox: read-only
-  config: {"model_reasoning_effort": "xhigh"}
+  config: {"model_reasoning_effort": "medium"}
   prompt: |
     You are a senior applied statistician serving as Associate Editor
     for [AOAS / JASA Applications and Case Studies / Biostatistics /

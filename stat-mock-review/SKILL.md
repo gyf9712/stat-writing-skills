@@ -166,7 +166,7 @@ The script keys on the **canonical IDs** the reviews cite (CS#, PW#, TR#, theore
 
 ### Step 6: Optional Codex second-pass
 
-For high-stakes submissions, send `MOCK_REVIEW.md` and the manuscript to Codex MCP for an independent AE-style verdict. Use `model_reasoning_effort: xhigh`. The prompt should ask Codex to write its own Sections 2, 3, 6, and 7 without seeing the author's version; agreement between the two versions is the signal.
+For high-stakes submissions, send `MOCK_REVIEW.md` and the manuscript to Codex MCP for an independent AE-style verdict. Use `model_reasoning_effort: medium`. The prompt should ask Codex to write its own Sections 2, 3, 6, and 7 without seeing the author's version; agreement between the two versions is the signal.
 
 The Codex pass follows the dialogue principle in `../stat-shared-references/stat-codex-dialogue.md`. The verdict is not Codex's to dictate; the author evaluates each Codex concern and decides accept, push back, or log disagreement.
 

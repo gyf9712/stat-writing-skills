@@ -113,7 +113,7 @@ Three principles shaped the family.
 
 ## External Review via Codex
 
-Every skill integrates [Codex](https://github.com/openai/codex) (via the codex-exec bridge, see Installation) for an independent senior-statistician review at `gpt-6.2-sol` with `model_reasoning_effort: xhigh`. Codex catches positioning and claim-strength issues that Claude polishing misses, because it brings a different model family's judgment.
+Every skill integrates [Codex](https://github.com/openai/codex) (via the codex-exec bridge, see Installation) for an independent senior-statistician review at `gpt-6.3-astra` with `model_reasoning_effort: medium`. Codex catches positioning and claim-strength issues that Claude polishing misses, because it brings a different model family's judgment.
 
 The default `REVIEW_MODE = both` runs Claude internal review on every round and Codex external review on the final round.
 
@@ -171,9 +171,9 @@ claude mcp add codex -s user -- python3 ~/.claude/skills/stat-shared-references/
 ```
 
 On Windows, give the full path of a real `python.exe`. Restart Claude Code afterwards. The
-skills pin `gpt-6.2-sol`, which needs codex-cli 0.172 or later. If the `codex` on your PATH is
+skills pin `gpt-6.3-astra` at `medium`, which needs a codex-cli whose model catalog lists it. If the `codex` on your PATH is
 older, add `-e CODEX_BIN=/path/to/newer/codex` to `claude mcp add`. Set the same default in
-`~/.codex/config.toml` (`model = "gpt-6.2-sol"`, `model_reasoning_effort = "xhigh"`), so unpinned
+`~/.codex/config.toml` (`model = "gpt-6.3-astra"`, `model_reasoning_effort = "medium"`), so unpinned
 calls use it too.
 
 ## Roadmap

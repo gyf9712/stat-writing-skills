@@ -112,7 +112,7 @@ RETIRED_IDENTIFIERS = [
     {
         "id": "codex_reviewer_unpinned",
         "pattern": r"account default \(no `?model`? override\)",
-        "hint": ("Codex reviewer is pinned to the proofaudit `review_fixed` model at xhigh; proofaudit "
+        "hint": ("Codex reviewer is pinned to the proofaudit `review_fixed` model and effort; proofaudit "
                  "rejects reviews recorded under any other model. See stat-codex-dialogue.md, "
                  "Reviewer Model Policy."),
     },

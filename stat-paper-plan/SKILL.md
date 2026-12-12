@@ -12,7 +12,7 @@ Generate a structured outline for a statistics, applied statistics, or ML theory
 ## Constants
 
 - **CLAUDE_REVIEWER_MODEL = `opus` (alias, always the latest Opus)** — Claude model invoked via the Agent tool as a subagent for fast internal review.
-- **CODEX_REVIEWER_MODEL = `gpt-6.2-sol`** — External LLM invoked via Codex MCP for senior-statistician external review. Uses `model_reasoning_effort: xhigh`. Policy: `../stat-shared-references/stat-codex-dialogue.md` (Reviewer Model Policy).
+- **CODEX_REVIEWER_MODEL = `gpt-6.3-astra`** — External LLM invoked via Codex MCP for senior-statistician external review. Uses `model_reasoning_effort: medium`. Policy: `../stat-shared-references/stat-codex-dialogue.md` (Reviewer Model Policy).
 - **REVIEW_MODE = `both`** — Options: `claude` (internal only, fast), `codex` (external only, deep), `both` (claude first, then codex on final draft). Default `both` for high-stakes submissions; switch to `claude` for quick iteration.
 - **TARGET_VENUE = `AOS`** — Default venue. Supported:
   - **Theory/methodology venues**: `AOS` (Annals of Statistics), `JASA` (JASA Theory & Methods), `JRSSB`, `BIOMETRIKA`, `BERNOULLI`, `EJS`, `STATSINICA`, `MSL`
@@ -621,7 +621,7 @@ Agent(subagent_type="general-purpose"):
 
 Apply feedback before moving to Pass B.
 
-#### Pass B: External senior-statistician dialogue with Codex MCP (GPT-6.2-Sol, xhigh)
+#### Pass B: External senior-statistician dialogue with Codex MCP (GPT-6.3-Astra, medium)
 
 Use when `REVIEW_MODE = codex` or `both`. The external review brings independent judgment from a different model family. This is the recommended final check before drafting begins for serious submissions.
 
@@ -631,9 +631,9 @@ Use when `REVIEW_MODE = codex` or `both`. The external review brings independent
 
 ```
 mcp__codex__codex:
-  model: gpt-6.2-sol
+  model: gpt-6.3-astra
   sandbox: read-only
-  config: {"model_reasoning_effort": "xhigh"}
+  config: {"model_reasoning_effort": "medium"}
   prompt: |
     You are a senior statistician serving as Associate Editor for a top
     statistics journal: [AoS / JASA / JRSS-B / Biometrika / AOAS / etc.].
