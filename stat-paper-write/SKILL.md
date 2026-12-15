@@ -437,7 +437,7 @@ python ../stat-shared-references/scripts/proof_architecture_check.py \
 ```
 
 Draft by the register:
-- `IMPORT`: the citation replaces the local derivation.
+- `IMPORT`: the citation replaces the local re-derivation; keep every necessary check that the paper's setting meets the cited hypotheses, and every step from its conclusion to the consequence used.
 - `REPROVE_ATTRIBUTED`: credit the owner at the first use of the result ("a version of X; we include a proof for completeness"), so the proof still opens with its first move.
 - `EXTRACT`: a named lemma, cited by every consumer and never re-proved inline.
 

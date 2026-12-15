@@ -501,6 +501,9 @@ lines, Yu–Chen's 277; Yu–Chen's proofs total 1.36 of its body).
 - **A corollary or analogous result costs one main-text sentence** that supplies the inference:
   the substitution or symmetry, and why it applies. Put it in a `proof` environment when the
   result needs one. It gets no supplement unit.
+- **Compress before moving.** Remove redundancy where it stands, then move what remains; a move or
+  fewer numbered results is not a saving. Merge results only when the combined argument reads more
+  clearly and keeps each consequence its consumers use.
 - **Reuse displays across proofs** when their hypotheses and scope carry over: start from
   equation (S.3) of an earlier proof instead of re-deriving it. A short repetition is fine when it
   reads better. Keep the unit count low, but honour `EXTRACT` rows in the register.
@@ -518,12 +521,16 @@ lines, Yu–Chen's 277; Yu–Chen's proofs total 1.36 of its body).
   continuous mapping) are only named. Re-prove a published result only when the paper needs a
   variant that no source supplies, such as one in the paper's own norms.
 
-**Supplement layout (CFQY).**
-- Start with one notation paragraph.
-- Then the auxiliary statements, together under one framing sentence; alternatively, each one
-  just before the proof that first uses it.
-- Then the main proofs, in main-text order.
-- Then the proofs of the auxiliary results.
+**Supplement layout.** The CFQY order is one good option: one notation paragraph; the auxiliary
+statements under one framing sentence; the main proofs in main-text order; the auxiliary proofs.
+Whatever the order:
+- Open with the essential notation and, when the supplement is long, a short guide to where each
+  main result is proved. That guide serves the document; a proof still opens with its first move.
+- Give the main proofs in main-text order where the dependencies allow.
+- State a substantive auxiliary result near its first use, or group shared ones together; defer
+  long technical detail to the end when the main argument reads without it.
+- Avoid unnecessary prerequisites: a proof that needs no sampling or asymptotic machinery is
+  written without it.
 
 ### One main line
 

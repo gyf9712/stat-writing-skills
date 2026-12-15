@@ -41,10 +41,14 @@ never longer.
   every rename, relocation and replacement in `POLISH_MAP.json`.
 - **Known results follow the register** (`../stat-shared-references/proof-architecture-register.md`).
   A whitelisted standard tool (`proof-strategy.md`) is cited by name and its re-proof deleted.
-  Otherwise: `IMPORT` (with its lock row), the citation replaces the derivation;
+  Otherwise: `IMPORT` (with its lock row), the citation replaces the re-derivation only;
   `REPROVE_ATTRIBUTED`, keep the proof at its Location, with credit; `NOT_SAME`, keep it and do
   not claim the known result; `PENDING`, leave it. With no register, keep a non-standard
-  re-derivation.
+  re-derivation. Citing removes a tool's proof, never the check that the paper's setting meets its
+  hypotheses or the step from its conclusion to the consequence used. A citation needs an existing
+  admissible lock row for that site; this skill writes no lock row. Without one, keep the
+  derivation and report the candidate to the lock owners; only a transformation the author asked
+  for that cannot proceed without it is BLOCKED.
 - **One main line, applied to an existing paper.** Never cut a main-text result: removing a
   conclusion is the author's decision, so list candidates in the report. Cut side branches to the
   author's private notes, never into the supplement.
@@ -58,16 +62,37 @@ never longer.
 
 ## Run order
 
-**0. Snapshot.** Copy every manuscript `.tex` file into `polish_backup/<YYYYMMDD-HHMM>/`,
-keeping the directory layout, before the first edit.
+**0. Baseline.** Identify the active sources (every `\input` resolves; reconcile conditional or
+generated inputs by hand), whether the supplement is separate or a linked appendix, and the build
+command. Copy every manuscript `.tex` file into `polish_backup/<YYYYMMDD-HHMM>/`, keeping the
+directory layout, before the first build or edit. Then build once and keep the warnings and PDFs. If
+the inventory cannot be made complete, the affected work is BLOCKED.
 
-**1. Index.** Run `proof_index.py` on the snapshot for the inventory and the proof attribution.
-Pick the scope: by default every main-text result and its proof, then the supplement. Read
-`PROOF_ARCHITECTURE.md` if it exists.
+**1. Index and trace.** Run `proof_index.py` on the snapshot for the inventory and the proof
+attribution: on each document alone when the supplement is separate (a label reused in the other
+document can hide a cycle), on both together for a linked appendix. Pick the scope: by default every
+main-text result and its proof, then the supplement. Read `PROOF_ARCHITECTURE.md` if it exists.
 
 ```powershell
-uv run python "C:\Users\yguo12\.claude\skills\stat-shared-references\scripts\proof_index.py" --main main.tex --supplement supplement.tex --json-out audit/proof_index.json
+$PI = "C:\Users\yguo12\.claude\skills\stat-shared-references\scripts\proof_index.py"
+$S = "polish_backup/<stamp>"
+# separate supplement: one run per document
+uv run python $PI --main $S/main.tex --json-out audit/proof_index_main.json
+uv run python $PI --main $S/supplement.tex --json-out audit/proof_index_supplement.json
+# linked appendix: one run, with the mode given explicitly
+uv run python $PI --main $S/main.tex --supplement $S/supplement.tex --supplement-mode linked-appendix --json-out audit/proof_index.json
 ```
+
+Before removing, merging, replacing or materially moving a result, trace its uses in both documents:
+proof dependencies, mentions, statement references, printed numbers, and the equations, subparts
+and verbal handles that other proofs use. Write one row per affected use in the working notes:
+
+| Unit or passage | Affected use | Consequence to keep | Where it survives, with evidence |
+|---|---|---|---|
+
+`POLISH_MAP.json` stays the record of what was done; reconcile the two in the report. Make no
+removal the map cannot represent: a lemma that would become an equation or fold into its one
+consumer stays a lemma, compressed where it stands.
 
 **2. Statement pass, result by result.** Apply the register's statement rules and its per-theorem
 micro-check (a)–(e). The common edits:
@@ -83,7 +108,8 @@ Classify every edit as layout-only or semantic. For a semantic edit, apply the f
 pass (`references/formal-statement-pass.md`).
 
 **3. Proof pass, proof by proof.** Apply "Full proofs", "Human proof structure" and "Concise
-proofs". Cut first: re-proofs of standard tools, supplement units for corollaries and analogous
+proofs". Compress a unit where it stands before moving what remains; a move, or fewer numbered
+results, is not a saving. Cut first: re-proofs of standard tools, supplement units for corollaries and analogous
 results, re-derivations of earlier displays, restatements in a linked appendix, opening
 narration, recaps. Then restructure: prose transitions for bullet lists and bare `Step k` labels,
 one logical unit per display, a lemma only where it pays (follow `EXTRACT` rows). Compare with the
@@ -93,8 +119,11 @@ not caps.
 Record in `POLISH_MAP.json`:
 - `renames`: every label change;
 - `relocations`: every main result whose proof lives in a separate supplement;
-- `replacements`: every auxiliary unit deleted in favour of a citation or another label (`by` is
-  `label`, `citation` (a lock site) or `schema` (a whitelisted tool));
+- `replacements`: every appendix or supplement auxiliary unit deleted in favour of another label,
+  a citation (`by: citation`, a lock site; run the check with `--lock`) or a whitelisted schema
+  (`by: schema`, a name from `SCHEMA_WHITELIST`). A citation or schema also needs
+  `package_obligation`, `<path>#O<k>` relative to the map, closed `CLOSED-LOCAL`: the package keeps
+  the derivation the paper drops. A main-text unit is never replaced;
 - `cuts`: every unused appendix or supplement unit cut as a side branch, with the reason;
 - `splits`: every stack split into new corollaries, so the equivalence check compares them
   together.
@@ -102,9 +131,9 @@ Record in `POLISH_MAP.json`:
 ```json
 {"renames": {"lem:old": "lem:new"},
  "relocations": {"thm:main": "supplement:thm:main-S"},
- "replacements": {"lem:hoeffding": {"by": "schema", "target": "Hoeffding",
-                                    "package_obligation": "PROOF_PACKAGE_thm1.md#O3"}},
- "cuts": {"lem:subg": "unused extension to sub-Gaussian noise"},
+ "replacements": {"supplement:lem:hoeffding": {"by": "schema", "target": "Hoeffding",
+                                               "package_obligation": "PROOF_PACKAGE_thm1.md#O3"}},
+ "cuts": {"supplement:lem:subg": "unused extension to sub-Gaussian noise"},
  "splits": {"thm:main": ["cor:consistency", "cor:mean"]}}
 ```
 
@@ -122,7 +151,12 @@ than a few lines goes to `/proof-writer`.
 - `supplement_orphan_unit` / `supplement_orphan_section` (FAIL): cut the side branch, or make the
   main line use it and point to it.
 - `section_pointer_unverified`: compile, then pass the `.aux`.
-- `relocation_unverified`, `replacement_*`: fix the map entry or the citation.
+- `relocation_unverified`, `replacement_*`: correct the map entry or the package reference, use an
+  existing admissible lock row, or keep the unit and report the citation candidate.
+- `ref_type_mismatch` (FAIL): correct the result word before the `\ref`.
+- `counted_scope_changed`: reconcile the theory text that crossed into or out of the counted
+  region before calling the difference a saving. The check is a heuristic; Step 7 reconciles moved
+  theory text even when it is silent.
 
 CANDIDATE findings are style signals; fix them where the rules agree.
 
@@ -134,23 +168,45 @@ Pass `--supplement-mode linked-appendix` when the appendix shares labels with th
 the default with a supplement is `separate-self-contained`. Then run
 `../stat-shared-references/scripts/latex_audit.py` for undefined references and citations.
 
-**6. Equivalence check (main results).** For each main-text result whose statement changed,
-send Codex the before and after statements, read-only, using this prompt: "Are these two
-statements logically equivalent? Check hypotheses, quantifier order, constants and their
-dependence, probability mode, regime. Answer EQUIVALENT or NOT, naming the first difference."
-Codex also gets `../stat-shared-references/codex-protocol.md`. A NOT is reverted. If the change
-was meant as a correction, stop polishing that result: it needs the author's approval and
-`/proofcheck` before it is applied.
+**6. Independent review.** Two separate questions, under `../stat-shared-references/codex-protocol.md`
+(pinned model, read-only):
+- *Statement equivalence.* For each main-text result whose statement changed, send Codex the before
+  and after statements (split parts together) with this prompt: "Are these two statements logically
+  equivalent? Check hypotheses, quantifier order, constants and their dependence, probability mode,
+  regime. Answer EQUIVALENT or NOT, naming the first difference." A NOT is reverted. If the change
+  was meant as a correction, stop polishing that result: it needs the author's approval and
+  `/proofcheck` before it is applied.
+- *Proof preservation.* Every proof edit beyond layout, and every changed assumption, definition or
+  auxiliary statement that feeds a proof, goes through `references/preservation-review.md`: one
+  verdict per argument, PRESERVED or LOST. LOST reverts the transformation and its dependents.
 
-**7. Report.** List the results touched (statement, proof, moved), the checker summary, the
-ledger rows added, and every item routed to another skill.
+An unavailable, failed, timed-out or inconclusive review leaves that work BLOCKED: no substitute
+reviewer, no final PASS. A PRESERVED verdict never authorizes a semantic change.
+
+**7. Final acceptance and report.** Every polish, in proportion to what changed, against the
+original snapshot: compile both documents and rerun Step 5 with the fresh `.aux` files; rerun
+`proof_index.py` on the final sources in the Step 1 mode (cycles included); reconcile the trace with
+every removal, rename, split and relocation in the map; confirm citation evidence, review coverage
+of the final versions, ledger approvals and required proofchecks; check the global length, and
+reconcile any theory text moved across the counted boundary whether or not the checker flagged it;
+check both PDFs and the affected pages; and search the active sources for retired labels, obsolete
+passages and stale printed references. An edit corrected or reverted on the way reruns its checks
+and reviews before acceptance. For an extensive interdependent polish, work in recoverable groups (one coherent
+transformation with its consumers, then Steps 5 and 6, compiling before the `.aux`-based checks)
+and keep one cumulative report.
+
+Report the results touched (statement, proof, moved), the checker summary, the ledger rows added,
+each review (passage, thread id, attempted falsification, verdict, resolution), BLOCKED items, and
+every item routed to another skill.
 
 ## Stop conditions
 
 - A gap-hiding phrase covers a step:
-  - If the step closes in one display that you verify, replace the phrase with that display and
-    list the result for `/proofcheck`.
-  - If the step needs more, or looks wrong, stop polishing that proof and route it to
-    `/proofcheck`.
+  - If the step is an established inference left unstated and closes in one display that you
+    verify, replace the phrase with that display, send the proof through the preservation review,
+    and list the result for `/proofcheck`.
+  - If the argument is missing, needs more, or looks wrong, stop polishing that proof and route it
+    to `/proofcheck`.
+- The independent reviewer is unavailable: the work waiting on it is BLOCKED.
 - A planned follow-through result needs a real proof: route it to `/proof-writer`.
 - A clearer statement would need a different hypothesis: flag it for the author; never apply it.
