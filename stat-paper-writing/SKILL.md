@@ -33,6 +33,7 @@ The improvement loop uses `/stat-polishing` standards internally to enforce Big 
 - **CLAUDE_REVIEWER_MODEL = `opus` (alias, always the latest Opus)** — Claude subagent model for fast internal reviews in each phase.
 - **CODEX_REVIEWER_MODEL = `gpt-6.3-astra`** — External LLM for Codex MCP reviews at `model_reasoning_effort: medium`. Policy: `../stat-shared-references/stat-codex-dialogue.md` (Reviewer Model Policy).
 - **REVIEW_MODE = `both`** — Options: `claude` (fast), `codex` (deep), `both` (Claude every round, Codex on final round). Default `both`. Passed through to plan/write/polish sub-skills.
+- **SUPPLEMENT_MODE** — from `stat-paper-write` (venue default or override). `separate_self_contained` compiles the main paper and the supplement as two PDFs; `linked_appendix` compiles the appendix in the form the venue takes, inside the main PDF or as a linked file compiled after it.
 - **AUTO_PROCEED = true** — Auto-continue between phases. Set `false` to pause after each phase.
 - **HUMAN_CHECKPOINT = false** — When `true`, improvement loop pauses after each round's review.
 
@@ -241,10 +242,10 @@ Invoke `/paper-compile` to build the PDF:
 **What this does:**
 - `latexmk -pdf` with multi-pass compilation
 - Auto-fix common errors
-- Compile both main paper and supplement
+- Compile the main paper and the supplement as SUPPLEMENT_MODE requires
 - Post-compilation checks: undefined refs, page count
 
-**Output:** `paper/main.pdf` + `paper/supplement/supplement_main.pdf`
+**Output:** `paper/main.pdf`, plus `paper/supplement/supplement_main.pdf` when the supplement is its own file
 
 **Checkpoint:**
 
@@ -269,13 +270,13 @@ The improvement loop combines internal Claude review (every round, fast structur
 Round 1 (Claude internal review):
 - Claude subagent reviews the compiled draft.
 - Implements CRITICAL and MAJOR fixes.
-- Recompiles to `main_round1.pdf` and `supplement_round1.pdf`.
+- Recompiles to `main_round1.pdf` (and `supplement_round1.pdf` when the supplement is its own file).
 
 Round 2 (Codex external dialogue):
 - Initial Codex MCP review at GPT-6.3-Astra with medium reasoning (see stat-paper-write Step 6 Pass B for the prompt template).
 - For each Codex criticism, decide per `../stat-shared-references/stat-codex-dialogue.md`: accept, push back via `mcp__codex__codex-reply`, or log disagreement.
 - Apply accepted criticisms only (not all criticisms).
-- Recompile to `main_round2.pdf` and `supplement_round2.pdf`.
+- Recompile to `main_round2.pdf` (and `supplement_round2.pdf` when the supplement is its own file).
 
 Optional Round 3 (extended Codex dialogue):
 - For high-stakes submissions, continue `mcp__codex__codex-reply` on the most important remaining issues from Round 2.
@@ -371,7 +372,7 @@ The reviewer prompt should explicitly invoke `/stat-polishing` standards. The po
 - COPSS-style scholar voice (confidence without hype, plain verbs, connective restraint, mathematical precision over praise)
 - Paragraph and bullet discipline (2-5 sentence paragraphs, rarely more than 7; bullets only where appropriate)
 - Figure design rules (no titles, self-contained captions, no legend overlap)
-- Main-supplement separation (no broken cross-references, supplement compiles alone and assumes the main text)
+- Main-supplement consistency with SUPPLEMENT_MODE (no broken cross-references; a separate supplement compiles alone; the supplement assumes the main text)
 
 **Output:** PDFs for comparison + `PAPER_IMPROVEMENT_LOG.md`.
 
@@ -408,7 +409,7 @@ For **theory/methodology papers**:
 | 1. Paper Plan | Done | PAPER_PLAN.md |
 | 2. Figures | Done | figures/ ([N] auto + [M] manual) |
 | 3. LaTeX Writing | Done | paper/ ([N] sections, [M] citations) |
-| 4. Compilation | Done | paper/main.pdf ([X] pages) + supplement ([Y] pages) |
+| 4. Compilation | Done | paper/main.pdf ([X] pages) + supplement ([Y] pages, its own PDF or inside main.pdf) |
 | 5. Improvement | Done | [score0]/10 → [score2]/10 |
 
 ## Theory Components
@@ -434,7 +435,7 @@ For **theory/methodology papers**:
 
 ## Deliverables
 - paper/main.pdf — Final polished paper
-- paper/supplement/supplement_main.pdf — Proofs and additional results
+- paper/supplement/supplement_main.pdf — Proofs and additional results (when the supplement is its own file)
 - paper/main_round0_original.pdf — Before improvement
 - paper/PAPER_IMPROVEMENT_LOG.md — Full review log
 
@@ -469,7 +470,7 @@ For **application papers**:
 | 1. Paper Plan | Done | PAPER_PLAN.md |
 | 2. Figures | Done | figures/ ([N] EDA + [M] application + [K] simulation) |
 | 3. LaTeX Writing | Done | paper/ ([N] sections, §6 = [X] pages) |
-| 4. Compilation | Done | paper/main.pdf ([X] pages) + supplement ([Y] pages) |
+| 4. Compilation | Done | paper/main.pdf ([X] pages) + supplement ([Y] pages, its own PDF or inside main.pdf) |
 | 5. Improvement | Done | [score0]/10 → [score2]/10 |
 
 ## Section Length Allocation
@@ -513,7 +514,7 @@ For **application papers**:
 
 ## Deliverables
 - paper/main.pdf — Final polished application paper
-- paper/supplement/supplement_main.pdf — Proofs, additional analyses, software docs
+- paper/supplement/supplement_main.pdf — Proofs, additional analyses, software docs (when the supplement is its own file)
 - paper/main_round0_original.pdf — Before improvement
 - paper/PAPER_IMPROVEMENT_LOG.md — Full review log
 
@@ -539,7 +540,7 @@ For **application papers**:
 - **Manual figures first.** Architecture diagrams or conceptual figures must be provided before Phase 3.
 - **Compilation must succeed** before entering the improvement loop.
 - **Preserve all PDFs.** User needs round0/round1/round2 for comparison.
-- **Supplement is part of the deliverable** — compile it too.
+- **Supplement is part of the deliverable** — compile it in the form SUPPLEMENT_MODE requires.
 - **Standard errors are mandatory** for all simulation results.
 - **Measured tone throughout** — statistics papers are more formal than ML conference papers.
 

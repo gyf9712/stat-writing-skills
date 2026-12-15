@@ -69,7 +69,7 @@ The Big Four statistics journals (JASA, Annals of Statistics, JRSS-B, Biometrika
 4. **Substantive contribution.** A result that is technically novel but practically uninteresting is hard to publish; a result that is practically interesting but technically vague is also hard to publish.
 5. **Measured voice.** No hype, no inflation. Achievements are stated in technical terms.
 6. **Reproducibility.** Methods sections are detailed enough for replication; data and code availability are addressed.
-7. **Independent supplement.** Main and supplement are independent PDFs; the supplement compiles alone and assumes the reader has read the main text.
+7. **A supplement that assumes the main text.** In `separate_self_contained` mode main and supplement are independent PDFs and the supplement compiles alone; a `linked_appendix` resolves its cross-references with the main paper. Either way the supplement assumes the reader has read the main text.
 
 When polishing, evaluate the prose against these standards. Polishing is not just sentence smoothing; it is alignment with the venue's expectations.
 
@@ -197,7 +197,7 @@ A polished main results section:
 - Follows a theorem with one to three sentences only when they say what the statement cannot: what drives the rate, how it compares
 - Includes a rate comparison table when the contribution is a rate (theory papers)
 - Points to each proof; sketches only a new idea the reader needs, in one prose paragraph
-- Keeps a corollary or remark only when the main line uses it; an extension is one Discussion sentence
+- Keeps a corollary or remark only when the main line uses it; an extension is one Discussion sentence unless the author wants it developed as an announced supplement section (`stat-theory-writing.md`, "Remark Patterns")
 
 A polished results section avoids:
 - Theorems stated without preamble assumptions
@@ -295,10 +295,10 @@ For detail, read `../stat-shared-references/stat-style-discipline.md`, especiall
 
 ## Main and supplement separation
 
-For most statistics journals (JASA, AoS, JRSS-B, Biometrika, AOAS), main and supplement are independent PDFs. The polisher should check:
+For most statistics journals (JASA, AoS, JRSS-B, Biometrika, AOAS), main and supplement are independent PDFs (`separate_self_contained`). The polisher should check the list below; for a `linked_appendix`, the first and last items become: every cross-reference resolves when the appendix compiles with the main paper.
 
 - The supplement does not depend on `\ref` to labels in the main paper
-- Each main proof is titled "Proof of Theorem 1 of the main paper" with the right number; a theorem is restated only when the venue requires it (`../stat-shared-references/stat-theory-writing.md`, "The supplement assumes the main text")
+- Each main proof is titled with its result's type and compiled number ("Proof of Theorem 1 of the main paper" in a separate supplement); a theorem is restated only when the venue requires it (`../stat-shared-references/stat-theory-writing.md`, "The supplement assumes the main text")
 - TeX macros are imported via `math_commands.tex`; the mathematical notation of the main paper is used without explaining it again, and a new object is defined where it is first needed
 - Cross-references between files are textual ("Section S.2 of the Supplement", "Theorem 1 of the main paper") not LaTeX cross-refs
 

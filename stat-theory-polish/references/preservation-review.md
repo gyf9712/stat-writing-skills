@@ -21,13 +21,15 @@ A proof edit beyond layout:
 
 Also any changed assumption, definition, supporting display or auxiliary statement that feeds a
 reviewed argument, even when that proof's text is unchanged. Pure formatting and a move that keeps
-the context need no review. The statement-equivalence question of Step 6 is separate and keeps its
-own trigger.
+the context need no review. The statement-equivalence question of Step 6 is separate: a changed
+auxiliary statement, assumption or definition also goes through it, because preserving its
+consumers does not show that the statement itself kept its strength.
 
 ## The packet
 
 For each argument under review:
-- the original claim, with its assumptions and the definitions it uses;
+- the original and the revised claim, each with its assumptions and the definitions it uses, in
+  their before and after form;
 - the original and the revised argument;
 - the proof-package obligation that keeps a removed derivation;
 - the passages of every affected consumer, and the trace rows from Step 1;
@@ -43,7 +45,8 @@ For a fold, the packet is:
 
 A chain (`D` into `L` into `T`) is one connected packet, with a verdict for each absorbed argument and
 one for the final argument of `T`. If the folded result was stronger than its use, say what is no longer
-stated; a conclusion the author approved is not dropped silently.
+stated. Giving up that strength is the author's decision: the fold waits for explicit approval,
+whatever the verdict.
 
 Reuse evidence for anything that did not change; an unchanged bibliography is not re-audited.
 

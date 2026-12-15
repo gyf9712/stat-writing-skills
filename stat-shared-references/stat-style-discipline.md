@@ -490,17 +490,19 @@ well-linked prose is fine.
 
 Avoid:
 ```
-The estimator converges at the minimax rate under Assumption 1. Moreover, it is asymptotically normal around the target with a positive limiting variance, and this variance has a consistent estimator. Furthermore, Wald intervals have asymptotically correct coverage. Additionally, the constant in the rate grows with the dimension.
+The estimator converges at the minimax rate under Assumption 1. Moreover, under Assumption 1, $\sqrt{n}(\hat\theta-\theta)$ converges in distribution to $N(0,\sigma^2)$ with $\sigma^2 > 0$, and $\hat\sigma^2$ is consistent for $\sigma^2$. Furthermore, the Wald intervals $\hat\theta \pm z_{1-\alpha/2}\hat\sigma/\sqrt{n}$ have asymptotically correct coverage. Additionally, the constant in the rate grows with the dimension.
 ```
 
 Use:
 ```
-Under Assumption 1 the estimator converges at the minimax rate, but the constant in the rate grows with the dimension. The estimator is also asymptotically normal around the target with a positive limiting variance. This variance has a consistent estimator, so Wald intervals have asymptotically correct coverage.
+Under Assumption 1 the estimator converges at the minimax rate, but the constant in the rate grows with the dimension. Under the same assumption, $\sqrt{n}(\hat\theta-\theta)$ converges in distribution to $N(0,\sigma^2)$ with $\sigma^2 > 0$, and $\hat\sigma^2$ is consistent for $\sigma^2$. By Slutsky's lemma, the Wald intervals $\hat\theta \pm z_{1-\alpha/2}\hat\sigma/\sqrt{n}$ therefore have asymptotically correct coverage.
 ```
 
-Both versions make the same claims. The second puts the qualification next to the rate it
-qualifies, opens each later sentence on what the previous one introduced, and states the
-consequence with `so`. The additive chain in the first version hid both relations.
+Both versions make the same claims under the same assumption and normalization. The second puts
+the qualification next to the rate it qualifies, opens each later sentence on what the previous one
+introduced, and names the tool that turns the centred limit and the consistent variance into coverage. A connective that states an
+inference (`so`, `therefore`, `hence`) is itself a mathematical claim: write it only after checking that
+the inference holds under the stated conditions, and otherwise keep the assertions side by side.
 
 ## Bullet Point Discipline
 

@@ -269,7 +269,7 @@ For each section, specify:
 - **Theorem statements**: [list each theorem/proposition]
 - **Rate comparison table**: [this paper vs prior work]
 - **Proof pointers**: [one global sentence, or a clause after each theorem; a sketch only for a theorem whose key idea is new and needed by the reader]
-- **Corollaries and remarks**: [only those the main line uses; extensions as one Discussion sentence]
+- **Corollaries and remarks**: [only those the main line uses; extensions as one Discussion sentence, or an announced supplement section when the author wants one developed (`stat-theory-writing.md`, "Remark Patterns")]
 - **Estimated length**: 3-5 pages
 
 ### §4 Estimation / Method (if separate from §2-3)
@@ -824,8 +824,8 @@ The rest of this subsection describes the more demanding `separate_self_containe
 - Decide what goes in the main body and what goes in the supplement during planning, not during writing.
 - The supplement compiles alone but assumes the reader has read the main paper: plan no notation section and no restated theorems unless the venue requires them. Plan few formal results, with the main proofs first and the auxiliary arguments after them (`stat-theory-writing.md`, "Fewer formal results", "Supplement layout", "The supplement assumes the main text").
 - Cross-references between main and supplement are fragile. Plan for textual references ("Section S.2 of the Supplement") rather than `\ref` cross-file links.
-- For application papers, the supplement is often substantial (20-40 pages). Plan its organization: §A Detailed data and preprocessing, §B Proofs, §C Additional simulations, §D Additional analyses, §E Reproducibility.
-- For theory papers, plan the main line: every supplement unit must be used by a main-result proof, and every supplement section pointed to from the main text (`stat-theory-writing.md`, "One main line"). Plan a main-text sketch only for a theorem whose key idea is new and that the reader needs to trust or use the result.
+- For application papers, the supplement is often substantial (20-40 pages). Plan its order by `stat-theory-writing.md` ("Supplement layout"): proofs first, then additional simulations, additional analyses and reproducibility. Data and preprocessing details go before the proofs only when the proofs use them.
+- For theory papers, plan the main line: every supplement unit is used by a main-result proof, or is an analysis or extension the main text announces, and every supplement section is pointed to from the main text (`stat-theory-writing.md`, "One main line"). Plan a main-text sketch only for a theorem whose key idea is new and that the reader needs to trust or use the result.
 - For methodology papers, plan which theoretical properties go to the supplement (often full proofs and extensions) and which stay in the main body (typically consistency and asymptotic distribution statements, with a pointer to the proofs).
 
 When planning, write down the supplement structure explicitly:

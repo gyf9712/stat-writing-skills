@@ -310,7 +310,9 @@ or a shared proof do not justify a multipart theorem. Permit `(i)`, `(ii)` only 
 the parts form one logical characterization or case decomposition and separating
 them would make either statement incomplete or misleading. Otherwise keep the
 principal claim and put secondary consequences in an immediate corollary, in prose,
-or in the supplement. Consistency plus asymptotic normality, and size plus power, are
+or in the supplement while drafting. When polishing an existing paper, a secondary
+consequence moves only into an immediate corollary (a split in `stat-theory-polish`);
+otherwise the statement stays as it is. Consistency plus asymptotic normality, and size plus power, are
 usually separable, not automatic exceptions. When parts are kept, label them inside
 the theorem and prove them by those labels.
 
@@ -499,8 +501,12 @@ lines, Yu–Chen's 277; Yu–Chen's proofs total 1.36 of its body).
 - **Inherit by reference.** A later result takes an earlier theorem's conditions by reference,
   and a corollary can state its conclusion as "the conclusion of Theorem 2 holds".
 - **A corollary or analogous result costs one main-text sentence** that supplies the inference:
-  the substitution or symmetry, and why it applies. Put it in a `proof` environment when the
-  result needs one. It gets no supplement unit.
+  the substitution or symmetry, and why it applies. Write it only after checking that the result
+  carries over: the hypotheses hold at the substituted point, a pointwise statement is uniform
+  where a data-dependent index enters, the symmetry maps the hypotheses to themselves, and the
+  probability accounting survives (a union bound over cases, a simultaneous event). Put the
+  sentence in a `proof` environment when the result needs one; it then gets no supplement unit.
+  When one of the checks needs an argument, the result keeps a complete proof.
 - **Compress before moving.** Remove redundancy where it stands, then move what remains. Fewer
   formal results is a goal of its own ("Fewer formal results"); it does not replace the length
   rule, and a move is neither. Merge results only when the combined argument reads more clearly and
@@ -508,9 +514,12 @@ lines, Yu–Chen's 277; Yu–Chen's proofs total 1.36 of its body).
 - **Reuse displays across proofs** when their hypotheses and scope carry over: start from
   equation (S.3) of an earlier proof instead of re-deriving it. A short repetition is fine when it
   reads better.
-- **Symmetric case**: do one case, give one sentence naming the symmetry (replace $Z_i$ by $-Z_i$),
-  and show only the display that changes.
-- **Repeated work**: bound one representative entry or term and say the rest follow the same way.
+- **Symmetric case**: do one case, give one sentence naming the symmetry (replace $Z_i$ by $-Z_i$)
+  once you have checked that it maps the hypotheses to themselves, and show only the display that
+  changes.
+- **Repeated work**: bound one representative entry or term and say the rest follow the same way,
+  when the bound is uniform over the entries. A simultaneous statement over all of them still
+  needs its step (a union bound or a maximal inequality), written where it enters.
 - **Decompose, then bound all the terms in one display**, justified together in one sentence that
   names the inputs.
 - **Declare generic constants once.** No constant bookkeeping.
@@ -532,13 +541,17 @@ or corollary earns its place:
 - **Fold** one that a single proof uses, by default, when its argument fits there naturally: the
   claim becomes a sentence or a display of that proof.
 - The ways down, in order: cite a standard tool; cut a side branch; merge results with one argument;
-  fold. No count is prescribed.
+  fold. No count is prescribed. In an existing paper, a cut removes an unused derivation or a stated
+  conclusion the author agreed to remove, and results merge only as a fold or a replacement
+  (`stat-theory-polish`).
 - Moving a lemma to the main text, relabelling it as a remark, gluing unrelated claims into one
   statement, or dropping a label reduces nothing.
 
 ### Supplement layout
 
-The order serves a reader who wants the main proofs first:
+This section, "The supplement assumes the main text" and "One main line" are the
+reference for what a supplement holds and in what order; the planning and drafting skills point
+here. The order serves a reader who wants the main proofs first:
 1. **Open with the first proof.** A shared convention comes before it only when several proofs need
    it and the main text lacks it. A long supplement may add a short guide to where each main result
    is proved.
@@ -546,7 +559,8 @@ The order serves a reader who wants the main proofs first:
 3. **Auxiliary arguments after them**, shared ones grouped. When the reader needs one earlier to
    follow a main proof, state it there concisely and defer its proof, or state the exact consequence
    used with a forward reference.
-4. Extra simulations, data analysis and announced extensions follow.
+4. Extra simulations, data analysis and announced extensions follow. In an application paper, data
+   and preprocessing details that the proofs use may come before them, in dependency order.
 
 No section title is prescribed. CFQY is a model for proof length, not for this order: it puts its
 notation and auxiliary statements first.
@@ -561,8 +575,9 @@ alone, and its reader has read the paper. A linked appendix follows the same rul
 - **A derivation is not notation.** An expansion, identity or bound derived in a setup passage moves
   to the proof step that uses it, or goes if the main text has it. If several proofs use it, keep it
   where each can cite it: a numbered display or a shared result.
-- **No restatement by default.** Title the proof "Proof of Theorem 1 of the main paper" and make the
-  first mathematical move. Restate a statement only when the venue requires it. When the supplement
+- **No restatement by default.** Title the proof with the result's type and its compiled number
+  ("Proof of Theorem 1 of the main paper", "Proof of Proposition 2 of the main paper"; in a linked
+  appendix, `Proof of Theorem~\ref{...}`) and make the first mathematical move. Restate a statement only when the venue requires it. When the supplement
   proves a different form, state the difference and show how it gives the published result.
 - **Introduce locally.** Bring in each symbol at the step that needs it, and give the reason for
   each non-obvious step there.
@@ -584,12 +599,14 @@ The main-text results are the main line, and everything in an appendix or supple
   a proof titled "Proof sketch" or "Outline" does not count as the proof. A section holding nothing
   the main line uses (an extension, a literature comparison, extra simulations) needs its own
   pointer by section number and sits after the proofs.
-- A side result the main line does not need is cut. It goes into the author's private notes, not
-  the supplement. Cutting a main-text result is the author's decision.
+- While drafting, a side result the main line does not need is left out. It goes into the author's
+  private notes, not the supplement. In an existing paper, removing a stated conclusion, in the main
+  text or the supplement, is the author's decision; an unused derivation is cut freely.
 - No quotas: a lemma, stage, remark, corollary or sketch appears only when the reader needs it.
 
 `scripts/theory_polish_check.py` checks this. A draft is checked alone
-(`--after-main main.tex --after-supplement supplement.tex`, plus `--map` with `relocations` for a
+(`--after-main main.tex --after-supplement supplement.tex`, or `--after-main` alone when the main
+file includes the appendix by `\input`, plus `--map` with `relocations` for a
 separate supplement, and the compiled `--main-aux`, which lets a proof titled "Proof of Theorem 1 of
 the main paper" be credited to that theorem); a polish is checked against its snapshot
 (`/stat-theory-polish`). An unused unit, or an unpointed section with a printed number, is a FAIL.
@@ -636,7 +653,8 @@ sub-Gaussian to sub-exponential noise.
 
 A corollary appears only when the main line uses it (a follow-through `INCLUDE` row in
 `proof-architecture-register.md`). Its proof is one main-text sentence that supplies the inference,
-and it gets no supplement unit:
+with no supplement unit, once the checks in "Concise proofs" hold (substitution, symmetry,
+uniformity, probability accounting); otherwise it keeps a complete proof. The one-sentence form:
 
 ```latex
 \begin{corollary}\label{cor:half}

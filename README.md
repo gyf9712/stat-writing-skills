@@ -136,7 +136,7 @@ This matters in practice: Codex is reliably right on AI-template detection, vagu
     runs positioning + claim audit before cross-review
                 ↓
 /paper-compile
-    compiles main paper and supplement as independent PDFs
+    compiles main paper and supplement (independent PDFs for a separate supplement)
                 ↓
 /auto-paper-improvement-loop  (with Codex MCP)
     Round 1 Claude internal review and fix
@@ -158,6 +158,8 @@ cp stat-writing-skills/STAT_SKILLS_ROADMAP.md ~/.claude/skills/
 Claude Code will pick up the skills automatically. Invoke them with `/stat-paper-plan`, `/stat-paper-write`, `/stat-paper-writing`, `/stat-polishing`, `/stat-theory-polish`, or `/stat-mock-review`.
 
 If you also install the sibling [`stat-theory-skills`](https://github.com/gyf9712/stat-theory-skills) family, both repos share a single `stat-shared-references/` directory at `~/.claude/skills/stat-shared-references/`. The `cp -r` above merges this repo's shared references into that directory; `stat-theory-skills`' `install.sh` merges its own on top. Do not keep the two `stat-shared-references/` directories separate — several writing-side references (`citation-purpose-protocol.md`, `cited-results-lock-protocol.md`, `equivalence-ledger-protocol.md`, `literature-cache-protocol.md`) are owned by `stat-theory-skills` and must resolve under the same relative path for both families.
+
+`/stat-theory-polish` runs `proof_index.py`, `theory_polish_check.py` and the review protocol that `stat-theory-skills` v1.18.0 or later installs in the same skills root; the skill checks for them before editing and stops when they are missing or older.
 
 The skills call Codex through the MCP tools `mcp__codex__codex` / `mcp__codex__codex-reply`.
 codex-cli 0.154 removed `codex mcp-server`, so these tools are now served by the codex-exec
@@ -199,7 +201,7 @@ They are not an autonomous submission system. Human sign-off is required on `CLA
 
 ## Credits
 
-The skill family was developed with extensive review by Codex MCP (`gpt-5.4` at xhigh reasoning) acting as a senior-statistician Associate Editor. The Codex review log is summarized in `STAT_SKILLS_ROADMAP.md`.
+The skill family was developed with extensive review by Codex MCP acting as a senior-statistician Associate Editor (first `gpt-5.4` at xhigh reasoning; the current pin is `gpt-6.3-astra` at medium, `stat-shared-references/stat-codex-dialogue.md`). The Codex review log is summarized in `STAT_SKILLS_ROADMAP.md`.
 
 Some methodology was inspired by the Claude Code skill ecosystem (`paper-plan`, `paper-write`, `paper-writing`, `nature-polishing`, `research-review`), adapted and extended for statistics-specific writing conventions.
 

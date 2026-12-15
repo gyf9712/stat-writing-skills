@@ -172,7 +172,7 @@ Roughly equal time on:
 5. Methodology (kept appropriately scoped)
 6. Simulation studies (designed to resemble the real data)
 
-Light theory ranks lower in priority; aim for 1-2 clean theorems in the main body and put the rest in the supplement.
+Light theory ranks lower in priority; aim for 1-2 clean theorems in the main body. A further result goes to the supplement only when the main line uses it or the main text announces it (`stat-theory-writing.md`, "One main line"); otherwise it is left out while drafting, and removing one from an existing paper is the author's decision.
 
 ### Reviewer Reading Order (Statistics)
 
@@ -406,7 +406,8 @@ in Assumptions~\ref{ass:smoothness}--\ref{ass:design}.
 Add one to three sentences only when they say what the statement cannot: what drives the rate,
 how it compares with prior bounds (or point to the rate table), whether it is optimal. A remark or
 corollary appears only when the main line uses it; an extension is one Discussion sentence
-(`stat-theory-writing.md`, "Remark Patterns").
+unless the author wants it developed as an announced supplement section (`stat-theory-writing.md`,
+"Remark Patterns").
 
 ## Proof Organization
 
@@ -414,8 +415,8 @@ corollary appears only when the main line uses it; an extension is one Discussio
 
 Follow "One main line" and "Concise proofs" in `stat-theory-writing.md`. The main body holds the
 results, a pointer to their proofs, and a sketch only for a new idea; a corollary is proved there in
-one sentence. The supplement holds the proofs in main-text order, then the auxiliary results each of
-those proofs uses, then only those extra simulations and analyses the main text points to.
+one sentence when the checks in "Concise proofs" hold, and in full otherwise. The supplement follows
+"Supplement layout" in `stat-theory-writing.md`.
 
 ## Simulation Study Design
 
@@ -558,4 +559,4 @@ Prefer:
 | Related work is a bibliography dump | Organize by approach/assumption, synthesize and position |
 | Notation inconsistent across sections | Define a notation table, use math_commands.tex |
 | Discussion is just a summary | Add one or two specific open problems or extensions |
-| Paper too long for the content | Move secondary results to supplement |
+| Paper too long for the content | Leave out what the main line does not use (removing a stated result from an existing draft is the author's decision); move to the supplement only what it uses or announces |
