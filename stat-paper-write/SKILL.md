@@ -15,7 +15,7 @@ Draft a statistics, applied statistics, or ML theory LaTeX paper based on: **$AR
 - **CODEX_REVIEWER_MODEL = `gpt-6.3-astra`** — External LLM invoked via Codex MCP for senior-statistician external review at `model_reasoning_effort: medium`. Policy: `../stat-shared-references/stat-codex-dialogue.md` (Reviewer Model Policy).
 - **REVIEW_MODE = `both`** — Options: `claude`, `codex`, `both`. Default `both` for journal submissions. Switch to `claude` for quick drafting iteration.
 - **SUPPLEMENT_MODE** — controls how the skill writes supplementary material and how the main paper refers to it.
-  - `separate_self_contained`: the main paper and supplement are separate submission artifacts. Do not use cross-file LaTeX references. Cite the supplement textually or bibliographically from the main paper. Make the supplement readable on its own.
+  - `separate_self_contained`: the main paper and supplement are separate submission artifacts. Do not use cross-file LaTeX references. Cite the supplement textually or bibliographically from the main paper. The supplement compiles on its own and assumes the reader has read the main paper.
   - `linked_appendix`: the supplement is expected to be explicitly referenced from the main paper, or the venue normally treats appendix/supplement linkage as part of the workflow. Cross-references from the main paper to the supplement are allowed when the venue supports them.
 - **Default `SUPPLEMENT_MODE` mapping used by this skill family**:
   - `separate_self_contained`: AOS, AOAS, BERNOULLI, BIOMETRIKA, EJS, JASA, JASA_ACS, JRSSB, STATSINICA, MSL, JCGS, JABES, STATMED
@@ -250,7 +250,7 @@ The handling of the supplement depends on `SUPPLEMENT_MODE` (see Constants above
 
 For `SUPPLEMENT_MODE = separate_self_contained` (default for JASA, AoS, AOAS, JRSS-B, Biometrika, EJS, Bernoulli, Statistica Sinica, JASA ACS, JCGS, JABES, Statistics in Medicine, MSL):
 
-The main paper and supplement are independent PDFs uploaded separately. The supplement is a self-contained document.
+The main paper and supplement are independent PDFs uploaded separately. The supplement is an independent file, not a document for an independent reader.
 
 For `SUPPLEMENT_MODE = linked_appendix` (default for Biostatistics, COLT, ALT):
 
@@ -258,17 +258,18 @@ The supplement is part of the same review workflow, and cross-references between
 
 The rest of this section describes `separate_self_contained`, which is the more demanding case. The `linked_appendix` case relaxes these rules.
 
-**The supplement must be a self-contained document.** It cannot rely on `\ref`, `\eqref`, `\cite` to labels that live only in the main paper, because the main paper is not compiled when the supplement is compiled.
+**The supplement must compile alone.** It cannot rely on `\ref`, `\eqref`, `\cite` to labels that live only in the main paper, because the main paper is not compiled when the supplement is compiled. Its reader has read the main paper, so it does not rebuild the paper's setup (`../stat-shared-references/stat-theory-writing.md`, "The supplement assumes the main text").
 
 What this means in practice:
 
-1. **The supplement must restate every theorem, lemma, assumption, and equation it proves.** Do not write `Proof of Theorem 1` and assume the reader knows what Theorem 1 says. Restate it.
+1. **Do not restate what the main paper states.** Title each proof `Proof of Theorem~1 of the main paper` and start the argument. Restate a theorem only when the venue requires it. When the supplement proves a different form, state the difference and show how it gives the published result.
 
-2. **The supplement must redefine notation and assumptions it uses.** Either redefine inline or include a brief notation section at the start of the supplement.
+2. **No notation section.** Point to the main paper for its notation and assumptions ("Assumption 2 of the main paper"), and define a new object in the proof where it is first needed. A convention that several proofs need and the main text lacks may come first, in a sentence or two.
 
 3. **Avoid cross-references between main and supplement files.** Instead, use textual references that remain readable even when the cross-reference does not resolve:
    - In the main paper: "the full proof is given in Section A of the supplement" rather than `\ref{sec:proof}` to a label in the supplement
-   - In the supplement: "Theorem 1 (restated from the main paper)" rather than `\ref{thm:main}` to a label in the main paper
+   - In the supplement: "Theorem 1 of the main paper" rather than `\ref{thm:main}` to a label in the main paper
+   - The numbers are written by hand: recheck them against the compiled main paper after every renumbering
 
 4. **Compile the supplement as a separate document.** Use `\documentclass` again at the start of the supplement file, with the same class as the main paper. The supplement should produce its own title page (e.g., "Supplementary Material for `[paper title]`").
 
@@ -298,11 +299,11 @@ Recommended supplement preamble pattern:
 \author{[same authors as main paper]}
 \maketitle
 
-\section{Proof of Theorem 1}
-\label{sec:supp:thm1}
-\textit{Theorem 1 (from main paper).} [restate the theorem statement here]
-
-\textit{Proof.} [...]
+\section{Proofs of the main results}
+\label{sec:supp:proofs}
+\begin{proof}[Proof of Theorem~1 of the main paper]
+Fix $n$ and write ... [the first mathematical move]
+\end{proof}
 ```
 
 In the main paper, refer to supplement results textually:
@@ -313,9 +314,9 @@ together with additional technical lemmas, is given in Section S.1
 of the Supplement.
 ```
 
-In the supplement, do **not** write subsection headings like `\subsection{Proof of Theorem~\ref{thm:saturation}}` if `thm:saturation` is a label defined in the main paper. When the supplement compiles standalone, that `\ref` becomes `??` and the heading reads "Proof of Theorem ??". Instead, use a textual reference and (recommended) restate the theorem at the start of its proof. See `../stat-shared-references/stat-latex-audit.md` Step L.6 for a worked example of the bug and both correct patterns.
+In the supplement, do **not** write subsection headings like `\subsection{Proof of Theorem~\ref{thm:saturation}}` if `thm:saturation` is a label defined in the main paper. When the supplement compiles standalone, that `\ref` becomes `??` and the heading reads "Proof of Theorem ??". Instead, use a textual reference. See `../stat-shared-references/stat-latex-audit.md` Step L.6 for a worked example of the bug and the correct patterns.
 
-This pattern avoids LaTeX cross-reference fragility and ensures that the supplement can be downloaded and read on its own.
+This pattern avoids LaTeX cross-reference fragility and ensures that the supplement compiles and prints correctly on its own.
 
 ### Cross-Reference Discipline
 
@@ -548,12 +549,12 @@ Oracle    & $3.89$ (0.27) & $1.05$ (0.07) & $0.41$ (0.03) & $0.08$ (0.01) \\
 
 **Supplement:**
 - Short. Every section is pointed to from the main text, and every lemma is used by a main-text result's proof. A side result the main line does not need is cut, not parked here.
-- Organize proofs to mirror main body section numbers. Open directly with the first proof; no overview section.
-- In a separate (self-contained) supplement, each proof starts with the restated statement, and the main paper is referred to in words ("Theorem 1 of the main paper"), never by `\ref`.
+- Few formal results, main proofs first in main-text order, auxiliary arguments after them, and no rebuilt setup: "Fewer formal results", "Supplement layout" and "The supplement assumes the main text" in `../stat-shared-references/stat-theory-writing.md`. Open directly with the first proof.
+- In a separate supplement, title each main proof "Proof of Theorem 1 of the main paper" and refer to the main paper in words, never by `\ref`.
 - Cite standard tools by name instead of re-proving them (`../stat-shared-references/stat-theory-writing.md`, "Concise proofs").
 - Each proof compresses its verified proof package by "Concise proofs": the package keeps every calculation, the paper writes "a direct calculation gives" only for one the package holds, and no obligation is dropped.
 - Additional simulations and data analysis go after proofs, and only those the main text points to.
-- Write the supplement as a standalone document that imports the same math_commands.tex.
+- Write the supplement as a separately compiled document that imports the same math_commands.tex.
 
 ### Application Paper Section-by-Section Guidelines
 
@@ -989,7 +990,8 @@ mcp__codex__codex:
         - measured voice
         - reproducibility
         - main-supplement independence (no broken cross-references;
-          theorems restated in supplement; S-prefixed numbering)
+          proofs titled "Proof of Theorem 1 of the main paper"; main proofs
+          first; no rebuilt setup; S-prefixed numbering)
 
     (6) Figures and tables: assess captions for self-containment, check
         that no figure has a title inside it, and check for legend or
@@ -1100,7 +1102,7 @@ For the mechanical compile and reference checks below, read `../stat-shared-refe
 
 - [ ] All `\ref{}` / `\label{}` match within each file (main, supplement)
 - [ ] **No cross-references between main and supplement files** when `SUPPLEMENT_MODE = separate_self_contained` (use textual references like "Section S.1 of the Supplement")
-- [ ] **Supplement is self-contained**: every theorem, lemma, assumption it proves is restated; notation defined or imported via `math_commands.tex`
+- [ ] **Supplement assumes the main text**: no notation section and no restated theorem unless the venue requires it; each main proof titled "Proof of Theorem 1 of the main paper", its number checked against the compiled main paper; new objects defined at first use; macros imported via `math_commands.tex`
 - [ ] **Supplement compiles independently** from the main paper
 - [ ] **Supplement uses S-prefixed numbering** for theorems, equations, sections (Theorem S.1, Section S.2, etc.)
 - [ ] **LaTeX integrity audit passes**: no undefined references, no undefined citations, no missing image files, no HIGH/CRITICAL log warnings (run `latexmk -pdf -interaction=nonstopmode` and search for "Warning|Error|undefined|multiply|missing")
@@ -1167,8 +1169,8 @@ For the mechanical compile and reference checks below, read `../stat-shared-refe
 
 - [ ] All assumptions labeled and cross-referenced correctly
 - [ ] Rate comparison table present (theory papers)
-- [ ] **Theory draft check passes**: `python ../stat-shared-references/scripts/theory_polish_check.py --after-main main.tex --after-supplement supplement.tex --map POLISH_MAP.json --main-aux main.aux --supplement-aux supplement.aux` exits 0. Pass the map only for a separate supplement: its `relocations` link each main result to its restated proof (`{"thm:main": "supplement:thm:main-S"}`). Pass `--supplement-mode linked-appendix` when the supplement shares labels with the main file, and the compiled `.aux` files so printed pointers ("Section S.2") can be confirmed. Exit 0 is not the end: decide every REVIEW (an unconfirmed pointer, an announced extension the author must want) and act on the CANDIDATE style signals
-- [ ] Supplement organized with restated theorems
+- [ ] **Theory draft check passes**: `python ../stat-shared-references/scripts/theory_polish_check.py --after-main main.tex --after-supplement supplement.tex --map POLISH_MAP.json --main-aux main.aux --supplement-aux supplement.aux` exits 0. A supplement proof titled "Proof of Theorem 1 of the main paper" needs no map, only the freshly compiled `.aux`. Pass the map only when a main result is restated with its own label in the supplement: `relocations` link the two (`{"thm:main": "supplement:thm:main-S"}`). Pass `--supplement-mode linked-appendix` when the supplement shares labels with the main file, and the compiled `.aux` files so printed pointers ("Section S.2") can be confirmed. Exit 0 is not the end: decide every REVIEW (an unconfirmed pointer, an announced extension the author must want) and act on the CANDIDATE style signals
+- [ ] Supplement organized with main proofs first, auxiliary arguments after them, and a reason for each single-use lemma kept
 - [ ] Simulation tables have standard errors
 - [ ] Log-log rate verification plots present (if applicable)
 
@@ -1210,7 +1212,7 @@ For the mechanical compile and reference checks below, read `../stat-shared-refe
 - **Clean bib**. Only cited entries, complete metadata, proper entry types.
 - **Measured tone**. Statistics papers are more formal than ML conference papers.
 - **Backup before overwrite**. Never destroy existing work.
-- **Main and supplement are independent documents**. No cross-references between them; use textual references ("Section S.2 of the Supplement"). Each file compiles standalone. Restate theorems in the supplement.
+- **Main and supplement are independent documents**. No cross-references between them; use textual references ("Section S.2 of the Supplement"). Each file compiles standalone. The supplement assumes the reader has read the main paper and does not restate it.
 - **Positioning and claim audit is non-negotiable**. Before drafting front matter, build `CLAIM_SUPPORT_MAP.md`. After drafting, audit it. No positioning or technical claim ships without backing in `PRIOR_WORK_MATRIX.md`, `TECHNICAL_RISK_REGISTER.md`, and verified literature support. Read `../stat-shared-references/stat-positioning-and-claims.md`.
 - **Style discipline is non-negotiable**. Read `../stat-shared-references/stat-style-discipline.md` and apply during the clarity pass. Em-dashes cut to at most one. Body-prose parentheticals prohibited except for the whitelisted uses; colons and semicolons only at the published rate. Manual bold and italic prohibited except for first-defined technical term and venue-required math bold. AI templates, watchwords, and excessive bullets must all be removed.
 - **Figure discipline is non-negotiable**. Read `../stat-shared-references/stat-figure-design.md`. No titles in figures; legends do not overlap data; captions are self-contained.

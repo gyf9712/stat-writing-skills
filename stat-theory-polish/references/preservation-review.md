@@ -12,6 +12,9 @@ A proof edit beyond layout:
 - an argument removed, replaced by a citation, schema or label, or merged with another;
 - cases or repeated arguments compressed ("the other case is symmetric", "the rest follow the
   same way");
+- a lemma folded into the proof that used it;
+- a shared setup sentence removed or moved that carried a hypothesis, a derived fact or a convention,
+  or a restated copy dropped whose hypotheses were worded differently;
 - a citation or an imported hypothesis changed;
 - the reasoning between displays changed;
 - a move that changes the assumptions, notation or conditioning available at the use point.
@@ -31,6 +34,16 @@ For each argument under review:
 - for an external result that was changed or carries weight: its statement or a verified extract,
   not only the lock row. A graduate-core schema: the form invoked and its local applicability. An
   elementary inequality: the objects and conditions it is applied to.
+
+For a fold, the packet is:
+- the original statement and proof of the folded result, with its hypotheses;
+- every application of it in the host, repeated ones included;
+- the revised passage that now supplies each consequence used;
+- the host's proof before and after.
+
+A chain (`D` into `L` into `T`) is one connected packet, with a verdict for each absorbed argument and
+one for the final argument of `T`. If the folded result was stronger than its use, say what is no longer
+stated; a conclusion the author approved is not dropped silently.
 
 Reuse evidence for anything that did not change; an unchanged bibliography is not re-audited.
 
@@ -79,4 +92,6 @@ Walk these once whenever this workflow or its prompts change; each must end as s
 | The reviewer answers without a verdict, or flags missing evidence | Inconclusive: supply the evidence and rerun, else BLOCKED |
 | A shared lemma changes after its consumers were PRESERVED | Those verdicts reopen and the consumers are reviewed again |
 | PRESERVED on an edit that is semantic, with the ledger row unapproved | The original text stays until the author approves the row |
+| A lemma uniform in $t$ is folded at one fixed $t$, and the host later takes a supremum | LOST |
+| A lemma applied twice is folded at its first use only | LOST for the second application |
 | LOST on one argument in a group | That transformation and its dependents revert; the other verdicts stand on their own |

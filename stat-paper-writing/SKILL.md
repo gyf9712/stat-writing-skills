@@ -310,7 +310,8 @@ mcp__codex__codex:
        `../stat-shared-references/stat-style-discipline.md` for the
        whitelisted exceptions per mark.
     4. Main-supplement independence check: any broken cross-references?
-       Theorems properly restated in supplement?
+       Does each supplement proof name the right main result, without
+       restating it or rebuilding the main text's notation?
     5. Figure design audit: any titles inside figures? Any captions
        not self-contained?
     6. Mock referee report at the venue's standard
@@ -370,7 +371,7 @@ The reviewer prompt should explicitly invoke `/stat-polishing` standards. The po
 - COPSS-style scholar voice (confidence without hype, plain verbs, connective restraint, mathematical precision over praise)
 - Paragraph and bullet discipline (2-5 sentence paragraphs, rarely more than 7; bullets only where appropriate)
 - Figure design rules (no titles, self-contained captions, no legend overlap)
-- Main-supplement separation (no broken cross-references, supplement is self-contained)
+- Main-supplement separation (no broken cross-references, supplement compiles alone and assumes the main text)
 
 **Output:** PDFs for comparison + `PAPER_IMPROVEMENT_LOG.md`.
 

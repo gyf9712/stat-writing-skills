@@ -79,29 +79,28 @@ By Theorem~\ref{thm:saturation}, ...
 
 where `thm:saturation` is defined in the main paper, not the supplement. When the supplement compiles standalone (the canonical case for JASA, AoS, JRSS-B, Biometrika under `separate-self-contained`), the `\ref` resolves to `??` and the subsection heading reads "Proof of Theorem ??". Reviewers notice on first read.
 
-**Pattern A: textual reference.**
+**Pattern A: textual reference (default).**
 
 ```latex
-\subsection{Proof of Theorem~1 (Post-Policy Saturation)}
-\begin{proof}
-By Theorem 1 of the main paper, ...
+\begin{proof}[Proof of Theorem~1 of the main paper]
+Fix $n$ and write ...
 \end{proof}
 ```
 
-The theorem number is written as text. Standalone-compile-clean. The trade-off is that if the main paper's numbering changes during revision, the supplement's textual references must be updated manually.
+The theorem number is written as text, so the supplement compiles cleanly alone, and the proof starts with its first move. `theory_polish_check.py` credits a proof with exactly this title to the main theorem when it is given the freshly compiled main `.aux`. If the main paper's numbering changes during revision, update the textual references; the checker reports a number that no longer resolves.
 
-**Pattern B: restate the theorem.**
+**Pattern B: restate the theorem (only when the venue requires it).**
 
 ```latex
-\subsection{Proof of Theorem 1 (Post-Policy Saturation)}
-\textit{Theorem 1 (restated from the main paper).} ...full statement...
-
-\begin{proof}
+\begin{theorem}[Theorem 1 of the main paper]\label{thm:saturation-S}
+...full statement...
+\end{theorem}
+\begin{proof}[Proof of Theorem~\ref{thm:saturation-S}]
 ...
 \end{proof}
 ```
 
-The theorem is restated at the start of its proof. The supplement is readable on its own. This is the most reviewer-friendly pattern and is recommended for theorems whose statements are short.
+Record the pair under `relocations` in `POLISH_MAP.json`. The reader has already read the statement, so this pattern spends space without adding information unless the venue asks for it.
 
 ## Severity semantics
 

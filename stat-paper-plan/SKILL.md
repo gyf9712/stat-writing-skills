@@ -821,8 +821,8 @@ For `SUPPLEMENT_MODE = linked_appendix` (default for Biostatistics, COLT, ALT): 
 
 The rest of this subsection describes the more demanding `separate_self_contained` case.
 
-- Decide what goes in the main body and what goes in the supplement during planning, not during writing. Moving a proof from main to supplement after writing usually requires restating the theorem.
-- The supplement must be self-contained. The plan should identify which theorems, assumptions, and notation will need to be restated at the start of the supplement.
+- Decide what goes in the main body and what goes in the supplement during planning, not during writing.
+- The supplement compiles alone but assumes the reader has read the main paper: plan no notation section and no restated theorems unless the venue requires them. Plan few formal results, with the main proofs first and the auxiliary arguments after them (`stat-theory-writing.md`, "Fewer formal results", "Supplement layout", "The supplement assumes the main text").
 - Cross-references between main and supplement are fragile. Plan for textual references ("Section S.2 of the Supplement") rather than `\ref` cross-file links.
 - For application papers, the supplement is often substantial (20-40 pages). Plan its organization: §A Detailed data and preprocessing, §B Proofs, §C Additional simulations, §D Additional analyses, §E Reproducibility.
 - For theory papers, plan the main line: every supplement unit must be used by a main-result proof, and every supplement section pointed to from the main text (`stat-theory-writing.md`, "One main line"). Plan a main-text sketch only for a theorem whose key idea is new and that the reader needs to trust or use the result.
@@ -835,8 +835,8 @@ When planning, write down the supplement structure explicitly:
 
 | Section | Content | Pages (est.) |
 |---------|---------|--------------|
-| S.1 | Proofs of main results (Theorems 1-3 restated) | 8-12 |
-| S.2 | Proofs of technical lemmas | 5-8 |
+| S.1 | Proofs of main results (Theorems 1-3), in main-text order | 8-12 |
+| S.2 | Auxiliary results used by several proofs | 5-8 |
 | S.3 | Additional simulation studies | 4-6 |
 | S.4 | Additional data analysis [for application papers] | 4-6 |
 | S.5 | Reproducibility and software details | 2-3 |

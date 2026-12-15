@@ -69,7 +69,7 @@ The Big Four statistics journals (JASA, Annals of Statistics, JRSS-B, Biometrika
 4. **Substantive contribution.** A result that is technically novel but practically uninteresting is hard to publish; a result that is practically interesting but technically vague is also hard to publish.
 5. **Measured voice.** No hype, no inflation. Achievements are stated in technical terms.
 6. **Reproducibility.** Methods sections are detailed enough for replication; data and code availability are addressed.
-7. **Independent supplement.** Main and supplement are independent PDFs; the supplement is self-contained.
+7. **Independent supplement.** Main and supplement are independent PDFs; the supplement compiles alone and assumes the reader has read the main text.
 
 When polishing, evaluate the prose against these standards. Polishing is not just sentence smoothing; it is alignment with the venue's expectations.
 
@@ -298,8 +298,8 @@ For detail, read `../stat-shared-references/stat-style-discipline.md`, especiall
 For most statistics journals (JASA, AoS, JRSS-B, Biometrika, AOAS), main and supplement are independent PDFs. The polisher should check:
 
 - The supplement does not depend on `\ref` to labels in the main paper
-- Theorems proved in the supplement are restated at the start of the proof
-- Notation used in the supplement is either redefined or imported via `math_commands.tex`
+- Each main proof is titled "Proof of Theorem 1 of the main paper" with the right number; a theorem is restated only when the venue requires it (`../stat-shared-references/stat-theory-writing.md`, "The supplement assumes the main text")
+- TeX macros are imported via `math_commands.tex`; the mathematical notation of the main paper is used without explaining it again, and a new object is defined where it is first needed
 - Cross-references between files are textual ("Section S.2 of the Supplement", "Theorem 1 of the main paper") not LaTeX cross-refs
 
 If the polisher finds broken cross-file references, flag them as CRITICAL issues.

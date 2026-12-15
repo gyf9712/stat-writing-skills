@@ -65,13 +65,16 @@ never longer.
 **0. Baseline.** Identify the active sources (every `\input` resolves; reconcile conditional or
 generated inputs by hand), whether the supplement is separate or a linked appendix, and the build
 command. Copy every manuscript `.tex` file into `polish_backup/<YYYYMMDD-HHMM>/`, keeping the
-directory layout, before the first build or edit. Then build once and keep the warnings and PDFs. If
-the inventory cannot be made complete, the affected work is BLOCKED.
+directory layout, before the first build or edit. Then build once, keep the warnings and PDFs, and copy
+the `.aux` files into the backup. If the inventory cannot be made complete, the affected work is BLOCKED.
 
 **1. Index and trace.** Run `proof_index.py` on the snapshot for the inventory and the proof
 attribution: on each document alone when the supplement is separate (a label reused in the other
 document can hide a cycle), on both together for a linked appendix. Pick the scope: by default every
 main-text result and its proof, then the supplement. Read `PROOF_ARCHITECTURE.md` if it exists.
+`proof_index.py` sees one document, so for a supplement proof titled by a printed number ("Proof of
+Theorem 1 of the main paper", "Proof of Lemma S.2") ignore the owner it guesses:
+`theory_polish_check.py` settles those through the fresh `.aux` files.
 
 ```powershell
 $PI = "C:\Users\yguo12\.claude\skills\stat-shared-references\scripts\proof_index.py"
@@ -91,8 +94,8 @@ and verbal handles that other proofs use. Write one row per affected use in the 
 |---|---|---|---|
 
 `POLISH_MAP.json` stays the record of what was done; reconcile the two in the report. Make no
-removal the map cannot represent: a lemma that would become an equation or fold into its one
-consumer stays a lemma, compressed where it stands.
+removal the map cannot represent. A lemma may be folded only under the `folds` contract (Step 3);
+turning a lemma into a bare equation is not supported.
 
 **2. Statement pass, result by result.** Apply the register's statement rules and its per-theorem
 micro-check (a)–(e). The common edits:
@@ -108,17 +111,37 @@ Classify every edit as layout-only or semantic. For a semantic edit, apply the f
 pass (`references/formal-statement-pass.md`).
 
 **3. Proof pass, proof by proof.** Apply "Full proofs", "Human proof structure" and "Concise
-proofs". Compress a unit where it stands before moving what remains; a move, or fewer numbered
-results, is not a saving. Cut first: re-proofs of standard tools, supplement units for corollaries and analogous
-results, re-derivations of earlier displays, restatements in a linked appendix, opening
-narration, recaps. Then restructure: prose transitions for bullet lists and bare `Step k` labels,
+proofs". Compress a unit where it stands before moving what remains; a move is not a saving. Cut
+first: re-proofs of standard tools, supplement units for corollaries and analogous results,
+re-derivations of earlier displays, restatements of main-text results, opening narration, recaps. Then restructure: prose transitions for bullet lists and bare `Step k` labels,
 one logical unit per display, a lemma only where it pays (follow `EXTRACT` rows). Compare with the
 observed numbers there (CFQY median: lemma proofs 15 lines, main proofs 37); they are guidance,
 not caps.
 
+Then the supplement as a whole, under "Fewer formal results", "Supplement layout" and "The supplement
+assumes the main text" in `stat-theory-writing.md`:
+- *Results.* List every appendix or supplement result with its consumers, and decide for each: keep,
+  cite, cut, merge or fold. Give one line of reason for each single-use result kept. Folding is the
+  default for a single-use result, not a duty.
+- *Order.* Main proofs first, auxiliary arguments after them.
+- *Setup.* For each sentence of shared setup decide: point to the main text, move to the first use, or
+  delete. Removing a sentence that carries a hypothesis, a derived fact or a convention goes to the
+  preservation review. Report any shared setup kept, with its reason.
+- *Report* the number of formal results before and after (`formal_result_count`).
+
 Record in `POLISH_MAP.json`:
 - `renames`: every label change;
-- `relocations`: every main result whose proof lives in a separate supplement;
+- `relocations`: every main result whose proof sits at a restated, labeled copy in a separate
+  supplement. A proof titled "Proof of Theorem 1 of the main paper" needs none: the checker credits it
+  through the compiled main `.aux`;
+- `unrestated`: every restated copy of a main-text result, assumption or definition that was dropped,
+  mapped to the original. The statements and their hypotheses must agree, and a result's proof stays in
+  the supplement under that title. Point every other use to the main text, in words
+  that say "of the main paper";
+- `folds`: every auxiliary result absorbed by the one proof that used it, mapped to its immediate
+  consumer, both named as before the polish. The consumer's final proof must still use every input of
+  the folded proof directly. `D -> L -> T` is two entries and is accepted or rejected as a whole. A
+  folded result, its host and its inputs take no cut, split or replacement in the same pass;
 - `replacements`: every appendix or supplement auxiliary unit deleted in favour of another label,
   a citation (`by: citation`, a lock site; run the check with `--lock`) or a whitelisted schema
   (`by: schema`, a name from `SCHEMA_WHITELIST`). A citation or schema also needs
@@ -133,6 +156,8 @@ Record in `POLISH_MAP.json`:
  "relocations": {"thm:main": "supplement:thm:main-S"},
  "replacements": {"supplement:lem:hoeffding": {"by": "schema", "target": "Hoeffding",
                                                "package_obligation": "PROOF_PACKAGE_thm1.md#O3"}},
+ "unrestated": {"supplement:thm:rate-S": "main:thm:rate"},
+ "folds": {"supplement:lem:remainder": "supplement:thm:main-S"},
  "cuts": {"supplement:lem:subg": "unused extension to sub-Gaussian noise"},
  "splits": {"thm:main": ["cor:consistency", "cor:mean"]}}
 ```
@@ -153,15 +178,22 @@ than a few lines goes to `/proof-writer`.
 - `section_pointer_unverified`: compile, then pass the `.aux`.
 - `relocation_unverified`, `replacement_*`: correct the map entry or the package reference, use an
   existing admissible lock row, or keep the unit and report the citation candidate.
+- `fold_invalid`, `unrestated_invalid` (FAIL): restore the result, or correct the proof or the map.
+  `fold_unverified`, `unrestated_unverified`: settle the named use in the preservation review.
+- `proof_title_unresolved`, `baseline_proof_uncertain`: compile, pass the `.aux` of that side, and give
+  the proof the exact title "Proof of Theorem 1 of the main paper".
+- `technical_before_main_proofs`: move the auxiliary proof after the main ones, or record why the
+  reader needs it earlier.
 - `ref_type_mismatch` (FAIL): correct the result word before the `\ref`.
 - `counted_scope_changed`: reconcile the theory text that crossed into or out of the counted
   region before calling the difference a saving. The check is a heuristic; Step 7 reconciles moved
   theory text even when it is silent.
 
-CANDIDATE findings are style signals; fix them where the rules agree.
+CANDIDATE findings are style signals; fix them where the rules agree. `fold_candidate` lists the
+single-use results: each ends as a fold or as a kept result with its reason.
 
 ```powershell
-uv run python "C:\Users\yguo12\.claude\skills\stat-shared-references\scripts\theory_polish_check.py" --before-main polish_backup/<stamp>/main.tex --after-main main.tex --before-supplement polish_backup/<stamp>/supplement.tex --after-supplement supplement.tex --map POLISH_MAP.json --register PROOF_ARCHITECTURE.md --lock papers/<project>/cited_results.lock.md --main-aux main.aux --supplement-aux supplement.aux
+uv run python "C:\Users\yguo12\.claude\skills\stat-shared-references\scripts\theory_polish_check.py" --before-main polish_backup/<stamp>/main.tex --after-main main.tex --before-supplement polish_backup/<stamp>/supplement.tex --after-supplement supplement.tex --map POLISH_MAP.json --register PROOF_ARCHITECTURE.md --lock papers/<project>/cited_results.lock.md --main-aux main.aux --supplement-aux supplement.aux --before-main-aux polish_backup/<stamp>/main.aux --before-supplement-aux polish_backup/<stamp>/supplement.aux
 ```
 
 Pass `--supplement-mode linked-appendix` when the appendix shares labels with the main file;

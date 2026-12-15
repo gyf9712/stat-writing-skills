@@ -501,12 +501,13 @@ lines, Yu–Chen's 277; Yu–Chen's proofs total 1.36 of its body).
 - **A corollary or analogous result costs one main-text sentence** that supplies the inference:
   the substitution or symmetry, and why it applies. Put it in a `proof` environment when the
   result needs one. It gets no supplement unit.
-- **Compress before moving.** Remove redundancy where it stands, then move what remains; a move or
-  fewer numbered results is not a saving. Merge results only when the combined argument reads more
-  clearly and keeps each consequence its consumers use.
+- **Compress before moving.** Remove redundancy where it stands, then move what remains. Fewer
+  formal results is a goal of its own ("Fewer formal results"); it does not replace the length
+  rule, and a move is neither. Merge results only when the combined argument reads more clearly and
+  keeps each consequence its consumers use.
 - **Reuse displays across proofs** when their hypotheses and scope carry over: start from
   equation (S.3) of an earlier proof instead of re-deriving it. A short repetition is fine when it
-  reads better. Keep the unit count low, but honour `EXTRACT` rows in the register.
+  reads better.
 - **Symmetric case**: do one case, give one sentence naming the symmetry (replace $Z_i$ by $-Z_i$),
   and show only the display that changes.
 - **Repeated work**: bound one representative entry or term and say the rest follow the same way.
@@ -521,16 +522,56 @@ lines, Yu–Chen's 277; Yu–Chen's proofs total 1.36 of its body).
   continuous mapping) are only named. Re-prove a published result only when the paper needs a
   variant that no source supplies, such as one in the paper's own norms.
 
-**Supplement layout.** The CFQY order is one good option: one notation paragraph; the auxiliary
-statements under one framing sentence; the main proofs in main-text order; the auxiliary proofs.
-Whatever the order:
-- Open with the essential notation and, when the supplement is long, a short guide to where each
-  main result is proved. That guide serves the document; a proof still opens with its first move.
-- Give the main proofs in main-text order where the dependencies allow.
-- State a substantive auxiliary result near its first use, or group shared ones together; defer
-  long technical detail to the end when the main argument reads without it.
-- Avoid unnecessary prerequisites: a proof that needs no sampling or asymptotic machinery is
-  written without it.
+### Fewer formal results
+
+Reach the main theory with few formal results. In an appendix or supplement each lemma, proposition
+or corollary earns its place:
+- **Keep** one that more than one proof uses, that isolates a distinct or new idea, that separates
+  cases or hypotheses, or that makes the main proof easier to follow. An `EXTRACT` row in the
+  register stays.
+- **Fold** one that a single proof uses, by default, when its argument fits there naturally: the
+  claim becomes a sentence or a display of that proof.
+- The ways down, in order: cite a standard tool; cut a side branch; merge results with one argument;
+  fold. No count is prescribed.
+- Moving a lemma to the main text, relabelling it as a remark, gluing unrelated claims into one
+  statement, or dropping a label reduces nothing.
+
+### Supplement layout
+
+The order serves a reader who wants the main proofs first:
+1. **Open with the first proof.** A shared convention comes before it only when several proofs need
+   it and the main text lacks it. A long supplement may add a short guide to where each main result
+   is proved.
+2. **Main proofs**, in main-text order where the dependencies allow.
+3. **Auxiliary arguments after them**, shared ones grouped. When the reader needs one earlier to
+   follow a main proof, state it there concisely and defer its proof, or state the exact consequence
+   used with a forward reference.
+4. Extra simulations, data analysis and announced extensions follow.
+
+No section title is prescribed. CFQY is a model for proof length, not for this order: it puts its
+notation and auxiliary statements first.
+
+### The supplement assumes the main text
+
+A separate supplement is an independent file, not a document for an independent reader: it compiles
+alone, and its reader has read the paper. A linked appendix follows the same rules with `\ref`.
+- **No standing setup.** Do not open with a section that rebuilds notation, models, estimators or
+  assumptions. Point to the main text ("Assumption 2 of the main paper", "the estimator in (2.3) of
+  the main paper"), and define a new object inside the proof where it is first needed.
+- **A derivation is not notation.** An expansion, identity or bound derived in a setup passage moves
+  to the proof step that uses it, or goes if the main text has it. If several proofs use it, keep it
+  where each can cite it: a numbered display or a shared result.
+- **No restatement by default.** Title the proof "Proof of Theorem 1 of the main paper" and make the
+  first mathematical move. Restate a statement only when the venue requires it. When the supplement
+  proves a different form, state the difference and show how it gives the published result.
+- **Introduce locally.** Bring in each symbol at the step that needs it, and give the reason for
+  each non-obvious step there.
+- **Keep the force of what is removed.** A setup sentence can carry a quantifier, a dependence on
+  $n$, a convention, an ambient space, a simultaneous event or an exclusion ("no closedness is
+  assumed"). A pointer must name the same object under the same hypotheses. Before moving or deleting
+  a shared fact, trace every proof that uses it.
+
+A proof still never uses sampling or asymptotic machinery it does not need.
 
 ### One main line
 
@@ -549,8 +590,9 @@ The main-text results are the main line, and everything in an appendix or supple
 
 `scripts/theory_polish_check.py` checks this. A draft is checked alone
 (`--after-main main.tex --after-supplement supplement.tex`, plus `--map` with `relocations` for a
-separate supplement); a polish is checked against its snapshot (`/stat-theory-polish`). An unused
-unit, or an unpointed section with a printed number, is a FAIL.
+separate supplement, and the compiled `--main-aux`, which lets a proof titled "Proof of Theorem 1 of
+the main paper" be credited to that theorem); a polish is checked against its snapshot
+(`/stat-theory-polish`). An unused unit, or an unpointed section with a printed number, is a FAIL.
 
 ## Remark Patterns
 
