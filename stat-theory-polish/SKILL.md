@@ -3,7 +3,7 @@ name: stat-theory-polish
 description: Polish the readability of existing theorem statements and proofs in a statistics or ML-theory manuscript so they read the way an expert human writes for JASA, AoS, JRSS-B or Biometrika, without changing the mathematics and without making them longer: a polish never lengthens the theory text, and every supplement item must serve the main line. Statements open with their hypotheses and display the conclusion, one claim per main-text result. Proofs open with their first real move, run in paragraphs that each close one obligation, cite standard tools by name instead of re-proving them, reuse earlier displays instead of re-deriving, separate the standard from the new, close at the target display, and keep every proof obligation discharged. Also owns the formal-statement pass (equivalence-preserving formalization). Use when the user says "polish theorems", "polish proofs", "proof readability", "make the proofs read like a human wrote them", "理论可读性", "证明可读性", "润色定理", "润色证明", or after stat-paper-write drafts the theory section or supplement.
 version: 1.1.0
 author: stat-skills
-allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, Agent, mcp__codex__codex, mcp__codex__codex-reply
+allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, Agent, WebSearch, WebFetch, mcp__codex__codex, mcp__codex__codex-reply
 ---
 
 # Theorem and Proof Readability Polish
@@ -44,7 +44,7 @@ never longer.
   named citation discharges the same obligation; the proof package keeps the derivation. A stated
   conclusion (a result, a stronger form of one, a negative result, an announced extension) leaves
   the paper only with the author's explicit approval, even when nothing uses it; an unused
-  derivation is cut freely. Record every rename, relocation and replacement in `POLISH_MAP.json`.
+  derivation is cut freely. Record every label change, relocation and replacement in `POLISH_MAP.json`.
 - **Known results follow the register** (`../stat-shared-references/proof-architecture-register.md`).
   A whitelisted standard tool (`proof-strategy.md`) is cited by name and its re-proof deleted.
   Otherwise: `IMPORT` (with its lock row), the citation replaces the re-derivation only;
@@ -133,8 +133,12 @@ micro-check (a)–(e). The common edits:
   drop one; if the main line does not need it, flag it for the author.
 - Add an interpretation after a result only if none exists and it says what the statement cannot.
 
+Apply Layer 3 of `../stat-shared-references/stat-notation-audit.md` to names in statements and proofs.
+Route renames of formal objects through `references/formal-statement-pass.md`, cosmetic ones included.
+A concept rename leaves LaTeX labels unchanged; a label change goes in `POLISH_MAP.json`.
+
 Classify every edit as layout-only or semantic. Layout-only edits of this step are applied
-directly. A semantic edit, and any pass the author asks for to bring statements to the venue's
+directly, except formal-object renames, which follow the pass above. A semantic edit, and any pass the author asks for to bring statements to the venue's
 register, runs the formal-statement pass (`references/formal-statement-pass.md`) with its gates.
 
 **3. Proof pass, proof by proof.** Apply "Full proofs", "Human proof structure" and "Concise

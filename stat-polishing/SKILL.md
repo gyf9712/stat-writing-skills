@@ -56,7 +56,7 @@ These files are reference support. Open them after the section's rhetorical job 
 | `../stat-shared-references/stat-codex-dialogue.md` | **Read before any Codex MCP call.** Dialogue discipline: when to accept, when to push back via `mcp__codex__codex-reply`, when to log disagreement, common areas where Codex is right or wrong, convergence test, documentation expectations. |
 | `../stat-shared-references/stat-latex-audit.md` | **Read before the mechanical audit pass.** Template conformance check (documentclass, packages, font, line spacing, margins, bibliography style, venue-required blocks, anonymization) and LaTeX integrity check (undefined references, undefined citations, missing image files, broken cross-file references, log warnings). |
 | `../stat-shared-references/stat-reproducibility-audit.md` | Read before final submission. Big Four expectations on data and code availability, reproducible simulations, venue-specific reproducibility artifacts (JASA ACC, Biostatistics D/C/R, AOAS replication code, Biometrika supplementary code). Includes the three submission statements (data availability, code availability, reproducibility). |
-| `../stat-shared-references/stat-notation-audit.md` | Read before final compile. Two-layer audit: every symbol defined on first use, every acronym either standard or defined. Discipline against homemade method acronyms, especially for Biometrika. Also the cross-reference drift audit for the formal-statement pass. |
+| `../stat-shared-references/stat-notation-audit.md` | Run Layer 3 (terminology) before Step 7 and Layers 1 and 2 (symbols and acronyms) before final compile. Also the cross-reference drift audit for the formal-statement pass. |
 | `../stat-shared-references/equivalence-ledger-protocol.md` | **Read before any edit to a theorem statement** (the formal-statement pass itself now runs in `/stat-theory-polish`). Governs equivalence-preserving formalization of assumptions, definitions, theorem/lemma statements: the standing refusal condition (never formalize to look deeper), the precision-vs-decoration discriminator, the use-test, venue-register calibration, the two-tier gate (cosmetic cluster vs semantic per-atomic-claim), the equivalence ledger schema, and the proofcheck depth split. Shipped by the `stat-theory-skills` repo (it shares the silent-semantic-change ontology) and installed with these references in `~/.claude/skills/stat-shared-references/`. |
 
 ## Big Four Standards
@@ -417,6 +417,8 @@ The order matters. Polishing prose on top of an overclaim makes the overclaim mo
     - **Theorem packaging.** Flag theorems whose assumptions, quantifiers, regimes, or special cases are scattered across the statement instead of being packaged cleanly in an assumption block, theorem preamble, or short remark.
     - **Interpretive handoff.** Flag a main-text definition or theorem the reader cannot place without a brief prose handoff (what it buys them, how to read it). Do not flag auxiliary lemmas, or results whose role the surrounding text already makes clear: commentary is added only when it says what the statement cannot.
 
+**Terminology audit.** Run Layer 3 of `../stat-shared-references/stat-notation-audit.md`. Put the coverage line before the first cluster in `REVISION_PLAN.md`, or in the response when no plan is needed. Group proposed renames under Step 7's existing rules.
+
 7. **REVISION_PLAN.md gate (author approval required before applying changes).** Before applying any nontrivial edits, write `REVISION_PLAN.md` and obtain author approval. Approval is cluster-level by default, not line-level. Do not apply a cluster until its status is `APPROVED`. When no one can approve (a non-interactive or delegated run), the task request is the approval for clusters inside its scope: mark them `APPROVED`, write `approved by the task request; no interactive approval` in their Application notes, and leave `PENDING` any cluster that would or might change a claim's meaning or boundary, or mixes such edits with others, listing it under `Author check needed:`.
 
     Clustering rules:
@@ -434,6 +436,8 @@ The order matters. Polishing prose on top of an overclaim makes the overclaim mo
     ## Approval Rule
     No manuscript edits are applied until one or more clusters below are approved, by the author or, when no one can be asked, by the task request (Step 7).
     Approval is cluster-level by default. If the author requests partial acceptance inside a cluster, mark that cluster `SPLIT_REQUESTED`, re-cluster it, and resubmit it for approval.
+
+    Terminology checked: [Layer 3 coverage line]
 
     ## Cluster 1: [short action-oriented header]
     - Scope: [section(s), theorem(s), figure(s), bib entries, or files affected]
@@ -595,7 +599,10 @@ mcp__codex__codex:
     section openers, commentary after results, numerical-section
     narration, discussion, and terminology. Name each departure and
     the pattern it departs from. Do not cite or imitate a specific
-    paper from memory.
+    paper from memory. Independently check for needless
+    names, invented codes and misleading technical usage. Support
+    field-usage claims with an inspected source and locator, or say
+    "usage not confirmed".
 
     (D) Template conformance.
 

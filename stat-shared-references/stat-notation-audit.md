@@ -1,4 +1,4 @@
-# Notation and Abbreviation Audit for Statistics Papers
+# Notation, Abbreviation and Terminology Audit for Statistics Papers
 
 Use this reference when finalizing the notation in a Big Four submission. Undefined notation and homemade acronyms are among the most common minor-concern items in Big Four referee reports, and the easiest to fix before submission. Biometrika is especially hostile to method acronyms; AoS and JRSS-B share the discipline; JASA is somewhat looser but still expects standard notation.
 
@@ -8,11 +8,12 @@ Use this reference when finalizing the notation in a Big Four submission. Undefi
 - When the manuscript has been written by multiple coauthors and notation has drifted
 - When the main paper and the supplement have been written at different times
 - During `stat-polishing` if the user reports that the paper uses inconsistent symbols
+- When a pass introduces, keeps or renames a named concept (Layer 3)
 - During `stat-paper-write` if the math is being introduced for the first time and the notation choices have not been audited
 
-## Two Audits
+## Three Audits
 
-The notation audit has two layers.
+The audit has three layers. Layer 3 runs before edits are planned; Layers 1 and 2 run before the final compile.
 
 ### Layer 1: every symbol defined on first use
 
@@ -25,6 +26,51 @@ The list is the artifact; reviewers do not see it, but the author uses it to cat
 Statistics journals accept a small set of standard acronyms (MLE, MCMC, GLM, MSE, OLS, IID, RV, CDF, PDF, KL, ROC, AUC, MAR, MNAR, NPMLE, EM, EE, GEE, ARMA, MA, AR, RKHS, SVD, PCA, ICA, NMF, ANOVA, MANOVA, FDR, FWER). Anything outside this set, and especially method names invented for the paper, should be examined.
 
 Biometrika's house style discourages new method acronyms. AoS, JRSS-B, and JASA are slightly more lenient but still treat method acronyms as a presentation choice, not a default. Application journals (AOAS, Biostatistics) tolerate domain acronyms when they are the standard term in the field.
+
+### Layer 3: terminology
+
+Read for meaning. List the named concepts in the material in scope, with their variants: objects,
+conditions, quantities, effects, methods, stages and codes, in prose, statements, figures, captions
+and supplement. Include familiar words whose technical sense matters.
+
+For each name ask:
+
+1. Does the relevant statistical or applied literature use the full name in this sense? Check
+   compounds such as "X simulation" and "X submodel" as a whole. Does the manuscript use the name
+   consistently?
+2. Would an established equivalent or a plain description serve better?
+
+**Evidence.** Start with the nearest sources already read, usually the paper's own core references.
+Open them, and search for further ones, for every topic-specific name, starting with those in the title,
+abstract and main results and those you propose to replace. Generic statistical vocabulary needs a
+source only when its use here is in doubt. A statement about field usage gives the source, the
+location and the meaning observed there. One occurrence establishes usage in that source, not
+consensus. Never cite usage from memory, and never infer coinage from a failed search. When evidence
+is unavailable or usage varies, say so.
+
+**Choice.** Prefer an established equivalent; keep the manuscript's wording when it is equally
+suitable. Otherwise describe the object plainly. Give a genuinely new object a short descriptive name
+only when repeated use warrants it, and define it at first use. Flag unnecessary metaphors, opaque
+shorthand and invented stage codes. Prefer a plain description when it conveys the same meaning more
+clearly, even if field usage is unconfirmed. Keep useful numbering, established domain codes and
+distinctions between related objects. Treat calibration-table replacements as suggestions subject to
+mathematical equivalence.
+
+**Report** in the calling skill's existing output.
+
+- Findings give the location, wording, reason with evidence, and proposed wording or question.
+- For drafting and polishing, include one coverage line listing the retained topic-specific names,
+  each with a source and locator, "new in this paper, defined at [location]", or "usage not
+  confirmed", with what was searched or why no search was possible. Leave generic vocabulary out.
+  Group names that share evidence. If there are none, say so.
+- Mock review reports concerns only.
+
+**Apply.** Respect explicit naming decisions by the author and names already used in correspondence
+with referees; flag a conflict with meaning or established usage instead of renaming. Preserve
+quotations, bibliographic titles, labels and code identifiers. A rename preserves mathematical
+meaning: route renames of formal objects to `stat-theory-polish`, and flag uncertain equivalence for
+the author. Apply an approved rename to every variant in scope, including visible figure text, then
+search for leftovers, and report uses that lie outside the scope or could not be inspected.
 
 ## The Symbol Inventory
 
@@ -67,12 +113,7 @@ The Big Four naming convention for a new method is:
 - A formal mathematical definition with a single symbol (`$\hat\theta_n$`, `$\hat{f}_h$`)
 - No acronym
 
-If an acronym is unavoidable (the method is the centerpiece, the paper will be cited often, the descriptive phrase is unwieldy), the rule is:
-
-- The acronym is defined on first use in the abstract or introduction
-- The full descriptive phrase is also used at the same location
-- The acronym is short (three to four letters)
-- The acronym is not a contrived backronym
+Where the venue and house rules permit a new method acronym, use one only for a central method whose descriptive name is unwieldy. Choose a short, non-contrived acronym and define it with the full name at first use in the introduction. Keep nonstandard acronyms out of the abstract.
 
 `DRAKE` is contrived; the acronym is doing branding work rather than abbreviation work. `ABKE` (`adaptive boosting kernel estimator`) is also contrived. By contrast, `EM` (`expectation-maximization`), `GEE` (`generalized estimating equations`), and `BART` (`Bayesian additive regression trees`) earned their acronyms by becoming standard.
 
@@ -110,7 +151,7 @@ Avoid hand-rolled bold or italic for emphasis; rely on the math typeface convent
 
 ## Audit Checklist
 
-Run after the manuscript is feature-complete and before the final compile.
+For Layers 1 and 2. Run after the manuscript is feature-complete and before the final compile.
 
 - [ ] Every symbol used in the abstract is defined in the abstract or is a standard symbol the venue accepts
 - [ ] Every symbol used in the introduction is either standard or defined inline
@@ -121,7 +162,7 @@ Run after the manuscript is feature-complete and before the final compile.
 - [ ] Subscript scheme is consistent: same decoration carries the same meaning throughout
 - [ ] Vector/matrix typeface follows the venue's convention (bold for ASA, plain for Biometrika; check `stat-venue-checklists.md`)
 - [ ] Every acronym is either standard (in the list above) or defined on first use with the full phrase
-- [ ] No homemade method acronyms remain unless the contribution is the method itself and the acronym is short and non-contrived
+- [ ] Any new method acronym satisfies the venue and house rules and the conditions under "Discipline for New Method Names"
 - [ ] No in-text `w.r.t.`, `s.t.`, `i.f.f.`, `e.g.`, `i.e.` outside parentheses (spell out in body prose)
 - [ ] No undefined symbols introduced in figures or tables that are not in the body
 - [ ] Notation introduced in the body is not silently redefined in the supplement
@@ -141,10 +182,11 @@ When in doubt, expand on first use and explain the acronym. The cost of expansio
 
 Wired consumers (skills whose SKILL.md points here):
 
-- `stat-polishing`: the final audit pass
-- `stat-theory-polish`: the formal-statement pass's cross-reference drift audit
-- `stat-paper-write`: the notation-consistency line of Step 8 Final Checks
+- `stat-polishing`: Layer 3 before the Step 7 plan; Layers 1 and 2 in the final audit pass
+- `stat-theory-polish`: Layer 3 for names in statements and proofs; the formal-statement pass's cross-reference drift audit
+- `stat-paper-write`: Layer 3 when a name is introduced; the notation and terminology line of Step 8 Final Checks
+- `stat-mock-review`: Layer 3 for the central terms (Step 3)
 
-Also useful — but not currently wired — when listing notation conventions in `PAPER_PLAN.md` (`stat-paper-plan`) and as a minor-concern check in `stat-mock-review` (an undefined symbol in the abstract is a major concern). Wire those only on demonstrated need; do not restate this file's rules elsewhere.
+`stat-paper-plan` may also use this reference when listing notation conventions in `PAPER_PLAN.md`. Keep the audit rules here.
 
 When a symbol or acronym audit fails late in the pipeline, the fix is local. The cost of running the audit early is one hour; the cost of skipping it is a referee report point per undefined symbol.

@@ -330,9 +330,11 @@ This generalizes the homemade-method-acronym rule beyond acronyms to *all* coina
 | "we call this the *informativeness gap*" (for a plain difference of risks) | "the difference in risk between the two estimators" |
 | "the *harmonization effect*" | describe the mechanism: "the variance reduction from pooling the two samples" |
 | "our *alignment principle*" | state the condition: "the requirement that the score functions share a common direction" |
+| "the *trust budget*" (for a bound on the bias correction) | "the bound on the bias correction" |
+| "validation stages T1 to T4" (invented shorthand) | name the actual validation stages by what each checks |
 | "the *proposed estimator*, which we term MERGE" | "the proposed estimator" (name it descriptively, or not at all until it recurs) |
 
-De-jargonize as the default: when a sentence carries an invented technical noun, ask whether a standard term or a description of the actual mechanism says the same thing more plainly. If so, use that. The reader should meet new vocabulary only when a genuinely new object recurs often enough to need a short handle, and then it is named descriptively and defined at first use, not coined for effect. The mechanics of the sole legitimate exception — naming a genuinely new method or estimator — live in the "Discipline for New Method Names" section of `stat-notation-audit.md`; prefer a descriptive phrase, and let the formal definition, not the label, carry the novelty.
+Use a descriptive new name only for a genuinely new, recurring object that needs one, and define it at first use. Follow "Layer 3: terminology" in `stat-notation-audit.md` for field usage and its "Discipline for New Method Names" for methods.
 
 ### The Rule-of-Three Tic
 

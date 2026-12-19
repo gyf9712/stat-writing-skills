@@ -234,6 +234,9 @@ related results do, they share one reading right after the pair.
 
 ### Colloquial or metaphorical wording, and the standard term
 
+These are contextual examples. Check the technical meaning before substituting. A tight family of
+probability measures stays "tight".
+
 | Avoid | Use |
 |---|---|
 | the error goes down like, decays fast | converges at rate $n^{-1/2}$ |
